@@ -85,7 +85,7 @@ export const entries: Entry[] = [
     role: 'Head of Product',
     dates: 'Feb 2021 – Mar 2022',
     place: 'San Francisco (remote)',
-    figure: { value: '99.5%', caption: 'app stability, from 92%' },
+    figure: { value: '99.5%', caption: 'stability, from 92%' },
     summary: 'Free password manager that makes security simple for everyone (B2C, web and mobile).',
     bullets: [
       {
