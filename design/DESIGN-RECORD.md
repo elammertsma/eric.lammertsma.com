@@ -1,0 +1,185 @@
+# Design record: eric.lammertsma.com
+
+Status: exploring
+Next step: Step 2 (directions): brief written, brainstorm curated, user shortlist, proof-of-concept builds
+Last updated: 2026-10-16
+
+## Brief
+
+Product and audience: the personal website, resume and portfolio of Eric Lammertsma (Head of
+Product, product coach, builder of AI apps). Audience: recruiters and companies, founders and
+startups seeking coaching or advisory, and peers. Replaces unleashing.tech, which the owner says
+"doesn't really knock people's socks off".
+Surfaces: homepage (`src/pages/index.astro`); 404 page (`src/pages/404.astro`).
+Emotional target: "whoa, I have never seen this before" (owner's words: "draws eyeballs and really
+amazes people", "striking visuals, both natural and interactive, deliberate motion and elements
+rarely seen elsewhere").
+Taste anchors: proud of the starlings murmuration background and the refractive glass effect on
+unleashing.tech; keeping either is "entirely optional, only doing so if it truly helps achieve the
+goals and improves the design". Interview (2026-10-16): after the "whoa", "awe that keeps
+building: every scroll brings another surprise; the page is the portfolio piece"; taste: "current
+identity, improved" (keep unleashing.tech's world: Dutch sunset, starlings, orange and violet,
+glass, as the anchor and level it up). Loves / tacky: not listed beyond that.
+Risk dial: 4–5 ("break the rules, make it look good").
+Content: must carry resume and experience, services (coaching and advisory), something personal.
+Projects are optional ("Including NJT Tracker is optional. I have interesting metrics to pull from
+for it that show strong growth and product market fit"). The owner will supply a recently updated
+resume PDF "including the orange and purple starlings theme"; until then the resume text comes
+from unleashing.tech/files/Eric_Lammertsma_Resume.pdf (scratchpad `unleashing/resume.txt`).
+Constraints: must port into this repository (Astro 7, React 19 islands, Tailwind 4, static output,
+Lighthouse 100 target, `prefers-reduced-motion`). Stack detected from `package.json`.
+
+## Reference brief
+
+Inspiration set: `design/shots/current-unleashing/r0-*` (the current unleashing.tech, captured
+2026-10-16; hero is a sunset photo of Kinderdijk windmills with a starlings murmuration iframe from
+starlingsart.com, glass-refraction cards, orange #f97316 and violet #8b5cf6 accents on slate
+#020618 dark).
+Added 2026-10-16: the owner's 2026 resume (`design/references/resume-2026-page1.png`,
+`-page2.png`, PDF alongside): white editorial paper, mono eyebrows over hairlines, a dark stat panel
+whose bar charts are flocks of orange dots, starling marginalia. The most refined expression of the
+identity so far; the site should feel like that resume's world, not the old site's template body.
+Brief: three were written; C is canonical.
+- A `design/briefs/a-current-site-only.md` · source: current page only · hash ad4fbcc78654 ·
+  superseded (resolves the site into a conventional 12-column page).
+- B `design/briefs/b-with-resume.md` · source: current page + resume · hash df4f304f79d5 ·
+  superseded (good identity read: flock-as-data, lit orange #ffa640, eyebrows on hairlines; but its
+  composition translation is an editorial document page and its rule 1 fails both chosen
+  directions by construction).
+- C `design/briefs/c-canonical.md` · source: current page + resume, composition and motion left to
+  the direction · hash 885a0856ac68 · CANONICAL (rules: hues rationed to orange/violet/#ffd8b8 and
+  slate; nothing centered; the resume section in the printed resume's grammar; the starling in two
+  forms, live flock and dot-matrix data; no translucency except a direction's single lens).
+Source: current page + resume · palette: code (unleashing.tech `main.css`: primary `#f97316`,
+secondary `#8b5cf6`, sunset `#ffd8b8`, background `#020618`/`#0f172b`, surface `#1d293d`) plus
+sampled resume values (panel `#252a33`, lit orange `#ffa640`, ink `#17181c`) · model: fable ·
+date: 2026-10-16
+Kept elements (confirmed by the owner): the orange and violet pair; the starling murmuration as
+the living motif (live flock, dot-matrix data, marginalia); the Dutch landscape at sunset
+(Kinderdijk) as the place; the printed resume's ruled, mono-dated structure for the resume section.
+Optional, not kept: the refractive glass (a direction-level material; one direction uses it as a
+single lens); the frosted white card.
+(Regenerating the brief starts a new baseline; no baseline exists yet for the new design, so A and
+B cost nothing to supersede.)
+
+## Seed
+
+String: hPuAAJVaBgPRSaFcYEe7hvitypwtATaUy6nWWt7q4AMpZPM8DkypRYzvBZn8kJeGJvIMwrhMyCBWGysK0LB3BEXvxhZBQCox
+Rolls: era 6 present-day craft · material 2 glass or liquid · color 1 warm earth · type 6
+blackletter or unusual revival · layout 2 radical asymmetry · motion 5 physics, things fall and
+settle · imagery 6 collage · density 3 maximal, deliberately overwhelming · wildcard 2 everything is
+a list
+Neighbor 1: era medieval or manuscript; wildcard the layout breaks at one scroll point
+Neighbor 2: type monospace or technical; wildcard the layout breaks at one scroll point
+Seeded direction: pending (brainstorm running)
+
+## Directions considered
+
+Brainstorm: four lenses in parallel (seed world, identity anchors, ideas that sound like they can't
+work, rare web technology), 16 raw directions in `design/references/brainstorm-2026-10-16.txt`,
+curated to 14 (three flock-as-typesetter ideas merged; Molen and Millwork merged; one collision
+added). Shown to the owner 2026-10-16 with Dusk, Ebb, Through the Lens and Glasraam as the
+recommended four.
+| # | Name | One line | Source (anchor / seed / terrible / collision) | Built? | Median score | Status (chosen / parked / rejected) | Why (the user's words) |
+|---|------|----------|-------------------------------------------------|--------|--------------|--------------------------------------|------------------------|
+| 1 | Inventaris | the career poured onto a Dutch still-life table as a numbered estate inventory, 60+ items dropping with physics, blackletter numerals, one refracting goblet | seed (the rolled row) | no | | parked | not shortlisted |
+| 2 | Glasraam | a stained-glass lancet window of his work that shatters at one scroll point into a plain resume table | seed neighbor 1 | no | | parked (offered, not chosen) | |
+| 3 | Benchwork | a lab bench from above, liquids as live NJT data, the bench tilts and the protocol sheet is the resume | seed neighbor 2 | no | | parked | |
+| 4 | Roost | the flock is the typesetter: birds land on a wire, sag it, and are the letters of the name; at rest the most conservative resume | anchor + terrible + tech (merged) | folded into Dusk | | folded | |
+| 5 | Polder | a top-down cadastral map at golden hour, plots per role, ditches of mirrored sky | anchor | no | | parked | |
+| 6 | Millwork | scroll is wind; a windmill's gear train drives every number at labelled ratios; the resume winds off a roller | anchor + terrible (merged) | no | | parked | |
+| 7 | Blue Hour | the page is ninety minutes of light; honest long shadows; night stars are NJT metrics | anchor | folded into Dusk | | folded | |
+| 8 | Field Station | a scientist's observation log; Fig. 1 a live murmuration with sliders; Table 1 the resume | anchor | no | | parked | |
+| 9 | Ebb | the tide goes out as you scroll; work stands by elevation, read through refraction until it surfaces; "drain" for the recruiter | terrible | no | | parked (offered, not chosen) | |
+| 10 | Plate | one photograph read with a loupe: 1x landscape, 10x the CV, 100x the birds are projects | terrible | no | | parked | |
+| 11 | Through the Lens | the page never scrolls, a single refractive lens does; chromatic fringe, caustic, serif bending through glass | tech | yes (POC) | pending | chosen | "refraction works on mobile too, so don't necessarily exclude it without testing" |
+| 12 | The Staging Floor | the resume as heavy machined tiles that topple into a timeline | tech | no | | parked | |
+| 13 | Sunset Timelines | pure-CSS scroll timelines reorganize the page as the light drops; numbers dock into the ledger | tech | folded into Dusk | | folded | |
+| 14 | Dusk | one evening at Kinderdijk is the page: sun lowers on scroll, the murmuration writes the name and roosts into the resume, metrics become stars, services are lit windows | collision (Blue Hour × Roost × Sunset Timelines) | yes (POC) | pending | chosen (recommended) | chosen from the recommended four |
+
+## Chosen direction
+
+Shoot-out between two, both being built as proof-of-concepts 2026-10-16 (standalone HTML in
+`design/explorations/dusk/` and `design/explorations/through-the-lens/`), one scored round each,
+the owner chooses. Direction Briefs: `design/briefs/direction-dusk.md`,
+`design/briefs/direction-through-the-lens.md` (each ends with its build prompt).
+
+Aesthetic statements (given to every critic for that direction's rounds):
+- Dusk: "One evening at Kinderdijk is the page: a fixed horizon, a scroll-driven sunset sky above
+  it that goes from golden hour to night, matte slate land below carrying the resume with the
+  printed resume's editorial precision, and a real starling murmuration that writes the name and
+  roosts into the resume; bold, precise, warm."
+- Through the Lens: "A flat, matte, dark editorial resume page with one thick refractive glass lens
+  moving over it, magnifying and bending what it covers with an orange and a violet fringe and one
+  caustic; nothing else transparent; the serif bends, the mono ledger stays rigid; bold, precise,
+  cool."
+Emotional target (both): "whoa, I have never seen this before" in the first three seconds, then
+awe that keeps building, a new surprise on every scroll. Audience: recruiters and companies,
+founders and startups seeking coaching, peers. Surface: personal portfolio and resume site, one
+long landing page.
+
+## Baseline
+
+One row per surface: the median of the last accepted scored round, valid only for that configuration.
+Configuration: critics run as `world-class-designer:design-critic` (model fable, effort high) through
+the Workflow tool with a structured-output schema (score, verdict, critique); three per round.
+| Surface | Baseline (median) | Rules passed | Brief hash | Critic model | Date | Set by (round) |
+|---------|-------------------|--------------|------------|--------------|------|----------------|
+| unleashing.tech (current site) | 4 | n/a | none | fable | 2026-10-16 | r0 |
+
+## Critic rounds
+
+Score is the median of three critics; spread is min-max; rules passed is the brief's tally and never feeds the score.
+| Round | Date | Screenshots | Median (spread) | Rules passed | Verdict | Top gaps | What changed after |
+|-------|------|-------------|-----------------|--------------|---------|----------|--------------------|
+| r0 (current site) | 2026-10-16 | design/shots/current-unleashing/r0-* | 4 (4–5) | n/a | RETHINK: structure (3 of 3) | hero is a slogan, not a person (no name, role or action above the fold); gradient words vanish into the sunset (contrast fails); warm photographic hero vs. cold dark SaaS template body (grid wallpaper, glass, pills, orange/violet everywhere); seven identical problem/solution cards and orphaned grid cells; mobile hero is eight lines of headline; dark bar artifact behind the external-link icons | baseline; nothing changed. KEEP from all three: the Kinderdijk sunset as the one asset nobody else has, orange as the warm accent, the timeline rail with dates, the problem/solution framing used once |
+
+Stopped because: not started
+Gate: not run
+
+## Spot log
+
+| Date | Surface | Pair verdict (better / same / worse, margin) | Rules passed | Top nudge | Applied? | Screenshot |
+|------|---------|-----------------------------------------------|--------------|-----------|----------|------------|
+
+## Media
+
+| File | Kind | Model | Prompt (verbatim) | Refs | Notes |
+|------|------|-------|-------------------|------|-------|
+
+Video: skipped: no FAL_KEY (checked 2026-10-16)
+
+## Subtraction log
+
+(none yet)
+
+## States
+
+| State | Screenshot | Notes |
+|-------|------------|-------|
+| Default | | |
+| 404 | | |
+
+## Lighthouse
+
+| Surface | Date | Perf | A11y | Best practices | SEO | Fixed after run | Report |
+|---------|------|------|------|----------------|-----|-----------------|--------|
+
+## Rejected prompts to retry with a future model
+
+| Prompt (short) | Model tried | Date | What went wrong | Retry when |
+|----------------|-------------|------|-----------------|------------|
+| Ebb: "Build a resume site that starts underwater: the water level is the scroll position, content stands at elevations above a NAP datum and emerges by importance, text under water is read through a thin refraction layer, a 'drain' button shows everything; hydrographic chart typography; windmills as far silhouettes that turn only while the water moves." | not built (owner chose Dusk and Through the Lens) | 2026-10-16 | unbuilt | when a direction shoot-out has budget for a third POC |
+| Plate: "Build the site as one gigapixel photograph of Kinderdijk read with a loupe: 1x landscape, 10x the inscription on the mill is a conventional two-column CV, 100x the sky resolves into starlings, each a project; three magnification presets; museum specimen-label typography; no scroll, only magnification." | not built | 2026-10-16 | unbuilt | same |
+| Glasraam: "Build a stained-glass lancet window pinned left whose panes are tinted screenshots of his work lit by a drifting sunset, dense rubricated glosses right; at one scroll point the lead gives way and the panes fall with physics into a plain mono-dated resume table." | not built | 2026-10-16 | unbuilt | same |
+
+## Open questions
+
+- Screenshots of the live site: Playwright's `page.screenshot` times out on unleashing.tech (the
+  WebGL hero never settles), so the baseline was shot with a custom script
+  (`scratchpad/tools/scrollshots.mjs`, viewport clips with animations disabled). Two frames came out
+  black or mid-paint (`r0-desktop-scroll2`, `r0-mobile-scroll2`) and were withheld from the critics.
+
+## Handoff
+
+pending

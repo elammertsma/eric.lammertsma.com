@@ -27,3 +27,7 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+
+# Design process artefacts that are regenerated (screenshots per critic round, Lighthouse reports)
+design/shots/
+design/audits/

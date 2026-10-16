@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current version is in
 [`.VERSION`](./.VERSION). See [`CLAUDE.md`](./CLAUDE.md#versioning) for when to bump which part.
 
+## [0.2.0] - 2026-10-16
+
+### Added
+
+- The design exploration for the real site, in `design/`: a scored baseline of unleashing.tech, the
+  taste interview, a reference brief written from the current site and the 2026 resume, fourteen
+  candidate directions, Direction Briefs and proof-of-concept prototypes for the two shortlisted
+  directions (Dusk and Through the Lens), and the design record that tracks every critic round.
+  Screenshots and Lighthouse reports are regenerated locally and stay out of git.
+
 ## [0.1.0] - 2026-10-16
 
 ### Added
