@@ -35,7 +35,7 @@
   --fs-title: clamp(40px, 3.4vw, 56px);
   --fs-sub: 26px;
   --fs-body: 17px; --lh-body: 1.5;
-  --fs-mono: 14px; --fs-eyebrow: 12.5px; --track-eyebrow: .12em; --fs-ver: 11px; --fs-numlabel: 16px; --fs-railcap: 13px; --fs-fig: 26px; --fs-act: 17px;
+  --fs-mono: 14px; --fs-eyebrow: 12.5px; --track-eyebrow: .12em; --fs-ver: 11px; --fs-numlabel: 16px; --fs-railcap: 13px; --fs-act: 17px;
   --fs-chart: 13px; --fs-chart-date: 12px;
   --measure: 680px; --measure-hero: 860px;
   --cap-offset: .43em;
@@ -45,9 +45,9 @@
   --horizon-0: var(--hz-0);   /* fixed: sets the document's rhythm, so its height never changes */
   --horizon: var(--hz-0);     /* live: set from JS as the evening moves */
   --margin: 72px; --panel-pad: 56px; --panel-pad-top: 56px; --panel-gap: 24px;
-  --gap-moment: 96px; --gap-entry: 32px; --gap-section: 72px; --gap-hero: 16vh; --hero-pad: 44px;
+  --gap-moment: 96px; --gap-entry: 32px; --gap-section: 72px; --gap-hero: 16vh; --hero-pad: 52px;
   --stop-pad: 72px; --pad-night: 0px;
-  --base-h: 48px; --lit-strip: 24px; --base-fade: 28px; --foot-h: 110px;   /* --foot-h: the footer's height, measured by script; the last moment is sized so its eyebrow stops --stop-pad under the horizon */
+  --base-h: 48px; --lit-strip: 24px; --base-fade: 12px; --foot-h: 110px;   /* --foot-h: the footer's height, measured by script; the last moment is sized so its eyebrow stops --stop-pad under the horizon */
   --col-meta: 220px; --gap-col: 32px;
   --tap: 44px; --nav-h: 28px; --sky-shade: 24px;
   --sun-d: 64px; --sun-x: 30%; --sun-glow: 260px;
@@ -65,7 +65,7 @@
   --night-y: 300vh;
 
   /* the moon: a plain pale disc that rises behind the land at the right third and settles a third of the way up the last sky */
-  --luna-d: 96px; --luna-x-frac: .68; --luna-rest: .3333; --luna-a: .78; --luna-halo-a: .22; --luna-halo-w: 2.2; --luna-dim-w: 40px; --moon-dim: .25;
+  --luna-d: 96px; --luna-x-frac: .68; --luna-rest: .3333; --luna-a: .78; --luna-halo-a: .2; --luna-halo-w: 1.6; --luna-dim-w: 40px; --moon-dim: .25;
   --c-luna-limb: #c9a88f; --luna-shade: rgb(2 6 24 / .3);
   --luna-cx: -999px; --luna-by: -999px; --luna-halo: 1px; --luna-up: 0;
   --moon-mask: radial-gradient(circle var(--luna-halo) at var(--luna-cx) calc(100% - var(--luna-by)), rgb(0 0 0 / var(--moon-dim)) 0, rgb(0 0 0 / var(--moon-dim)) calc(100% - 24px), #000 100%);
@@ -110,7 +110,7 @@
     --chart-top: 60px; --chart-side: 46px; --chart-bottom: 38px;
     --luna-d: 64px; --luna-x-frac: .7;
     --fs-meta: 12px; --track-meta: -.02em;
-    --roost-h: 10px; --roost-pitch: 12px; --foot-h: 250px; --fs-fig: 24px;
+    --roost-h: 10px; --roost-pitch: 12px; --foot-h: 250px;
   }
 }
 
@@ -224,9 +224,9 @@ html[data-moment="4"] .stars { opacity: 1; }
 /* a lit body, not a sticker: limb darkening toward the edge, a soft terminator on the left, three crisp faint maria */
 .luna::after { content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: var(--luna-a);
   background:
-    radial-gradient(ellipse 15% 13% at 60% 34%, rgb(2 6 24 / .1) 0 72%, transparent 100%),
-    radial-gradient(ellipse 11% 10% at 41% 62%, rgb(2 6 24 / .08) 0 70%, transparent 100%),
-    radial-gradient(ellipse 8% 7% at 67% 61%, rgb(2 6 24 / .07) 0 70%, transparent 100%),
+    radial-gradient(ellipse 15% 13% at 60% 34%, rgb(2 6 24 / .06) 0 72%, transparent 100%),
+    radial-gradient(ellipse 11% 10% at 41% 62%, rgb(2 6 24 / .05) 0 70%, transparent 100%),
+    radial-gradient(ellipse 8% 7% at 67% 61%, rgb(2 6 24 / .045) 0 70%, transparent 100%),
     radial-gradient(circle at 18% 50%, var(--luna-shade), transparent 58%),
     radial-gradient(circle at 44% 42%, var(--c-hover) 0%, var(--c-hover) 46%, var(--c-luna-limb) 100%); }
 /* its light on the land: one faint wash on the reed line under the moon */
@@ -242,7 +242,7 @@ html[data-moment="4"] .stars { opacity: 1; }
 .moments a[aria-current="true"] { color: var(--c-orange); }
 .moments a:hover { color: var(--c-hover); }
 .clock { padding: calc((var(--nav-h) - var(--fs-eyebrow) * 1.5) / 2) 10px; color: var(--c-mono); white-space: nowrap; font-size: var(--fs-eyebrow); }
-@media (max-width: 767px) { .top { padding: 0 4px 0; } .moments { gap: 0; } .moments a { min-width: 36px; min-height: var(--nav-h); padding: 0; } .clock { padding: calc((var(--nav-h) - var(--fs-eyebrow) * 1.5) / 2) 6px; } }
+@media (max-width: 767px) { .top { padding: 0 4px 0; } .moments { gap: 0; } .moments a { min-width: 40px; min-height: var(--nav-h); padding: 0; } .clock { padding: calc((var(--nav-h) - var(--fs-eyebrow) * 1.5) / 2) 6px; } }
 
 /* ---------- land (fixed backdrop below the horizon) ---------- */
 .land { position: fixed; left: 0; right: 0; top: var(--horizon); bottom: 0; z-index: 0;
@@ -301,7 +301,7 @@ main { position: relative; z-index: 1; padding-top: var(--horizon-0); }
 /* under 360px the nav keeps its numbers and drops the word, and the role line wraps */
 @media (max-width: 359px) {
   .moments a .w { display: none !important; }
-  .moments a { min-width: 30px; }
+  .moments a { min-width: 34px; }
   .meta-line .mono { white-space: normal; }
 }
 
@@ -334,14 +334,14 @@ canvas.dots { display: block; margin: calc(var(--dot-bloom) * -1.5); max-width: 
 .entry-head .mono { flex: 0 0 var(--col-meta); text-align: right; }
 .entry-head .mono span { display: block; }
 .entry-head .mono .sep { display: none; }
-/* the right rail: the date and place in mono. One figure per role sits under it in white display type with a mono caption:
-   the resume's keyword voice, not a second lit data system (the dot numerals stay the only emissive figures) */
+/* the right rail: the date and place in mono. One figure per role sits under it in the same mono voice, its value white,
+   its source on its own line: a note in the margin, not a second display-data system (the dot numerals stay the only
+   display figures on the page) */
 .entry-head .rail { flex: 0 0 var(--col-meta); text-align: right; }
 .entry-head .rail .mono { flex: none; }
-.fig { margin: var(--rail-gap) 0 0; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
-.fig b { font-family: var(--ff-display); font-weight: 700; font-size: var(--fs-fig); line-height: 1; letter-spacing: -.01em; color: var(--c-head); }
-.fig .mono { margin-top: var(--railcap-gap); font-size: var(--fs-railcap); line-height: 1.4; max-width: 24ch; }
-.nb { white-space: nowrap; }
+.fig { margin: var(--rail-gap) 0 0; font-family: var(--ff-mono); font-size: var(--fs-railcap); line-height: 1.45; color: var(--c-mono); text-align: right; max-width: 26ch; margin-left: auto; }
+.fig b { font-weight: 400; color: var(--c-head); }
+.fig .src { display: block; }
 .entry > p { max-width: var(--measure); margin-top: 8px; }
 .bul { margin-top: 10px; max-width: var(--measure); }
 .bul li { position: relative; padding-left: 22px; margin-top: 6px; }
@@ -353,8 +353,9 @@ canvas.dots { display: block; margin: calc(var(--dot-bloom) * -1.5); max-width: 
   .entry-head .mono span { display: inline; }
   .entry-head .mono .sep { display: inline; }
   /* on a phone the figure closes its entry as one line after the bullets, so the title always outranks it */
-  .fig { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin-top: 14px; text-align: left; }
-  .fig .mono { margin-top: 0; max-width: none; }
+  .fig { margin: 14px 0 0; text-align: left; max-width: none; }
+  .fig .src { display: inline; }
+  .fig .src::before { content: '· '; }
   #night .entry-head .mono span { display: block; }
   #night .entry-head .mono .sep { display: none; }
 }
@@ -368,6 +369,7 @@ canvas.dots { display: block; margin: calc(var(--dot-bloom) * -1.5); max-width: 
 
 /* 06 moonrise */
 #moonrise { padding-bottom: var(--gap-end); }
+#moonrise .act { margin-top: 22px; }
 .last { display: grid; grid-template-columns: var(--portrait) 1fr; column-gap: 32px; align-items: start; margin-top: 28px; }
 /* the portrait, graded fully into the palette (a slate-and-warm duotone) and cropped to the face */
 .portrait { width: var(--portrait); height: var(--portrait); margin: var(--cap-offset) 0 0; overflow: hidden; background: var(--c-band); border: 1px solid var(--hair); }
@@ -465,7 +467,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
 
 <header class="top">
   <nav class="moments mono" aria-label="Moments of the evening">
-    <a href="#golden" aria-current="true">01<span class="w">· Golden hour</span></a><a href="#dusk">02<span class="w">· Dusk</span></a><a href="#roost">03<span class="w">· Roost</span></a><a href="#windows">04<span class="w">· Windows</span></a><a href="#night">05<span class="w">· Night</span></a><a href="#moonrise">06<span class="w">· Moonrise</span></a>
+    <a href="#golden" aria-current="true" aria-label="01 · Golden hour: Eric Lammertsma">01<span class="w">· Golden hour</span></a><a href="#dusk" aria-label="02 · Dusk: in numbers">02<span class="w">· Dusk</span></a><a href="#roost" aria-label="03 · Roost: experience">03<span class="w">· Roost</span></a><a href="#windows" aria-label="04 · Windows: work with me">04<span class="w">· Windows</span></a><a href="#night" aria-label="05 · Night: NJT Tracker">05<span class="w">· Night</span></a><a href="#moonrise" aria-label="06 · Moonrise: about">06<span class="w">· Moonrise</span></a>
   </nav>
   <p class="clock mono" aria-live="off"><span id="clock">17:42</span><span class="only-wide"> · Kinderdijk</span></p>
 </header>
@@ -521,7 +523,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
           <li><span class="lead">SurfSense,</span> AI startup building an open-core NotebookLM competitor (fractional Head of Product): in the first 6 weeks, grew cloud users 7x and open-source downloads 10x, and lifted weekly retention from 1.1% to 13.7%.</li>
           <li><span class="lead">Docfield,</span> B2B SaaS for contract lifecycle management (Head of Product): used product discovery to grow the viable market 10x without new features, and adapted go-to-market for new markets to grow pilot customers 400%.</li>
         </ul>
-        <p class="fig"><b>7x</b><span class="mono">cloud users in 6 weeks <span class="nb">· SurfSense</span></span></p>
+        <p class="fig"><b>7x</b> cloud users in 6 weeks<span class="src">SurfSense</span></p>
       </article>
       <article class="entry" data-wire>
         <div class="entry-head">
@@ -536,7 +538,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
           <li><span class="lead">Raised</span> app stability from 92% to 99.5% and cut support tickets below 0.1% of DAU through data-driven UX fixes.</li>
           <li><span class="lead">Led</span> 3 remote teams, 12 people in total, across the US, Europe and Africa, with zero turnover.</li>
         </ul>
-        <p class="fig"><b>99.5%</b><span class="mono">app stability, from 92%</span></p>
+        <p class="fig"><b>99.5%</b> app stability, from 92%</p>
       </article>
       <article class="entry" data-wire>
         <div class="entry-head">
@@ -552,7 +554,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
           <li><span class="lead">Led</span> 0→1 launches of custom Android tablets and of smartwatches for Movado BOLD, Hugo Boss and Tommy Hilfiger.</li>
           <li><span class="lead">Grew</span> revenue 40% in 2016 by moving early into IoT, wearables and AI/ML. Won a Clio Award for Product Design and the IBM Innovation Award.</li>
         </ul>
-        <p class="fig"><b>50+</b><span class="mono">products for BMW, Google, Nestlé, IBM, Nike</span></p>
+        <p class="fig"><b>50+</b> products for BMW, Google, Nike</p>
       </article>
       <article class="entry" data-wire>
         <div class="entry-head">
@@ -566,7 +568,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
           <li><span class="lead">Launched</span> user-friendly genetics software adopted by 200+ labs in 80+ countries, using iterative development and product-led growth before either was mainstream.</li>
           <li><span class="lead">Won</span> 3 awards in genetic research and computing competitions.</li>
         </ul>
-        <p class="fig"><b>200+</b><span class="mono">labs in 80+ countries</span></p>
+        <p class="fig"><b>200+</b> labs in 80+ countries</p>
       </article>
       <div class="ledger-end" data-wire></div>
     </div>
@@ -628,6 +630,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
       <div class="portrait"><img src="../../assets/eric-portrait.png" width="617" height="617" alt="Eric Lammertsma"></div>
       <div>
         <p>I grew up in the Netherlands, and the mills at Kinderdijk are home. Out of homesickness I built a simulation of the starlings that roost there, a murmuration of up to 260,000 birds flapping over the windmills, at <a href="https://starlingsart.com" rel="noopener">starlingsart.com</a>. The flock on this page is a small cousin of it. Off hours: cooperative board games, apps for myself and friends, and fishing.</p>
+        <a class="act big" href="mailto:e.lammertsma@gmail.com">Write me →<span class="mono">e.lammertsma@gmail.com</span></a>
       </div>
     </div>
   </section>
@@ -1126,7 +1129,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
     const fs = cssNum('--fs-chart', 13), fsd = cssNum('--fs-chart-date', 12), ch = fs * .6, chd = fsd * .6;
     const axisY = h - 30, topPad = 26, span = axisY - 30 - topPad, lo = DATA[0], hi = DATA[DATA.length - 1];
     const pts = DATA.map((v, i) => [i / (DATA.length - 1) * w, axisY - 30 - (v - lo) / (hi - lo) * span]);
-    const rad = DATA.map(v => (m ? 3 : 2) + v / hi * (m ? 2 : 3.4));
+    const rad = DATA.map(v => (m ? 3 : 2.6) + v / hi * (m ? 2 : 3));
     const labelOn = [0, 7, DATA.length - 1];   // three stars are named, value above and date below: the first, the midpoint and the last; the caption carries the span
     const dateOn = labelOn;
     const f1 = v => v.toFixed(1);
