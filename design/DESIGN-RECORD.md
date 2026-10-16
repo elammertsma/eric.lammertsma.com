@@ -1,9 +1,9 @@
 # Design record: eric.lammertsma.com
 
-Status: porting
-Next step: Step 7: the Astro port (components and data in place, scripts in strictest TypeScript),
-`npm run validate`, screenshots and Lighthouse of the built site, the final scored round, the spot
-check row, then the pull request into dev. Gate: 8 (7–8), the loop's peak.
+Status: delivered
+Next step: the owner's judgment on PR #3 (the preview channel shows the built site), then the
+next iteration from the Open questions below. Gate: 8 (7–8); built site: 7 (7–8), 5/5 rules,
+Lighthouse 100 ×4.
 Last updated: 2026-10-16
 
 ## Brief
@@ -152,6 +152,7 @@ Score is the median of three critics; spread is min-max; rules passed is the bri
 | dusk r5 | 2026-10-16 | design/shots/dusk/r5-* (+ dusk, night, late) | 7 (7–7.5) | 5/5 ×3 | POLISH ×3 (desktop 8, 8, 8; mobile 7, 7, 7) | the chart lens is a reticle, not glass (all three; the one place the Lens borrow survived still does not read in a still); the per-role dot figures dilute the panel as the single data moment (critics 1 and 2); mobile: the "02 · Dusk" eyebrow sits under the sticky sky, the bird word has no side margin, eyebrow/meta pairs zigzag (all three); the moon is a flat disc (all three); two CTAs in 04 ("Email"/"Write me"); 11px rail captions below AA; ending peters out into 130px of slate; first static frame is a smooth gradient | loop stopped: three rounds without a full point (r3, r4, r5 all 7 after r2's 8); the plateau is the direction's devices in stills (lens, moon). Deliver takes the subtraction pass as the fix: the chart lens goes (two borrows tried, neither read; the constellation stands alone), the per-role dot figures become plain bold orange numerals in the resume voice, 04 collapses to two ruled rows with one CTA, mobile headers get the sticky-sky offset, the moon gets limb darkening, captions 13px #99a1af, the footer rule 64px under the bio (critiques in design/references/dusk-r5-critiques-2026-10-16.txt) |
 | dusk gate 1 (Deliver) | 2026-10-16 | design/shots/dusk/d1-* (+ dusk, windows, night, late) | 7 (7–8) | 5/5 ×3 | POLISH ×3 (desktop 8, 8, 8; mobile 7, 7, 7) | roosting birds are 6–8px glyph ticks, not a flock settling (critics 1 and 3); the solid orange rail figures are a second display-data voice beside the dot numerals (all three); on mobile the rail figure sits between the date and the description and outranks the title, with an orphaned "·" (all three); ~150px of empty slate between the land and "06 · Moonrise", the moon's maria read as a blur (all three); the two Windows labels are grey and violet with no logic to recover (critics 1 and 3); the one conversion "Write me →" is 13px mono (critic 1); the dusk panel's columns are set to content, not thirds (critics 1 and 2); the chart's baseline ticks and six dates are axis furniture (critic 1); a flat violet stripe across the top of the sky (critic 1); text hard-clipped under the land (critic 2) | the gate failed the 9 target; the shared gaps applied as d2: perched birds drawn as 10–14px starling silhouettes with varied size and facing, thinning role by role (one or two on the last rule); rail figures 26px white with mono captions, the dot numerals the only lit data; on a phone the figure closes its entry after the bullets as one line; the last moment sized so its eyebrow stops 72px under the horizon with the moon up at the page's end, three crisp maria, a tighter halo; both Windows labels grey, "Write me →" at 17px semibold with the address in mono; panel on thirds (the three numerals scale together when the widest would not fit); one baseline, no ticks, three named stars with value and date, star brightness by value; clouds as four separate bodies; a 28px tonal fade under the land's band; first stars during Windows; lit windows a little larger (critiques in design/references/dusk-gate1-critiques-2026-10-16.txt) |
 | dusk gate 2 (Deliver) | 2026-10-16 | design/shots/dusk/d2-* (+ dusk, windows, night, late) | 8 (7–8) | 4/5, 5/5, 5/5 | POLISH ×3 (desktop 8, 8, 8; mobile 8, 7, 8) | the 12px-to-28px tonal fade under the land reads as a rendering artefact (all three; the hard clip was the gate-1 ask); the moon is a flat cookie with three dark craters and a wide bloom (critics 1 and 3); the rail figures, even white, are a second display-data voice, and their captions rag (critics 1, 2 and 3); the Moonrise ending is underweight, ~125px of slate between the bio and the footer rule (all three); the hero is overloaded or the name duplicated by the bird word (critics 2 and 3, opposite asks; gate-1 critics called the hero exactly right); mobile nav targets under 44px (all three); the nav's poetic words give a recruiter no wayfinding (critic 1); critic 1 fails rule 4 on the cratered moon and the lit mill as illustration, the other two count them as the direction's sky device | gate passed the loop's peak (8, as r2) but not the 9 target; one more pass (d3) carried into the port, no third gate: land edge 12px with the name's caps clear of it; halo 1.6x and maria at 5% contrast; rail figures as a mono margin note (value white, source on its own line, captions trimmed); "Write me →" closes the evening under the bio; nav links carry the function in their accessible name and 40px targets on a phone; low-value stars 2.6px (critiques in design/references/dusk-gate2-critiques-2026-10-16.txt) |
+| built site, final round | 2026-10-16 | design/shots/site/s2-* (+ dusk, windows, night, late; the built dist served locally) | 7 (7–8) | 5/5 ×3 | POLISH ×3 (desktop 7, 8, 8; mobile 7, 7, 7) | the resume's right column is empty for four screens (all three; the mono margin notes read as footnotes); the moon is a flat disc with three blots (all three); the first screen's flock is caught mid-formation so the signature move lands on the second screen (all three; the shot is taken three seconds after load, mid-arrival); the resume link at the fold (critics 1 and 2; fixed in the same build, after the shots); birds on the wing are triangles while the perched ones are silhouettes (critic 1); three contact prompts (critic 1); the portrait missing from the full-page capture (critic 1: lazy-loaded; fixed); mobile nav targets (critics 2 and 3); the nav clock and the section metas show different times (critic 2) | the port's record round, not a loop round: the site ships at the prototype's level (gate 8, here 7 with a spread of 1). Fixed in the build: the portrait loads eagerly, the link clears the fold. The rest is the next iteration's list under Open questions (critiques in design/references/site-final-critiques-2026-10-16.txt) |
 | lens r1 (shoot-out) | 2026-10-16 | design/shots/through-the-lens/r1-* | 6 (6–7) | 2/5, 3/5, 2/5 | POLISH ×3 | the lens is convincing only in the hero: elsewhere a milky blue-grey interior, ghost doubled text and axis labels, a dark halo under it; it magnifies the mono ledger instead of leaving it rigid; hero overload (four alignment axes, triple CTA, four-up stat band with dividers); no new surprise after the hero (flock hidden in the footer); mobile lens covers the text being read; two stat grammars, neither dot-matrix | lost by a point; parked with its POC and critiques |
 
 Stopped because: two rounds without a full point after the r2 peak (r3 7, r4 7, r5 7; r2 8). The
@@ -228,6 +229,27 @@ A static personal site: no empty, loading or error data states. The states that 
 | Glasraam: "Build a stained-glass lancet window pinned left whose panes are tinted screenshots of his work lit by a drifting sunset, dense rubricated glosses right; at one scroll point the lead gives way and the panes fall with physics into a plain mono-dated resume table." | not built | 2026-10-16 | unbuilt | same |
 
 ## Open questions
+
+Next iteration, from the final round on the built site (three fresh critics, 2026-10-16), in the
+order the critics shared them:
+- The resume's right column: four screens leave the right 45% of the desktop width to a mono date
+  block and a margin note. Two critics propose a 7/5 grid with the role's figure as a small
+  dot-matrix numeral on a #0f172b strip beside the date, the perched birds landing on the hairline
+  above it; the gate critics read a display figure there as a second data voice, so if this is
+  tried it must be the panel's own material (lit dots), not type.
+- The moon: a flat disc with three faint maria reads as drawn, not observed, next to the reeds and
+  the flock. Options named: a limb-darkened disc with fine-noise maria and a thin bright edge; a
+  crescent rising behind the mill; the moon drawn from #ffd8b8 dots on the numerals' grid.
+- The opening frame: the flock is mid-arrival when the page loads (a quarter of it already in the
+  E). The critics want a legible letter in the first two seconds; the obvious move is a larger
+  share of early birds (`--early`) or a tighter arrival ribbon from the top right.
+- Birds on the wing are 7px triangles; perched birds are starling silhouettes. One critic wants one
+  species: three or four wingbeat frames at two or three size tiers.
+- Mobile nav: six numbers at 40px hit width; two critics want 44px and a darker scrim or a white
+  state over the bright sky.
+- Two clocks: the nav clock advances with scroll while section metas carry a fixed time ("18:21 ·
+  sun down"); one critic wants the metas to carry a non-time fact.
+- Three contact prompts on the page (Windows, Moonrise, footer); one critic wants one.
 
 - Screenshots of the live site: Playwright's `page.screenshot` times out on unleashing.tech (the
   WebGL hero never settles), so the baseline was shot with a custom script
