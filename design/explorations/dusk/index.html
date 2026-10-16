@@ -26,7 +26,6 @@
   --c-roost: #334155;                    /* a perched bird on the land: the same slate as the chart's links */
   --hair: rgb(29 41 61 / .72);
   --axis: rgb(153 161 175 / .3);         /* the chart's x-axis: the mono ink at 30% */
-  --shadow-c: rgb(2 6 24 / .82);
 
   /* type */
   --ff-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
@@ -36,7 +35,7 @@
   --fs-title: clamp(40px, 3.4vw, 56px);
   --fs-sub: 26px;
   --fs-body: 17px; --lh-body: 1.5;
-  --fs-mono: 14px; --fs-eyebrow: 12.5px; --track-eyebrow: .12em; --fs-ver: 11px; --fs-numlabel: 16px; --fs-railcap: 12px;
+  --fs-mono: 14px; --fs-eyebrow: 12.5px; --track-eyebrow: .12em; --fs-ver: 11px; --fs-numlabel: 16px; --fs-railcap: 13px; --fs-fig: 34px;
   --fs-chart: 13px; --fs-chart-date: 12px;
   --measure: 680px; --measure-hero: 860px;
   --cap-offset: .43em;
@@ -47,7 +46,7 @@
   --horizon: var(--hz-0);     /* live: set from JS as the evening moves */
   --margin: 72px; --panel-pad: 56px; --panel-pad-top: 56px; --panel-gap: 24px;
   --gap-moment: 96px; --gap-entry: 32px; --gap-section: 72px; --gap-hero: 16vh; --hero-pad: 44px;
-  --stop-pad: 72px; --pad-night: 0px; --foot-h: 112px;
+  --stop-pad: 72px; --pad-night: 0px;
   --base-h: 48px; --lit-strip: 24px;
   --col-meta: 220px; --gap-col: 32px;
   --tap: 44px; --nav-h: 28px; --sky-shade: 24px;
@@ -55,22 +54,19 @@
   --mill-h: 124px; --mill-s-h: 50px;
   --reeds-h: 26px; --reed-h: 22px; --reed-min: 4px;
   --dot: 7px; --dot-pitch: 18px; --dot-bloom: 10px; --num-gap: 24px;
-  --rail-dot: 3px; --rail-pitch: 7px; --rail-bloom: 5px; --rail-gap: 14px; --railcap-gap: 8px;
+  --rail-gap: 14px; --railcap-gap: 6px; --gap-end: 64px;
   --portrait: 160px; --portrait-zoom: 180%; --portrait-x: -40%; --portrait-y: -18%;
   --portrait-filter: grayscale(1) sepia(.5) saturate(.6) brightness(.85) contrast(1.05);
   --bird-h: 7px; --perch-lift: 2px; --clock-zone: 24px; --roost-pitch: 8px;
   --word-dx: 120px; --word-dy: 80px; --word-w: .4; --early: .25;
   --stray: .04; --stray-r: 40px; --fringe-p: .6; --fringe-lo: 4px; --fringe-hi: 10px; --jitter: 1.2px;
   --chart-top: 80px; --chart-side: 72px; --chart-bottom: calc(var(--mill-h) + 6px);
-  --lens-node-m: 7; --lens-dwell: .6;
   --grain-a: .08; --cloud-a: .3; --cloud-top: 12%; --cloud-h: 16%;
   --night-y: 300vh;
 
-  /* the lens: one glass disc that only ever travels the chart, magnifying the node under it */
-  --moon-d: 120px; --moon-mag: 1.6; --moon-bright: 1.1; --moon-body-a: .03; --moon-fringe: 3px; --moon-fringe-w: 10%;
-  --moon-rim: rgb(255 216 184 / .45);
   /* the moon: a plain pale disc that rises behind the land at the right third and settles a third of the way up the last sky */
-  --luna-d: 96px; --luna-x-frac: .68; --luna-rest: .3333; --luna-a: .75; --luna-halo-a: .2; --luna-halo-w: 3; --luna-dim-w: 40px; --moon-dim: .25;
+  --luna-d: 96px; --luna-x-frac: .68; --luna-rest: .3333; --luna-a: .78; --luna-halo-a: .2; --luna-halo-w: 3; --luna-dim-w: 40px; --moon-dim: .25;
+  --c-luna-limb: #c9a88f; --luna-shade: rgb(2 6 24 / .3);
   --luna-cx: -999px; --luna-by: -999px; --luna-halo: 1px; --luna-up: 0;
   --moon-mask: radial-gradient(circle var(--luna-halo) at var(--luna-cx) calc(100% - var(--luna-by)), rgb(0 0 0 / var(--moon-dim)) 0, rgb(0 0 0 / var(--moon-dim)) calc(100% - 24px), #000 100%);
   --caustic-a: .12; --caustic-w: calc(var(--luna-d) * 2.6); --caustic-h: 36px;
@@ -95,9 +91,6 @@
   /* the land is one flat tone; at golden hour a warm tint sits only in a strip directly under the reeds */
   --land-lit: color-mix(in oklab, var(--c-gh-h) calc(var(--lit) * 22%), var(--c-land));
   --base-bg: linear-gradient(to bottom, var(--land-lit) 0, var(--c-land) var(--lit-strip));
-  --sh-skew: calc(-64deg - (1 - var(--sun)) * 50deg);
-  --sh-sy: calc(1.3 + (1 - var(--sun)) * 3);
-  --sh-a: calc(var(--lit) * .3);
 }
 
 @media (max-width: 767px) {
@@ -112,14 +105,11 @@
     --dot: 5px; --dot-pitch: 12px; --dot-bloom: 7px;
     --portrait: 112px;
     --nav-h: 44px; --sky-shade: 36px;
-    --word-dx: 0px; --word-dy: 40px; --word-w: .56;
+    --word-dx: 0px; --word-dy: 40px; --word-w: .5;
     --stray-r: 28px; --fringe-lo: 3px; --fringe-hi: 7px;
     --chart-top: 60px; --chart-side: 46px; --chart-bottom: 38px;
-    --moon-d: 90px; --moon-mag: 1.25; --luna-d: 64px; --luna-x-frac: .7;
+    --luna-d: 64px; --luna-x-frac: .7;
     --fs-meta: 12px; --track-meta: -.02em;
-    --sh-skew: calc(-66deg - (1 - var(--sun)) * 50deg);
-    --sh-sy: calc(1.1 + (1 - var(--sun)) * 2.5);
-    --shadow-c: rgb(2 6 24 / .68);
   }
 }
 
@@ -200,7 +190,6 @@ html:is([data-moment="3"], [data-moment="4"], [data-moment="5"]) .lights { opaci
    The field dims within --luna-dim-w of the moon's rim (the mask follows the moon); the copy inside the lens does not. */
 .field { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; transition: opacity var(--dur-stars) var(--ease);
   -webkit-mask-image: var(--moon-mask); mask-image: var(--moon-mask); }
-.lens .field { -webkit-mask-image: none; mask-image: none; }
 .field circle { fill: var(--c-star); }
 .field circle.warm { fill: var(--c-star-2); }
 html:is([data-moment="4"], [data-moment="5"]) .field { opacity: 1; }
@@ -214,47 +203,25 @@ html[data-moment="4"] .stars { opacity: 1; }
 .stars text { font-family: var(--ff-mono); font-size: var(--fs-chart); fill: var(--c-mono); }
 .stars text.val { fill: var(--c-star-2); }
 .stars text.date { font-size: var(--fs-chart-date); }
-/* only three values are printed in the sky; the rest exist inside the lens, read by scrolling the moon along the line */
-.stars text.lens-only { visibility: hidden; }
-.lens .stars text.lens-only { visibility: visible; }
 .stars .cap { position: absolute; left: 0; top: 0; margin: 0; color: var(--c-mono); }
 .stars .cap b { color: var(--c-star-2); font-weight: 400; }
 @media (max-width: 767px) {
   .stars .cap { top: 2px; }
 }
 
-/* the lens: a glass disc with no body of its own. What defines it is the sky cloned beneath it, magnified and a little
-   brighter, a 1px rim, a chromatic fringe in the outer tenth of the radius and one specular arc. It is the topmost thing
-   in the sky, under only the nav, so nothing is ever painted over it; it fades in with the stars and out as the moon rises. */
-.moon { position: absolute; left: 0; top: 0; width: var(--moon-d); height: var(--moon-d); z-index: 5; opacity: 0; visibility: hidden; will-change: transform;
-  transition: opacity var(--dur-stars) var(--ease), visibility 0s linear var(--dur-stars); }
-.moon.on { opacity: var(--lens-a, 1); visibility: visible; transition: opacity var(--dur-stars) var(--ease); }
-.lens { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; clip-path: circle(50% at 50% 50%); }
-.lens.main { filter: brightness(var(--moon-bright)); }
-.moon-sky { position: absolute; left: 0; top: 0; width: 100vw; height: var(--horizon); transform-origin: 0 0; will-change: transform; transition: height var(--dur-horizon) var(--ease); }
-.lens.main .moon-sky { background: var(--sky-bg); }
-.lens.main .moon-sky::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--sky-shade); background: linear-gradient(to bottom, var(--c-shade), transparent); }
-.fringe { mix-blend-mode: screen;
-  -webkit-mask-image: radial-gradient(circle closest-side, transparent calc(100% - var(--moon-fringe-w)), #000 100%);
-  mask-image: radial-gradient(circle closest-side, transparent calc(100% - var(--moon-fringe-w)), #000 100%); }
-.fr-o { --tint: var(--c-lit); }
-.fr-v { --tint: var(--c-violet); }
-.fringe :is(circle, text) { fill: var(--tint) !important; }
-.fringe :is(line, polyline) { stroke: var(--tint) !important; }
-.fringe .cap, .fringe .cap b { color: var(--tint); }
-.moon-body { position: absolute; inset: 0; border-radius: 50%; background: var(--c-hover); opacity: var(--moon-body-a); }
-.moon-spec { position: absolute; inset: 1px; border-radius: 50%;
-  background: conic-gradient(from 0deg, transparent 0deg 278deg, var(--c-hover) 304deg 330deg, transparent 352deg 360deg);
-  -webkit-mask-image: radial-gradient(circle, transparent calc(50% - 3.2px), #000 calc(50% - 2.4px), #000 calc(50% - 1px), transparent calc(50% - .2px));
-  mask-image: radial-gradient(circle, transparent calc(50% - 3.2px), #000 calc(50% - 2.4px), #000 calc(50% - 1px), transparent calc(50% - .2px)); }
-.moon-rim { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--moon-rim); }
 /* the moon: a plain pale disc at three quarters, a soft radial halo around it, anchored to the live horizon so it rises from
    behind the land (the sky clips it) and rides with the horizon as the last sky settles. Under the mills and reeds. */
 .luna { position: absolute; left: 0; bottom: 0; width: var(--luna-d); height: var(--luna-d); z-index: 1; pointer-events: none;
   transform: translate(calc(var(--luna-cx) - 50%), calc(50% - var(--luna-by))); }
 .luna::before { content: ""; position: absolute; inset: calc(-50% * (var(--luna-halo-w) - 1)); border-radius: 50%; opacity: var(--luna-up);
   background: radial-gradient(circle, rgb(255 216 184 / var(--luna-halo-a)) 0%, rgb(255 216 184 / calc(var(--luna-halo-a) * .4)) 28%, transparent 68%); }
-.luna::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--c-hover); opacity: var(--luna-a); }
+/* a lit body, not a sticker: limb darkening toward the edge, a soft terminator on the left, two faint maria */
+.luna::after { content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: var(--luna-a);
+  background:
+    radial-gradient(ellipse 16% 16% at 60% 34%, rgb(2 6 24 / .07), transparent 100%),
+    radial-gradient(ellipse 12% 12% at 40% 62%, rgb(2 6 24 / .06), transparent 100%),
+    radial-gradient(circle at 18% 50%, var(--luna-shade), transparent 58%),
+    radial-gradient(circle at 44% 42%, var(--c-hover) 0%, var(--c-hover) 46%, var(--c-luna-limb) 100%); }
 /* its light on the land: one faint wash on the reed line under the moon */
 .caustic { position: absolute; bottom: 0; left: var(--luna-cx, 70%); width: var(--caustic-w); height: var(--caustic-h); z-index: 5; transform: translateX(-50%);
   background: radial-gradient(ellipse 50% 100% at 50% 100%, var(--c-hover), transparent 70%); opacity: calc(var(--caustic-a) * var(--luna-up, 0)); }
@@ -298,11 +265,6 @@ main { position: relative; z-index: 1; padding-top: var(--horizon-0); }
 .hero-row { position: relative; }
 .name-wrap { position: relative; display: inline-block; }
 .name { font-size: var(--fs-name); line-height: .86; letter-spacing: -.02em; white-space: nowrap; position: relative; z-index: 1; }
-.name-shadow {
-  position: absolute; left: 0; top: 0; margin: 0; color: var(--shadow-c); opacity: var(--sh-a); z-index: -1;
-  transform-origin: 0 100%; transform: scaleY(calc(-1 * var(--sh-sy))) skewX(var(--sh-skew));
-  pointer-events: none; user-select: none; -webkit-user-select: none;
-}
 .only-wide { display: inline; }
 .only-narrow { display: none; }
 #golden .rule { margin-top: 12px; }
@@ -321,10 +283,16 @@ main { position: relative; z-index: 1; padding-top: var(--horizon-0); }
   .meta-line .mono { text-align: left; font-size: var(--fs-meta); letter-spacing: var(--track-meta); }   /* two hand-set lines, each unbroken */
   #golden .lede { margin-top: 16px; }
 }
-/* on the narrowest screens a rule's right-hand meta stacks under its eyebrow, right-aligned, 4px below */
+/* on the narrowest screens a rule's right-hand meta stacks under its eyebrow, left-aligned, 4px below */
 @media (max-width: 479px) {
   .rule { gap: 4px 16px; }
-  .rule .mono { flex: 0 0 100%; text-align: right; margin-left: 0; }
+  .rule .mono { flex: 0 0 100%; text-align: left; margin-left: 0; }
+}
+/* under 360px the nav keeps its numbers and drops the word, and the role line wraps */
+@media (max-width: 359px) {
+  .moments a .w { display: none !important; }
+  .moments a { min-width: 30px; }
+  .meta-line .mono { white-space: normal; }
 }
 
 /* 02 dusk: dot-matrix numerals */
@@ -347,7 +315,7 @@ canvas.dots { display: block; margin: calc(var(--dot-bloom) * -1.5); }
   .entry { display: grid; grid-template-columns: minmax(0, 1fr) var(--col-meta); column-gap: var(--gap-col); align-items: start; }
   .entry > .entry-head { display: contents; }
   .entry > .entry-head h3, .entry > .entry-head .rail { align-self: baseline; }
-  .entry > .entry-head .rail { grid-column: 2; grid-row: 1 / span 3; }
+  .entry > .entry-head > :is(.rail, .mono) { grid-column: 2; grid-row: 1 / span 3; }
   .entry > p, .entry > .bul { grid-column: 1; }
 }
 .entry-head h3 { font-size: var(--fs-sub); line-height: 1.1; min-width: 0; }
@@ -355,12 +323,12 @@ canvas.dots { display: block; margin: calc(var(--dot-bloom) * -1.5); }
 .entry-head .mono { flex: 0 0 var(--col-meta); text-align: right; }
 .entry-head .mono span { display: block; }
 .entry-head .mono .sep { display: none; }
-/* the right rail: the date and place in mono, and under them the page's own device, one small lit dot-matrix figure per role */
+/* the right rail: the date and place in mono, and under them one figure per role in the resume's keyword voice (bold orange), so the panel stays the only lit data */
 .entry-head .rail { flex: 0 0 var(--col-meta); text-align: right; }
 .entry-head .rail .mono { flex: none; }
-.rail figure { margin: var(--rail-gap) 0 0; display: flex; flex-direction: column; align-items: flex-end; }
-.rail canvas { --dot: var(--rail-dot); --dot-pitch: var(--rail-pitch); --dot-bloom: var(--rail-bloom); }
-.rail figcaption { margin-top: var(--railcap-gap); font-size: var(--fs-railcap); line-height: 1.4; }
+.rail .fig { margin: var(--rail-gap) 0 0; display: flex; flex-direction: column; align-items: flex-end; }
+.rail .fig b { font-family: var(--ff-display); font-weight: 700; font-size: var(--fs-fig); line-height: 1; letter-spacing: -.01em; color: var(--c-orange); }
+.rail .fig .mono { margin-top: var(--railcap-gap); font-size: var(--fs-railcap); line-height: 1.4; max-width: 24ch; }
 .entry > p { max-width: var(--measure); margin-top: 8px; }
 .bul { margin-top: 10px; max-width: var(--measure); }
 .bul li { position: relative; padding-left: 22px; margin-top: 6px; }
@@ -371,27 +339,22 @@ canvas.dots { display: block; margin: calc(var(--dot-bloom) * -1.5); }
   .entry-head .mono, .entry-head .rail { flex: none; text-align: left; }
   .entry-head .mono span { display: inline; }
   .entry-head .mono .sep { display: inline; }
-  .rail figure { align-items: flex-start; margin-top: 10px; }
+  .rail .fig { align-items: flex-start; margin-top: 10px; }
+  .rail .fig .mono { text-align: left; }
   #night .entry-head .mono span { display: block; }
   #night .entry-head .mono .sep { display: none; }
 }
 
-/* 04 windows: two ruled text blocks, six columns each on the full content width; the lights themselves are in the mill */
-.ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--margin); align-items: start; margin-top: 44px; }
-.way h3 { font-size: var(--fs-sub); line-height: 1.1; margin-top: 18px; }
-.way p { margin-top: 10px; }
-.way .acts { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 8px; }
-.way .acts a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--c-orange); }   /* the one action per column */
-.way .acts a:is(:hover, :focus-visible) { color: var(--c-hover); }
-@media (max-width: 767px) { .ways { grid-template-columns: 1fr; row-gap: 40px; } }
+/* 04 windows: the two ways to work together as two ruled rows in the ledger's grammar, one action for the section; the lights themselves are in the mill */
+.ways .mono.violet { color: var(--c-violet); }
+#windows .act { margin-top: 18px; }
 
 /* 05 night */
 #night .entry-head { margin-top: 22px; }
 #night .bul { margin-top: 18px; }
 
 /* 06 moonrise */
-/* the last moment is tall enough that its snap stop is reachable: its rule sits --stop-pad under the 06 horizon with the footer below */
-#moonrise { padding-bottom: var(--gap-section); min-height: calc(100vh - var(--hz-5) - var(--stop-pad) - var(--foot-h)); }
+#moonrise { padding-bottom: var(--gap-end); }
 .last { display: grid; grid-template-columns: var(--portrait) 1fr; column-gap: 32px; align-items: start; margin-top: 28px; }
 /* the portrait, graded fully into the palette (a slate-and-warm duotone) and cropped to the face */
 .portrait { width: var(--portrait); height: var(--portrait); margin: var(--cap-offset) 0 0; overflow: hidden; background: var(--c-band); border: 1px solid var(--hair); }
@@ -417,7 +380,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stars, .field, .sky, .land, .base, .mill, .lights, .moon, .moon-sky, .luna { transition: none; }
+  .stars, .field, .sky, .land, .base, .mill, .lights, .luna { transition: none; }
   a, .act { transition: none; }
 }
 </style>
@@ -485,15 +448,6 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
   </svg>
   <svg class="reeds" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"></svg>
   <div class="caustic"></div>
-  <!-- the lens, last so it is above everything in the sky: the sky beneath it is cloned into the three lenses by script -->
-  <div class="moon">
-    <div class="lens main"><div class="moon-sky"></div></div>
-    <div class="lens fringe fr-o"><div class="moon-sky"></div></div>
-    <div class="lens fringe fr-v"><div class="moon-sky"></div></div>
-    <div class="moon-body"></div>
-    <div class="moon-spec"></div>
-    <div class="moon-rim"></div>
-  </div>
 </div>
 
 <header class="top">
@@ -510,7 +464,6 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
   <section class="moment" id="golden" data-moment="golden" aria-labelledby="name">
     <div class="hero-row">
       <div class="name-wrap">
-        <p class="name name-shadow" aria-hidden="true">Eric Lammertsma</p>
         <h1 class="name" id="name">Eric Lammertsma</h1>
       </div>
     </div>
@@ -548,7 +501,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
           <h3>Independent <span>· Head of Product &amp; Product Coach</span></h3>
           <div class="rail">
             <p class="mono"><span>Aug 2022 – Present</span><span class="sep"> · </span><span>New York area</span></p>
-            <figure><canvas class="dots" data-text="7x" role="img" aria-label="7x"></canvas><figcaption class="mono">cloud users in 6 weeks · SurfSense</figcaption></figure>
+            <p class="fig"><b>7x</b><span class="mono">cloud users in 6 weeks · SurfSense</span></p>
           </div>
         </div>
         <p>Coaching PMs and founders on discovery, PLG and AI product work, and stepping in as fractional Head of Product.</p>
@@ -562,7 +515,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
           <h3>Tilig <span>· Head of Product</span></h3>
           <div class="rail">
             <p class="mono"><span>Feb 2021 – Mar 2022</span><span class="sep"> · </span><span>San Francisco (remote)</span></p>
-            <figure><canvas class="dots" data-text="99.5%" role="img" aria-label="99.5%"></canvas><figcaption class="mono">app stability, from 92%</figcaption></figure>
+            <p class="fig"><b>99.5%</b><span class="mono">app stability, from 92%</span></p>
           </div>
         </div>
         <p>Free password manager that makes security simple for everyone (B2C, web and mobile).</p>
@@ -577,7 +530,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
           <h3>Pixplicity <span>· Co-founder &amp; CEO, then Head of Product</span></h3>
           <div class="rail">
             <p class="mono"><span>Aug 2010 – Feb 2021</span><span class="sep"> · </span><span>Utrecht &amp; NYC</span></p>
-            <figure><canvas class="dots" data-text="50+" role="img" aria-label="50+"></canvas><figcaption class="mono">products · BMW, Google, Nestlé, IBM, Nike</figcaption></figure>
+            <p class="fig"><b>50+</b><span class="mono">products · BMW, Google, Nestlé, IBM, Nike</span></p>
           </div>
         </div>
         <p>Product design and development studio for mobile, wearables, hardware and AI, serving BMW, Google, Nestlé, Beyoncé, IBM and Nike. Led a team of 18 plus contractors, and launched and built the New York office. Acquired 2020.</p>
@@ -593,7 +546,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
           <h3>CrimsonBase <span>· Co-founder &amp; CEO</span></h3>
           <div class="rail">
             <p class="mono"><span>Jun 2008 – Aug 2011</span><span class="sep"> · </span><span>Utrecht</span></p>
-            <figure><canvas class="dots" data-text="200+" role="img" aria-label="200+"></canvas><figcaption class="mono">labs in 80+ countries</figcaption></figure>
+            <p class="fig"><b>200+</b><span class="mono">labs in 80+ countries</span></p>
           </div>
         </div>
         <p>Genetics software (B2B2C SaaS), founded to fix the tools I needed as a researcher. Acquired 2011.</p>
@@ -613,20 +566,24 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
       <span class="mono">two ways to work with me</span>
     </div>
     <h2 class="title" id="windows-h">The lights are on</h2>
-    <div class="ways">
-      <article class="way">
-        <div class="rule"><span class="eyebrow">For companies and recruiters</span><span class="mono">full-time</span></div>
-        <h3>Product leadership</h3>
+    <div class="ledger ways">
+      <article class="entry way">
+        <div class="entry-head">
+          <h3>Product leadership <span>· full-time</span></h3>
+          <p class="mono"><span>For companies and recruiters</span></p>
+        </div>
         <p>Head of Product who takes a team from ambiguity to launch. AI and ML integration, B2B and B2C SaaS strategy, user-centric design, and a lab's discipline: hypotheses, evidence, iteration.</p>
-        <p class="acts mono"><a href="mailto:e.lammertsma@gmail.com">Email</a></p>
       </article>
-      <article class="way">
-        <div class="rule"><span class="eyebrow violet">For founders, startups and PMs</span><span class="mono">1:1 · fractional</span></div>
-        <h3>Coaching and advisory</h3>
+      <article class="entry way">
+        <div class="entry-head">
+          <h3>Coaching and advisory <span>· 1:1 · fractional</span></h3>
+          <p class="mono violet"><span>For founders, startups and PMs</span></p>
+        </div>
         <p>1:1 mentorship for PMs. Strategic advisory for startups on roadmap, product-market fit and scaling impact. Fractional Head of Product when a company needs one before it can hire one.</p>
-        <p class="acts mono"><a href="mailto:e.lammertsma@gmail.com?subject=Coaching">Write me</a></p>
       </article>
+      <div class="ledger-end"></div>
     </div>
+    <a class="act" href="mailto:e.lammertsma@gmail.com">Write me →</a>
   </section>
 
   <!-- 05 -->
@@ -1138,7 +1095,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
     const axisY = h - 30, topPad = 26, span = axisY - 30 - topPad, lo = DATA[0], hi = DATA[DATA.length - 1];
     const pts = DATA.map((v, i) => [i / (DATA.length - 1) * w, axisY - 30 - (v - lo) / (hi - lo) * span]);
     const rad = DATA.map(v => (m ? 3 : 2) + v / hi * (m ? 2 : 3.4));
-    const labelOn = DATA.map((_, i) => i), printed = [0, 7, DATA.length - 1];   // every value exists; three are printed in the sky, the rest only inside the lens
+    const labelOn = [0, 7, DATA.length - 1];   // three values are printed in the sky: the first, the midpoint and the last; the caption carries the span
     const dateOn = m ? [0, 7, 11] : [0, 2, 4, 6, 8, 10];
     const f1 = v => v.toFixed(1);
     let s = `<line class="axis" x1="0" y1="${f1(axisY)}" x2="${f1(w)}" y2="${f1(axisY)}"/><g class="axis">`;
@@ -1161,7 +1118,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
       if (i === 0) { cx = x + rad[0] + 6 + lw / 2; cy = y - rad[0] - fs * .7; }   // the first value: above-right of its node, clear of the axis and its date
       boxes.push({ x: cx, y: cy, w: lw, h: lh });
       prev = { x, y, side };
-      s += `<text class="val${printed.includes(i) ? '' : ' lens-only'}" data-i="${i}" x="${f1(cx)}" y="${f1(cy + fs * .36)}" text-anchor="middle">${txt}</text>`;
+      s += `<text class="val" x="${f1(cx)}" y="${f1(cy + fs * .36)}" text-anchor="middle">${txt}</text>`;
     });
     dateOn.forEach(i => {
       const x = pts[i][0], anchor = i === 0 ? 'start' : i === DATA.length - 1 ? 'end' : 'middle', lw = DATES[i].length * chd;
@@ -1196,64 +1153,20 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
     fieldSvg.innerHTML = out;
   }
 
-  /* ---------- the lens on the chart, and the moon over the last horizon: two objects ---------- */
-  const moonEl = document.querySelector('.moon'), lenses = [...document.querySelectorAll('.moon .moon-sky')];
-  let moonVis = false, moonRaf = 0, moonUntil = 0, lastA = -1, lastNode = -1, lastUp = -1;
-  // the lenses hold copies of the sky's layers; the main one also the mills, the fringes only the stars
-  function moonClone() {
-    lenses.forEach((el, i) => {
-      el.replaceChildren();
-      (i === 0 ? [fieldSvg, starsEl, ...mills] : [fieldSvg, starsEl]).forEach(src => {
-        const c = src.cloneNode(true);
-        c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-        el.appendChild(c);
-      });
-    });
-  }
-  // a point along the constellation's polyline from node `from` to the last, u in 0..1, in sky pixels: an equal share of
-  // scroll per node, and the lens dwells on each node, crossing to the next only through the middle of its share, so a
-  // scroll lands on a value. Returns x, y and the nearest node's index.
-  function moonPath(u, from) {
-    const n = chartGeom.nodes, segs = n.length - 1, p = from + clamp(u, 0, 1) * (segs - from);
-    const i = Math.min(segs - 1, Math.floor(p)), f = smooth(p - i, .3, .7);
-    return [n[i][0] + (n[i + 1][0] - n[i][0]) * f, n[i][1] + (n[i + 1][1] - n[i][1]) * f, Math.round(i + f)];
-  }
-  // where the lens and the moon are for this scroll. Through the night moment the lens reads the chart: on desktop from
-  // the first node at the moment's snap stop to the last node where the moonrise moment begins; on a phone it is
-  // anchored to the 968 node at the stop, dwells there, then travels to the end. From there to the moonrise stop the lens
-  // fades out on the last node while the moon rises from behind the land at the right third to a third of the way up
-  // the last sky, the page's final frame. Reduced motion: the lens on the last node at 05; the moon up at 06.
-  function moonTarget() {
-    const nodes = chartGeom.nodes;
-    if (tops.length < 6 || nodes.length < 2) return null;
-    const li = nodes.length - 1, last = nodes[li];
-    if (rm.matches) return moment >= 5 ? { lens: null, node: li, a: 0, up: 1 } : moment === 4 ? { lens: last, node: li, a: 1, up: 0 } : null;
-    const nStart = tops[4] - landH0 * .45;
-    if (sy < nStart) return null;
+  /* ---------- the moon over the last horizon ---------- */
+  let moonRaf = 0, moonUntil = 0, lastUp = -1;
+  // how far the moon has risen for this scroll: from behind the land where the moonrise moment begins to a third of the
+  // way up the last sky at the page's end. Reduced motion: up at 06, down before.
+  function moonUp() {
+    if (tops.length < 6) return 0;
+    if (rm.matches) return moment >= 5 ? 1 : 0;
     const stop = cssNum('--stop-pad', 72);
-    const nSnap = tops[4] + hz0 - horizonFor(4) - stop, mStart = tops[5] - landH0 * .45, mSnap = Math.min(docEnd, tops[5] + hz0 - horizonFor(5) - stop);
-    if (sy <= mStart) {
-      const m = mobileQ.matches, from = m ? Math.min(li - 1, cssNum('--lens-node-m', 7)) : 0, dwell = m ? landH0 * cssNum('--lens-dwell', .6) : 0;
-      const p = moonPath(clamp((sy - nSnap - dwell) / Math.max(1, mStart - nSnap - dwell), 0, 1), from);
-      return { lens: p, node: p[2], a: 1, up: 0 };
-    }
-    const v = smooth(sy, mStart, Math.max(mStart + 1, mSnap));
-    return { lens: v < 1 ? last : null, node: li, a: 1 - v, up: v };
+    const mStart = tops[5] - landH0 * .45, mSnap = Math.min(docEnd, tops[5] + hz0 - horizonFor(5) - stop);
+    return smooth(sy, mStart, Math.max(mStart + 1, mSnap));
   }
+  // the moon's centre sits --luna-by above the live horizon (below it, hidden by the land, until it rises)
   function moonPlace() {
-    const t = moonTarget(), on = !!(t && t.lens);
-    if (on !== moonVis) { moonVis = on; moonEl.classList.toggle('on', on); }
-    if (on) {
-      const d = cssNum('--moon-d', 120), r = d / 2, X = t.lens[0], Y = t.lens[1], f = cssNum('--moon-fringe', 3), mag = cssNum('--moon-mag', 1.6);
-      moonEl.style.transform = `translate(${(X - r).toFixed(1)}px, ${(Y - r).toFixed(1)}px)`;
-      const offs = [[0, 0], [f, f], [-f, -f]];
-      for (let i = 0; i < lenses.length; i++) lenses[i].style.transform = `translate(${(r + offs[i][0]).toFixed(1)}px, ${(r + offs[i][1]).toFixed(1)}px) scale(${mag}) translate(${(-X).toFixed(1)}px, ${(-Y).toFixed(1)}px)`;
-      if (t.a !== lastA) { moonEl.style.setProperty('--lens-a', t.a.toFixed(3)); lastA = t.a; }
-      // on a phone only the magnified point carries its label inside the lens
-      if (mobileQ.matches && t.node !== lastNode) { lastNode = t.node; moonEl.querySelectorAll('text.val').forEach(el => { el.style.visibility = +el.dataset.i === t.node ? 'visible' : 'hidden'; }); }
-    }
-    // the moon: its centre --luna-by above the live horizon (below it, hidden by the land, until it rises)
-    const up = t ? t.up : 0;
+    const up = moonUp();
     if (up !== lastUp) {
       lastUp = up;
       const r = cssNum('--luna-d', 96) / 2, by = -r - 2 + up * (horizonFor(5) * cssNum('--luna-rest', .3333) + r + 2);
@@ -1262,13 +1175,12 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
       sky.style.setProperty('--luna-cx', up > 0 ? Math.round(W * cssNum('--luna-x-frac', .68)) + 'px' : '-999px');
       sky.style.setProperty('--luna-halo', Math.round(r + cssNum('--luna-dim-w', 40)) + 'px');
     }
-    return on || up > 0;
+    return up > 0 && up < 1;
   }
   function moonFrame(now) {
     moonRaf = 0;
     if (hidden || !onscreen) return;
-    const on = moonPlace();
-    if (on && now < moonUntil) moonRaf = requestAnimationFrame(moonFrame);
+    if (moonPlace() && now < moonUntil) moonRaf = requestAnimationFrame(moonFrame);
   }
   function moonWake(ms) {
     moonUntil = Math.max(moonUntil, performance.now() + ms);
@@ -1290,7 +1202,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
     if (rm.matches) { if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; still(); moonPlace(); }); }
     else { if (jumped) settle(); wake(5000); moonWake(300); }
   }
-  function onResize() { measure(); evening(); reeds(); dotMatrix(); chart(); field(); moonClone(); lastNode = -1; if (rm.matches) { still(); moonPlace(); } else { seedIfFresh(); wake(3000); moonWake(300); } }
+  function onResize() { measure(); evening(); reeds(); dotMatrix(); chart(); field(); if (rm.matches) { still(); moonPlace(); } else { seedIfFresh(); wake(3000); moonWake(300); } }
   let seeded = false;
   function seedIfFresh() { if (!seeded) { seed(); seeded = true; } }
 
@@ -1314,7 +1226,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { onscreen = es[0].isIntersecting; if (onscreen) { wake(1500); moonWake(300); } }).observe(canvas);
   rm.addEventListener && rm.addEventListener('change', () => { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } if (moonRaf) { cancelAnimationFrame(moonRaf); moonRaf = 0; } onResize(); });
 
-  measure(); seedIfFresh(); evening(); reeds(); dotMatrix(); chart(); field(); moonClone(); moonPlace();
+  measure(); seedIfFresh(); evening(); reeds(); dotMatrix(); chart(); field(); moonPlace();
   if (rm.matches) still(); else { draw(); wake(6000); }
   if (document.fonts && document.fonts.load) {
     document.fonts.load('700 100px "IBM Plex Sans Condensed"').then(() => { wordDirty = true; measure(); evening(); rasterWord(); snapEarly(); moonPlace(); if (rm.matches) still(); else wake(1500); }).catch(() => {});

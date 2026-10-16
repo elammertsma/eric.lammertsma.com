@@ -76,9 +76,10 @@ top-right corner ("17:42 · Kinderdijk") advances with scroll. Moments, in order
    #ffd8b8 disc with a soft halo and a faint caustic on the reeds, rising behind the land at the
    right third and settling a third of the way up the 06 sky as the held final frame (decided after
    r4: the borrow from Through the Lens, a large glass-lens moon, scored 7 twice as a finale and was
-   dropped). What survives of the borrow lives in the night moment: a 120px glass lens that travels
-   the constellation line as the night scrolls and magnifies each node and its value, the only
-   translucent object on the page; values other than 95, 968 and 2,964 exist only inside it.
+   dropped). The smaller chart lens that survived into r5 was removed in the Deliver subtraction
+   pass: three rounds of critics read it as a reticle in every still, and the constellation with
+   its three printed values (95, 968, 2,964) and caption carries the data alone. Nothing on the
+   page is translucent.
 7. Footer: a thin hairline, the mono wordmark "eric.lammertsma.com", version "v0.2.0", and the PDF
    resume link; the download link also appears as the one button near the name.
 Mobile: horizon at 40%, the name at 15vw on three lines, the flock forms a smaller "Eric", the
@@ -109,7 +110,8 @@ Sound: none.
 
 Signature moves (visible in the first screenshot):
 1. A hard horizon line at 62% with the sun half-set on it, left of center, and the name standing on
-   the land with a long shadow running across the land to the right edge of the screen.
+   the land directly under the reeds (the long shadow was dropped in Deliver: on flat slate land
+   it was invisible, dead code).
 2. The murmuration mid-arrival in the sky, pouring in from the top right, with a few lit orange
    birds among the dark ones.
 3. The resume header rhythm on screen: the mono role line right-aligned on the name's baseline,

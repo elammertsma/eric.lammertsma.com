@@ -172,19 +172,46 @@ Video: skipped: no FAL_KEY (checked 2026-10-16)
 
 ## Subtraction log
 
-(none yet)
+Pass done 2026-10-16 on design/explorations/dusk/index.html (r5 → d1); what each removal would have
+broken if it stayed is noted.
+- The chart lens (the last of the Through-the-Lens borrow): three DOM clones of the sky, ~120
+  lines of JS, three tokens. Three rounds read it as a reticle in stills. Nothing broke; the
+  constellation prints 95, 968 and 2,964 and the caption carries the span.
+- The per-role LED dot figures in the resume rail: replaced by bold orange numerals in the keyword
+  voice (34px Plex Sans Condensed) so the dusk panel is the only lit data moment.
+- Section 04's two mirrored columns (eyebrow + rule + title + paragraph + link, twice; two CTAs):
+  recomposed as two ruled rows in the ledger grammar with one action, "Write me →". The violet
+  label survives as the second row's mono meta.
+- The hero name's long shadow: drawn in the land's own colour on flat land, invisible since r5's
+  flat slate; dead code and three tokens.
+- The moonrise section's min-height (130px of empty slate before the footer): the footer rule now
+  sits 64px under the bio and the moon reaches full rise at the document's end.
+- Mobile: the bird word at 50vw so it clears the edges; stacked rule metas left-aligned, no zigzag;
+  rail captions 13px; under 360px the nav drops the active word and the role line wraps.
+- Kept after consideration: the clock-and-numbers nav (every critic kept it), the footer version
+  string (the repo shows the version by rule; 11px, dim), the sun (small by design: the horizon
+  band is the light), the grain and cloud band (the atmosphere critics asked for).
+- Tells checklist: no gradient text, glass, blur, cards, pills, badges, icons-in-circles, stock
+  imagery, fade-ups, buzzwords or invented numbers; one accent plus violet once; one motion motif;
+  sections vary in composition; native links and controls throughout.
 
 ## States
 
+A static personal site: no empty, loading or error data states. The states that exist:
 | State | Screenshot | Notes |
 |-------|------------|-------|
-| Default | | |
-| 404 | | |
+| Default, desktop 1440 and mobile 390 | design/shots/dusk/d1-* | the gate set |
+| Reduced motion | design/shots/dusk-states/rm-* | still frames: the word already written at the dusk stop, birds roosted, the sky fixed per moment, the moon up at 06; no loops run |
+| Very wide (1920) | design/shots/dusk-states/wide-1920x1080-* | composition holds; the name at the 168px clamp, measure capped |
+| Tablet (834) | design/shots/dusk-states/wide-834x1112-* | the desktop composition at 834; nav and clock clear |
+| Narrowest (320) | design/shots/dusk-states/narrow-320x568-* | the nav drops the active word, the role line wraps (fixed in the pass) |
+| 404 | pending (built in the port, in the same direction) | |
 
 ## Lighthouse
 
 | Surface | Date | Perf | A11y | Best practices | SEO | Fixed after run | Report |
 |---------|------|------|------|----------------|-----|-----------------|--------|
+| Dusk prototype (desktop preset, served locally) | 2026-10-16 | 98 | 100 | 96 | 100 | nothing to fix: the two console errors are the prototype's `../../assets` path escaping the audit's served root and a missing favicon, both gone in the port; LCP 0.9 s, CLS 0.002, TBT 0 ms | design/audits/dusk/lighthouse.html (local, ignored by git) |
 
 ## Rejected prompts to retry with a future model
 
