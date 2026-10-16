@@ -28,7 +28,9 @@ drives from 1 = golden hour to 0 = night):
 - orange #f97316 for eyebrows, bullet lead-ins, links and the one call to action; lit orange
   #ffa640 only for emissive things: dot-matrix numerals, the lit windows, the few lit birds in a
   flock, stars; violet #8b5cf6 only in the sky's dusk pass and as the second accent label color
-  (coaching) in the windows section, never as a fill, rule or ring by itself
+  (coaching) in the windows section, never as a fill, rule or ring by itself (dropped after the
+  Deliver gate: two critics read one grey and one violet label as inconsistent; both are grey now and
+  violet lives only in the sky)
 - hover and selection: #ffd8b8
 - silhouettes (windmills, reeds, perched birds): #0b0a14
 
@@ -45,8 +47,9 @@ roost 26 / 22; windows 26 / 22; night 62 / 56 (the constellation needs the sky);
 footer 26 / 22. The sky and land ease between them over ~900ms (instant under reduced motion); the
 document rhythm uses the golden-hour value so the page height never changes. Above the line is
 sky; it carries exactly one thing at a time (the sun; then the flock; then the stars; then the
-moon) and never text except the time stamp. Where content scrolls under the sky it dissolves
-through a 40px feathered mask rather than chopping. Below the line is land; it carries
+moon) and never text except the time stamp. Where content scrolls under the sky it passes
+under an opaque 48px band and dims through a 28px tonal fade below it (a feathered mask read as a
+rendering bug in r2; a hard clip read as a cut in the gate). Below the line is land; it carries
 all text in a left-aligned editorial grid with a 72px margin on desktop (20px on mobile), the
 printed resume's rhythm: an orange mono eyebrow sitting on a full-width hairline, title left,
 dates and places in mono right-aligned on the same line, 96–128px between moments, 24–32px between
@@ -61,15 +64,21 @@ top-right corner ("17:42 · Kinderdijk") advances with scroll. Moments, in order
    the same particles.
 3. Roost: the experience ledger (Independent, Tilig, Pixplicity, CrimsonBase, from
    content-brief.md), bird-free text; the flock settles onto the hairlines between entries and
-   perches there as small flat silhouettes, a few lit orange.
+   perches there as recognisable starling silhouettes, 10–14px, each its own size and facing,
+   densest under the title and thinning role by role to one or two on the last rule, a few lit
+   orange (revised after the Deliver gate: 7px triangles read as glyph ticks). One figure per role
+   sits under its date in the right rail, 26px white display type with a mono caption; on a phone it
+   closes the entry after the bullets, so the title always outranks it.
 4. Windows: the two ways to work with him (product leadership for companies; coaching and advisory
    for founders, startups and PMs) as two ruled text blocks on the shared margin (revised after
    r1: filled orange window cards read as ad units and broke the matte system); the "lights" are
-   in the landscape: tiny #ffa640 windows light up in the mill silhouette at this moment. Email and
-   LinkedIn as the actions.
+   in the landscape: tiny #ffa640 windows light up in the mill silhouette at this moment, and the
+   first stars come out. Both rows' labels are grey mono; the one action is "Write me →" at 17px
+   semibold with the address beside it in mono.
 5. Night: NJT Tracker's real weekly visitors (Chart A, 12 points, Jun 29 → Sep 14) plotted as a
-   constellation of stars in the sky with mono labels and the one caption line; below the horizon,
-   the four resume bullets.
+   constellation of stars in the sky, star size and brightness by value, one faint baseline and no
+   ticks, three stars named with value above and date below (95 · Jun 29, 968 · Aug 17, 2,964 ·
+   Sep 14) and the one caption line; below the horizon, the four resume bullets.
 6. Moonrise (was "Last light"): something personal in one short paragraph (the Netherlands, the
    starlings simulation at starlingsart.com, cooperative board games, fishing) with the portrait
    (../../assets/eric-portrait.png) at 160px, graded into the palette. The moon is a plain pale
@@ -79,7 +88,8 @@ top-right corner ("17:42 · Kinderdijk") advances with scroll. Moments, in order
    dropped). The smaller chart lens that survived into r5 was removed in the Deliver subtraction
    pass: three rounds of critics read it as a reticle in every still, and the constellation with
    its three printed values (95, 968, 2,964) and caption carries the data alone. Nothing on the
-   page is translucent.
+   page is translucent. The last moment is sized so its eyebrow stops 72px under the horizon at the
+   page's end, with the moon up (after the gate: 150px of empty slate sat there).
 7. Footer: a thin hairline, the mono wordmark "eric.lammertsma.com", version "v0.2.0", and the PDF
    resume link; the download link also appears as the one button near the name.
 Mobile: horizon at 40%, the name at 15vw on three lines, the flock forms a smaller "Eric", the
