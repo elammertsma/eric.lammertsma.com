@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current version is in
+[`.VERSION`](./.VERSION). See [`CLAUDE.md`](./CLAUDE.md#versioning) for when to bump which part.
+
+## [0.1.0] - 2026-10-16
+
+### Added
+
+- Astro 7 project with React 19 islands, Tailwind CSS 4 and strictest TypeScript.
+- Placeholder "under construction" homepage and a 404 page, with the site version shown on the
+  homepage.
+- Firebase Hosting configuration with clean URLs, long-term caching for hashed assets, no-cache
+  HTML and security headers.
+- GitHub Actions: CI on pull requests into `dev` and `main` (format, lint, typecheck, version and
+  changelog check, build), and deployment to Firebase Hosting on every push to `main`, which also
+  tags the release as `vX.Y.Z`.
+- Version check script that requires `.VERSION` and `CHANGELOG.md` to agree and the version to be
+  bumped on every pull request.
+- ESLint (with accessibility rules), Prettier (with Astro and Tailwind class sorting),
+  EditorConfig and VS Code recommendations.
+- `README.md`, `CLAUDE.md`, `CHANGELOG.md`, `.VERSION` and a pull request template.

@@ -1,0 +1,5 @@
+dist/
+.astro/
+.firebase/
+node_modules/
+package-lock.json
