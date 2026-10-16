@@ -202,18 +202,21 @@ broken if it stayed is noted.
 A static personal site: no empty, loading or error data states. The states that exist:
 | State | Screenshot | Notes |
 |-------|------------|-------|
-| Default, desktop 1440 and mobile 390 | design/shots/dusk/d2-* | the second gate set (d1-* is the first) |
-| Reduced motion | design/shots/dusk-states/rm-* | still frames: the word already written at the dusk stop, birds roosted, the sky fixed per moment, the moon up at 06; no loops run |
-| Very wide (1920) | design/shots/dusk-states/wide-1920x1080-* | composition holds; the name at the 168px clamp, measure capped |
-| Tablet (834) | design/shots/dusk-states/wide-834x1112-* | the desktop composition at 834; nav and clock clear |
-| Narrowest (320) | design/shots/dusk-states/narrow-320x568-* | the nav drops the active word, the role line wraps (fixed in the pass) |
-| 404 | pending (built in the port, in the same direction) | |
+| Default, desktop 1440 and mobile 390 | design/shots/dusk/d2-* (prototype), design/shots/site/s2-* (built site) | the second gate set, then the port's final-round set |
+| Reduced motion | design/shots/site-states/rm-* | still frames: the word already written at the dusk stop, birds roosted, the sky fixed per moment, the moon up at 06; no loops run |
+| Very wide (1920) | design/shots/site-states/wide-1920x1080-* | composition holds; the name at the 168px clamp, measure capped |
+| Tablet (834) | design/shots/site-states/wide-834x1112-* | the desktop composition at 834; nav and clock clear |
+| Laptop (1024) | design/shots/dusk/.. (checked by script) | the three numerals scale together so the panel keeps one dot size |
+| Narrowest (320) | design/shots/site-states/narrow-320x568-* | the nav drops the active word, the role line wraps |
+| 404 | design/shots/site/s2-404-* | the same evening after dark: the night sky, the moon up, the lights on, one line on the land, the wordmark and clock in the corners |
 
 ## Lighthouse
 
 | Surface | Date | Perf | A11y | Best practices | SEO | Fixed after run | Report |
 |---------|------|------|------|----------------|-----|-----------------|--------|
 | Dusk prototype (desktop preset, served locally) | 2026-10-16 | 98 | 100 | 96 | 100 | nothing to fix: the two console errors are the prototype's `../../assets` path escaping the audit's served root and a missing favicon, both gone in the port; LCP 0.9 s, CLS 0.002, TBT 0 ms | design/audits/dusk/lighthouse.html (local, ignored by git) |
+| Built homepage (`dist/index.html`, desktop preset, served locally) | 2026-10-16 | 100 | 100 | 100 | 100 | nothing to fix; LCP 0.5 s, CLS 0.002, TBT 50 ms; no console errors on 1440, 1024, 390 and 320 | design/audits/site/lighthouse.html (local, ignored by git) |
+| Built 404 (`dist/404.html`, desktop preset, served locally) | 2026-10-16 | 100 | 100 | 100 | 100 | nothing to fix; LCP 0.4 s, CLS 0.006, TBT 0 ms | design/audits/site-404/lighthouse.html (local, ignored by git) |
 
 ## Rejected prompts to retry with a future model
 
