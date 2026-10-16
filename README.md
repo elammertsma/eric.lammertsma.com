@@ -78,7 +78,8 @@ feature branch ──PR──▶ dev ──release PR──▶ main ──GitHub
 
 1. Branch from the latest `dev`: `git switch -c feat/my-change origin/dev`.
 2. Make the change, bump [`.VERSION`](./.VERSION) and add an entry to [`CHANGELOG.md`](./CHANGELOG.md).
-3. Run `npm run validate`, push, and open a pull request into `dev`. CI must pass.
+3. Run `npm run validate`, push, and open a pull request into `dev`. CI must pass, and a preview
+   deploy of the branch is linked in a comment on the pull request.
 4. To release, open a pull request from `dev` into `main`. Merging it deploys the site and tags the
    release `vX.Y.Z`.
 
@@ -90,6 +91,11 @@ and the changelog are in [`CLAUDE.md`](./CLAUDE.md).
 [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) runs on every push to `main` (and
 can be started by hand from the Actions tab). It runs all checks, builds the site, deploys `dist/`
 to the Firebase Hosting `live` channel and tags the commit with the version.
+
+Every pull request from a branch in this repository also gets a preview deploy: CI deploys the
+build to a temporary Firebase Hosting channel that expires after 7 days and comments its URL on
+the pull request. Until the `FIREBASE_SERVICE_ACCOUNT` secret exists, this step is skipped with a
+warning.
 
 ### One-time setup
 

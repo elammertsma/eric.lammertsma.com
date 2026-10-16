@@ -55,6 +55,9 @@ JavaScript only where it earns its place.
   A release is a pull request from `dev` into `main`; merging it deploys the site.
 - **Hotfixes**, only when asked: branch from `main`, open a pull request into `main`, and after it
   merges, merge `main` back into `dev`.
+- **Merge methods:** squash-merge pull requests into `dev`. Merge release pull requests from `dev`
+  into `main` with a merge commit, never squash or rebase, so `main` and `dev` keep a shared
+  history.
 - Keep each pull request to one concern. Fill in the pull request template.
 - Never force-push or rewrite history on `dev` or `main`.
 
@@ -138,7 +141,10 @@ directly under the introduction, above all older entries:
   hand unless the owner asks for it.
 - The deploy workflow validates and builds the site, deploys `dist/` to the Firebase Hosting `live`
   channel, and then tags the commit `v<version>`.
-- It needs the `FIREBASE_SERVICE_ACCOUNT` repository secret and the Firebase project ID in
+- Every pull request from a branch in this repository is also deployed to a temporary Firebase
+  Hosting preview channel that expires after 7 days. The preview URL is commented on the pull
+  request; check it before merging visual changes.
+- Both need the `FIREBASE_SERVICE_ACCOUNT` repository secret and the Firebase project ID in
   `.firebaserc`. Never commit credentials, service account keys or `.env` files.
 - Caching and security headers live in `firebase.json`. Files in `dist/_astro/` have hashed names
   and are cached for a year; everything else is revalidated on every request.

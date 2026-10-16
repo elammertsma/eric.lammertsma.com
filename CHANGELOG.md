@@ -18,6 +18,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current 
 - GitHub Actions: CI on pull requests into `dev` and `main` (format, lint, typecheck, version and
   changelog check, build), and deployment to Firebase Hosting on every push to `main`, which also
   tags the release as `vX.Y.Z`.
+- Preview deploys for pull requests: each one is published to a temporary Firebase Hosting channel
+  (expires after 7 days) and its URL is commented on the pull request.
 - Version check script that requires `.VERSION` and `CHANGELOG.md` to agree and the version to be
   bumped on every pull request.
 - ESLint (with accessibility rules), Prettier (with Astro and Tailwind class sorting),
