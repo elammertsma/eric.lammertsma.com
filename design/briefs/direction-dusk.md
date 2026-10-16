@@ -72,11 +72,13 @@ top-right corner ("17:42 · Kinderdijk") advances with scroll. Moments, in order
    the four resume bullets.
 6. Moonrise (was "Last light"): something personal in one short paragraph (the Netherlands, the
    starlings simulation at starlingsart.com, cooperative board games, fishing) with the portrait
-   (../../assets/eric-portrait.png) at 160px, and a single bird. The borrow from Through the Lens,
-   added in r3 and kept only if the median holds: the moon rises as one thick glass disc in the
-   night sky and magnifies the constellation's stars and labels beneath it, with the orange and
-   violet fringe at its rim and one soft warm caustic on the land; it follows scroll along a short
-   arc and the pointer nudges it; it is the only translucent object on the page.
+   (../../assets/eric-portrait.png) at 160px, graded into the palette. The moon is a plain pale
+   #ffd8b8 disc with a soft halo and a faint caustic on the reeds, rising behind the land at the
+   right third and settling a third of the way up the 06 sky as the held final frame (decided after
+   r4: the borrow from Through the Lens, a large glass-lens moon, scored 7 twice as a finale and was
+   dropped). What survives of the borrow lives in the night moment: a 120px glass lens that travels
+   the constellation line as the night scrolls and magnifies each node and its value, the only
+   translucent object on the page; values other than 95, 968 and 2,964 exist only inside it.
 7. Footer: a thin hairline, the mono wordmark "eric.lammertsma.com", version "v0.2.0", and the PDF
    resume link; the download link also appears as the one button near the name.
 Mobile: horizon at 40%, the name at 15vw on three lines, the flock forms a smaller "Eric", the
