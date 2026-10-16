@@ -39,9 +39,14 @@ on mobile), measure 60–72 characters; metadata, eyebrows, dates, the time stam
 tables: IBM Plex Mono 400 at 12–13px, eyebrows in tracked caps 0.12em in orange. Tabular figures
 everywhere. No other families.
 
-Layout logic: a fixed horizon line at 62% of the viewport height on desktop (40% on mobile) that
-never moves. Above the line is sky; it carries exactly one thing at a time (the sun; then the
-flock; then the stars) and never text except the time stamp. Below the line is land; it carries
+Layout logic (revised after r0: a horizon fixed at 62% letterboxed every later screen): the horizon
+line moves with the evening. Per moment, desktop / mobile: golden hour 62vh / 40vh; dusk 54 / 40;
+roost 26 / 22; windows 26 / 22; night 62 / 56 (the constellation needs the sky); moonrise 30 / 24;
+footer 26 / 22. The sky and land ease between them over ~900ms (instant under reduced motion); the
+document rhythm uses the golden-hour value so the page height never changes. Above the line is
+sky; it carries exactly one thing at a time (the sun; then the flock; then the stars; then the
+moon) and never text except the time stamp. Where content scrolls under the sky it dissolves
+through a 40px feathered mask rather than chopping. Below the line is land; it carries
 all text in a left-aligned editorial grid with a 72px margin on desktop (20px on mobile), the
 printed resume's rhythm: an orange mono eyebrow sitting on a full-width hairline, title left,
 dates and places in mono right-aligned on the same line, 96–128px between moments, 24–32px between
@@ -58,14 +63,20 @@ top-right corner ("17:42 · Kinderdijk") advances with scroll. Moments, in order
    content-brief.md), bird-free text; the flock settles onto the hairlines between entries and
    perches there as small flat silhouettes, a few lit orange.
 4. Windows: the two ways to work with him (product leadership for companies; coaching and advisory
-   for founders, startups and PMs) as two lit farmhouse windows in the dark land, warm #ffa640
-   light with the copy inside; email and LinkedIn as the actions.
+   for founders, startups and PMs) as two ruled text blocks on the shared margin (revised after
+   r1: filled orange window cards read as ad units and broke the matte system); the "lights" are
+   in the landscape: tiny #ffa640 windows light up in the mill silhouette at this moment. Email and
+   LinkedIn as the actions.
 5. Night: NJT Tracker's real weekly visitors (Chart A, 12 points, Jun 29 → Sep 14) plotted as a
    constellation of stars in the sky with mono labels and the one caption line; below the horizon,
    the four resume bullets.
-6. Last light: something personal in one short paragraph (the Netherlands, the starlings
-   simulation at starlingsart.com, cooperative board games, fishing) with the portrait
-   (../../assets/eric-portrait.png) small and square-cropped, and a single bird.
+6. Moonrise (was "Last light"): something personal in one short paragraph (the Netherlands, the
+   starlings simulation at starlingsart.com, cooperative board games, fishing) with the portrait
+   (../../assets/eric-portrait.png) at 160px, and a single bird. The borrow from Through the Lens,
+   added in r3 and kept only if the median holds: the moon rises as one thick glass disc in the
+   night sky and magnifies the constellation's stars and labels beneath it, with the orange and
+   violet fringe at its rim and one soft warm caustic on the land; it follows scroll along a short
+   arc and the pointer nudges it; it is the only translucent object on the page.
 7. Footer: a thin hairline, the mono wordmark "eric.lammertsma.com", version "v0.2.0", and the PDF
    resume link; the download link also appears as the one button near the name.
 Mobile: horizon at 40%, the name at 15vw on three lines, the flock forms a smaller "Eric", the

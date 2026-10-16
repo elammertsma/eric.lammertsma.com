@@ -1,7 +1,8 @@
 # Design record: eric.lammertsma.com
 
-Status: exploring
-Next step: Step 2 (directions): brief written, brainstorm curated, user shortlist, proof-of-concept builds
+Status: critic loop
+Next step: Step 4 on Dusk: r2 applies the shoot-out gaps; r3 tests the borrowed Lens idea (the moon
+as a single glass disc over the constellation) and keeps it only if the median holds
 Last updated: 2026-10-16
 
 ## Brief
@@ -92,14 +93,20 @@ recommended four.
 | 8 | Field Station | a scientist's observation log; Fig. 1 a live murmuration with sliders; Table 1 the resume | anchor | no | | parked | |
 | 9 | Ebb | the tide goes out as you scroll; work stands by elevation, read through refraction until it surfaces; "drain" for the recruiter | terrible | no | | parked (offered, not chosen) | |
 | 10 | Plate | one photograph read with a loupe: 1x landscape, 10x the CV, 100x the birds are projects | terrible | no | | parked | |
-| 11 | Through the Lens | the page never scrolls, a single refractive lens does; chromatic fringe, caustic, serif bending through glass | tech | yes (POC) | pending | chosen | "refraction works on mobile too, so don't necessarily exclude it without testing" |
+| 11 | Through the Lens | the page never scrolls, a single refractive lens does; chromatic fringe, caustic, serif bending through glass | tech | yes (POC) | 6 (6–7) | shortlisted; lost the shoot-out by a point | "refraction works on mobile too, so don't necessarily exclude it without testing" |
 | 12 | The Staging Floor | the resume as heavy machined tiles that topple into a timeline | tech | no | | parked | |
 | 13 | Sunset Timelines | pure-CSS scroll timelines reorganize the page as the light drops; numbers dock into the ledger | tech | folded into Dusk | | folded | |
-| 14 | Dusk | one evening at Kinderdijk is the page: sun lowers on scroll, the murmuration writes the name and roosts into the resume, metrics become stars, services are lit windows | collision (Blue Hour × Roost × Sunset Timelines) | yes (POC) | pending | chosen (recommended) | chosen from the recommended four |
+| 14 | Dusk | one evening at Kinderdijk is the page: sun lowers on scroll, the murmuration writes the name and roosts into the resume, metrics become stars, services are lit windows | collision (Blue Hour × Roost × Sunset Timelines) | yes (POC) | 7 (7–7) | shortlisted; won the shoot-out | chosen from the recommended four |
 
 ## Chosen direction
 
-Shoot-out between two, both being built as proof-of-concepts 2026-10-16 (standalone HTML in
+Decision (2026-10-16): the owner chose "Dusk, borrowing from Lens" after seeing both shot sets with
+their medians (Dusk 7, spread 0; Lens 6). The borrow, to be tested in r3 and kept only if the
+median holds: the last moment becomes Moonrise, and the moon rises as one thick glass disc over the
+night sky that magnifies the constellation beneath it (the Lens hero move, one object, Dusk's
+evening). Through the Lens is parked with its POC and critiques.
+
+Shoot-out between two, both built as proof-of-concepts 2026-10-16 (standalone HTML in
 `design/explorations/dusk/` and `design/explorations/through-the-lens/`), one scored round each,
 the owner chooses. Direction Briefs: `design/briefs/direction-dusk.md`,
 `design/briefs/direction-through-the-lens.md` (each ends with its build prompt).
@@ -126,6 +133,7 @@ the Workflow tool with a structured-output schema (score, verdict, critique); th
 | Surface | Baseline (median) | Rules passed | Brief hash | Critic model | Date | Set by (round) |
 |---------|-------------------|--------------|------------|--------------|------|----------------|
 | unleashing.tech (current site) | 4 | n/a | none | fable | 2026-10-16 | r0 |
+| Dusk homepage (design/explorations/dusk) | 7 | 3/5 | 885a0856ac68 (brief C) | fable | 2026-10-16 | r1 (shoot-out) |
 
 ## Critic rounds
 
@@ -136,6 +144,8 @@ Score is the median of three critics; spread is min-max; rules passed is the bri
 
 | dusk r0 | 2026-10-16 | design/shots/dusk/r0-* | not scored (my own check) | | | fixed horizon at 62vh letterboxes every later screen (ledger scrolls under an empty sky, clipped at the land edge, both viewports); dusk sky reads purple-to-indigo; dot-matrix numerals small and dim; flock not yet condensed into "Eric" at capture time | fix pass before scoring: horizon per moment (62/54/26/26/62/30/26 vh), dusty dusk colors (#d9636a, #9c4a52, #5a4a7a, #2b2140), numerals bigger with bloom on a #0f172b panel, word condenses within 2s, shots with --delay 3000 |
 | lens r0 | 2026-10-16 | design/shots/through-the-lens/r0-* | not scored (my own check) | | | experience bullets only inside the glass (unscannable sparse ledger); lens rests over empty slate between the service columns; lens occludes the role line in the hero; fringe and caustic too faint to read in a still | fix pass before scoring: bullets in flow as a third column, lens rest anchors over real content per station, role line moved, hero dead space tightened, fringe/specular/caustic stronger; mobile lens kept |
+| dusk r1 (shoot-out) | 2026-10-16 | design/shots/dusk/r1b-* (+ r1b-*-night) | 7 (7–7) | 2/5, 3/5, 3/5 | POLISH ×3 | "The lights are on": two orange-filled framed glowing cards abandon the matte system (fails rules 1, 4, 5); roosting birds stray over body copy and litter the empty column; mobile constellation is the desktop chart scaled (5px labels); hero carries eight text elements where name + one line would do; resume column uses ~55% of the width (narrow blog column; print's bold orange lead-ins missing in Experience); ending stalls (dead space, stranded portrait); sky is a flat two-stop gradient with no air; bird shadow muddies the name's counters | winner of the shoot-out; the critic loop continues on this direction (full critiques in design/references/shootout-critiques-2026-10-16.txt) |
+| lens r1 (shoot-out) | 2026-10-16 | design/shots/through-the-lens/r1-* | 6 (6–7) | 2/5, 3/5, 2/5 | POLISH ×3 | the lens is convincing only in the hero: elsewhere a milky blue-grey interior, ghost doubled text and axis labels, a dark halo under it; it magnifies the mono ledger instead of leaving it rigid; hero overload (four alignment axes, triple CTA, four-up stat band with dividers); no new surprise after the hero (flock hidden in the footer); mobile lens covers the text being read; two stat grammars, neither dot-matrix | lost by a point; parked with its POC and critiques |
 
 Stopped because: not started
 Gate: not run
