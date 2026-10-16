@@ -15,15 +15,13 @@
 :root {
   /* palette */
   --c-gh-h: #ffb061; --c-gh-l: #f97316; --c-gh-m: #e8603a; --c-gh-hi: #4a2c6e;
-  --c-dk-h: color-mix(in oklab, #f97316 42%, #1a1333);
-  --c-dk-l: color-mix(in oklab, #e8603a 30%, #1a1333);
-  --c-dk-m: color-mix(in oklab, #8b5cf6 40%, #0f172b);
-  --c-dk-hi: #1a1333;
+  --c-dk-h: #d9636a; --c-dk-l: #9c4a52; --c-dk-m: #5a4a7a; --c-dk-hi: #2b2140;
   --c-nt-h: #0f172b; --c-nt-hi: #020618;
   --c-land: #020618; --c-band: #0f172b; --c-hair: #1d293d;
   --c-head: #ffffff; --c-body: #99a1af; --c-mono: rgb(153 161 175 / .8);
   --c-orange: #f97316; --c-lit: #ffa640; --c-violet: #8b5cf6; --c-hover: #ffd8b8;
   --c-sil: #0b0a14; --c-star: #ffd8b8; --c-star-2: #ffa640;
+  --c-panel: #0f172b; --c-bloom: rgb(255 166 64 / .55);
   --hair: rgb(29 41 61 / .72);
   --shadow-c: rgb(2 6 24 / .82);
   --window-ink: #020618;
@@ -39,18 +37,20 @@
   --fs-mono: 12.5px; --track-eyebrow: .12em;
   --measure: 68ch;
 
-  /* layout */
-  --horizon: 62vh;
-  --margin: 72px;
+  /* layout: the horizon per moment (golden hour, dusk, roost, windows, night, last light, end) */
+  --hz-0: 62vh; --hz-1: 54vh; --hz-2: 26vh; --hz-3: 26vh; --hz-4: 62vh; --hz-5: 30vh; --hz-6: 26vh;
+  --horizon-0: var(--hz-0);   /* fixed: sets the document's rhythm, so its height never changes */
+  --horizon: var(--hz-0);     /* live: set from JS as the evening moves */
+  --margin: 72px; --panel-pad: 72px;
   --gap-moment: 112px; --gap-entry: 28px;
   --tap: 44px;
   --sun-d: 150px; --sun-x: 30%;
   --mill-h: 124px; --mill-s-h: 50px;
-  --dot: 4px; --dot-pitch: 9px;
+  --dot: 5px; --dot-pitch: 11px; --dot-bloom: 6px;
   --night-y: 300vh;
 
   /* motion */
-  --dur-fast: .18s; --dur-stars: .5s;
+  --dur-fast: .18s; --dur-stars: .5s; --dur-horizon: .9s;
   --ease: cubic-bezier(.2, .7, .2, 1);
 
   /* sun model: --sun 1 = golden hour, 0 = night */
@@ -70,7 +70,8 @@
 
 @media (max-width: 767px) {
   :root {
-    --horizon: 40vh; --margin: 20px; --fs-name: 15vw; --fs-title: 40px; --fs-sub: 22px;
+    --hz-0: 40vh; --hz-1: 40vh; --hz-2: 22vh; --hz-3: 22vh; --hz-4: 46vh; --hz-5: 24vh; --hz-6: 22vh;
+    --margin: 20px; --panel-pad: 28px; --fs-name: 15vw; --fs-title: 40px; --fs-sub: 22px;
     --fs-body: 16px; --fs-mono: 12px; --gap-moment: 88px; --gap-entry: 24px;
     --sun-d: 96px; --sun-x: 34%; --mill-h: 70px; --mill-s-h: 30px;
     --sh-skew: calc(-66deg - (1 - var(--sun)) * 50deg);
@@ -110,7 +111,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* ---------- sky (fixed, above the horizon) ---------- */
 .sky {
   position: fixed; inset: 0 0 auto 0; height: var(--horizon); z-index: 3; overflow: hidden;
-  pointer-events: none;
+  pointer-events: none; transition: height var(--dur-horizon) var(--ease);
   background:
     radial-gradient(ellipse 60% 85% at var(--sun-x) 100%, rgb(255 216 184 / calc(var(--lit) * .55)) 0%, rgb(255 176 97 / calc(var(--lit) * .28)) 32%, transparent 72%),
     linear-gradient(to top, var(--sky-h) 0%, var(--sky-l) 13%, var(--sky-m) 40%, var(--sky-hi) 100%);
@@ -137,7 +138,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 /* stars: the constellation, shown at night */
 .stars { position: absolute; inset: 56px var(--margin) 10px var(--margin); opacity: 0; transition: opacity var(--dur-stars) var(--ease); }
-html[data-moment="4"] .stars, html[data-moment="5"] .stars, html[data-moment="6"] .stars { opacity: 1; }
+html[data-moment="4"] .stars { opacity: 1; }
 .stars svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .stars .link { stroke: var(--c-hair); stroke-width: 1.2; fill: none; }
 .stars .st { fill: var(--c-star); }
@@ -159,12 +160,13 @@ html[data-moment="4"] .stars, html[data-moment="5"] .stars, html[data-moment="6"
 
 /* ---------- land (fixed backdrop below the horizon) ---------- */
 .land { position: fixed; left: 0; right: 0; top: var(--horizon); bottom: 0; z-index: 0;
-  background: linear-gradient(to bottom, var(--land-lit) 0%, var(--c-land) 58%); }
+  background: linear-gradient(to bottom, var(--land-lit) 0%, var(--c-land) 58%);
+  transition: top var(--dur-horizon) var(--ease); }
 canvas#flock { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
 
 /* ---------- content ---------- */
-main { position: relative; z-index: 1; padding-top: var(--horizon); }
-.moment { padding: 0 var(--margin) var(--gap-moment); scroll-margin-top: var(--horizon); }
+main { position: relative; z-index: 1; padding-top: var(--horizon-0); }
+.moment { padding: 0 var(--margin) var(--gap-moment); scroll-margin-top: var(--horizon-0); }
 .rule { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--hair); padding-bottom: 7px; }
 .eyebrow { font-family: var(--ff-mono); font-size: var(--fs-mono); letter-spacing: var(--track-eyebrow); text-transform: uppercase; color: var(--c-orange); }
 .eyebrow.violet { color: var(--c-violet); }
@@ -201,9 +203,10 @@ main { position: relative; z-index: 1; padding-top: var(--horizon); }
 }
 
 /* 02 dusk: dot-matrix numerals */
-.numbers { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; column-gap: clamp(40px, 6vw, 112px); row-gap: 32px; margin-top: 30px; }
+.numbers { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; column-gap: clamp(40px, 6vw, 112px); row-gap: 32px;
+  margin: 30px calc(-1 * var(--margin)) 0; padding: var(--panel-pad) var(--margin); background: var(--c-panel); box-shadow: 0 -1px 0 var(--hair); }
 .num figure { margin: 0; }
-.num canvas { display: block; }
+.num canvas { display: block; margin: calc(var(--dot-bloom) * -1.5); }
 .num figcaption { margin-top: 10px; }
 .num figcaption b { display: block; color: var(--c-head); font-weight: 600; font-family: var(--ff-text); font-size: 15px; }
 @media (max-width: 767px) { .numbers { grid-template-columns: 1fr; row-gap: 28px; } }
@@ -263,7 +266,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
 .wordmark:hover { color: var(--c-hover); }
 
 @media (prefers-reduced-motion: reduce) {
-  .stars { transition: none; }
+  .stars, .sky, .land { transition: none; }
   a, .btn { transition: none; }
 }
 </style>
@@ -532,16 +535,27 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
   const COL_LIT = styles.getPropertyValue('--c-lit').trim() || '#ffa640';
 
   /* ---------- layout metrics ---------- */
-  let W = 0, H = 0, hz = 0, dpr = 1, tops = [], nightTop = 1, landH = 1;
+  // hz0/landH0: the fixed horizon the document is laid out on. hz/landH: the live horizon of the active moment.
+  let W = 0, H = 0, hz = 0, hz0 = 0, landH = 1, landH0 = 1, dpr = 1, tops = [], nightTop = 1;
+  function horizonFor(m) {
+    const v = parseFloat(styles.getPropertyValue('--hz-' + m));
+    return Math.round(H * (isNaN(v) ? (mobileQ.matches ? 40 : 62) : v) / 100);
+  }
+  function setHorizon(m, force) {
+    root.style.setProperty('--horizon', 'var(--hz-' + m + ')');
+    const next = horizonFor(m);
+    if (next !== hz || force) { hz = next; landH = H - hz; wordDirty = true; }
+  }
   function measure() {
     W = innerWidth; H = innerHeight;
-    hz = Math.round(H * (mobileQ.matches ? .4 : .62)); landH = H - hz;
+    hz0 = horizonFor(0); landH0 = H - hz0;
+    setHorizon(moment, true);
     dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     const sy0 = scrollY;
-    tops = sections.map(s => Math.round(s.getBoundingClientRect().top + sy0 - hz));
-    tops.push(Math.round(document.getElementById('end').getBoundingClientRect().top + sy0 - hz));
+    tops = sections.map(s => Math.round(s.getBoundingClientRect().top + sy0 - hz0));
+    tops.push(Math.round(document.getElementById('end').getBoundingClientRect().top + sy0 - hz0));
     nightTop = Math.max(1, tops[4]);
     root.style.setProperty('--night-y', nightTop + 'px');
     wordDirty = true;
@@ -552,7 +566,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
   function evening() {
     sy = scrollY;
     moment = 0;
-    for (let i = 0; i < tops.length; i++) if (sy >= tops[i] - landH * .45) moment = i;
+    for (let i = 0; i < tops.length; i++) if (sy >= tops[i] - landH0 * .45) moment = i;
     sun = rm.matches ? [1, .45, .2, 0, 0, 0, 0][moment] : clamp(1 - sy / nightTop, 0, 1);
     root.style.setProperty('--sun', sun.toFixed(4));
     const mins = 17 * 60 + 42 + Math.round((1 - sun) * 204) + (sun === 0 ? Math.round(clamp((sy - nightTop) / Math.max(1, tops[6] - nightTop), 0, 1) * 38) : 0);
@@ -561,6 +575,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
     if (root.dataset.moment !== String(moment)) {
       root.dataset.moment = String(moment);
       navLinks.forEach((a, i) => { if (i === moment) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      setHorizon(moment);
     }
   }
 
@@ -644,7 +659,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
 
   function step(dt, wordW, roost, arrive) {
     buildGrid();
-    const sepBase = mobileQ.matches ? 5 : 9, sepR = sepBase - (sepBase - (mobileQ.matches ? 3.2 : 4.5)) * wordW, sepR2 = sepR * sepR, maxSp = arrive > 0 ? 125 : 120 + wordW * 200 + roost * 240;
+    const sepBase = mobileQ.matches ? 5 : 9, sepR = sepBase - (sepBase - (mobileQ.matches ? 3.2 : 4.5)) * wordW, sepR2 = sepR * sepR, maxSp = arrive > 0 ? 125 : 120 + wordW * 320 + roost * 240;
     const minSp = 24;
     for (let i = 0; i < N; i++) {
       if (perched[i]) {
@@ -661,7 +676,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
         }
         const r = wireRects[wsel]; tx = r.left + 2 + wireF[i] * (r.width - 4); ty = r.top - 1; k = 2.6 * roost + 1.2 * (1 - roost);
       }
-      else if (wordW > 0 && wordPts.length) { tx = wordPts[wIdx[i] * 2] + (wIdx[i] % 3) - 1; ty = wordPts[wIdx[i] * 2 + 1]; k = .3 + wordW * 4.5; }
+      else if (wordW > 0 && wordPts.length) { tx = wordPts[wIdx[i] * 2] + (wIdx[i] % 3) - 1; ty = wordPts[wIdx[i] * 2 + 1]; k = .5 + wordW * 6; }
       else { tx = ax[i]; ty = ay[i]; k = .35 + arrive * 1.3; }
       const dx = tx - px[i], dy = ty - py[i], dist = Math.hypot(dx, dy) + .001;
       const landing = (roost > 0 && dist < 48) || (wordW > .5 && roost === 0 && dist < 14);   // final approach: no flocking, no wander, just settle
@@ -691,7 +706,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
       if (roost === 0) { if (py[i] > hz - 14) fy -= (py[i] - (hz - 14)) * 9; if (py[i] < 8) fy += (8 - py[i]) * 6; if (px[i] < 6) fx += 40; if (px[i] > W - 6 && arrive === 0) fx -= 40; }
       vx[i] += fx * dt; vy[i] += fy * dt;
       // damping as the word forms, so it condenses instead of orbiting
-      if (wordW > 0 && roost === 0) { const damp = 1 - wordW * Math.min(1, 40 / dist) * .09; vx[i] *= damp; vy[i] *= damp; }
+      if (wordW > 0 && roost === 0) { const damp = 1 - wordW * Math.min(1, 40 / dist) * .12; vx[i] *= damp; vy[i] *= damp; }
       if (landing) { vx[i] *= .7; vy[i] *= .7; vx[i] += dx * 2.2; vy[i] += dy * 2.2; }
       const sp = Math.hypot(vx[i], vy[i]);
       const cap = roost > 0 ? Math.min(maxSp + Math.min(4200, Math.max(0, dist - 40) * 8), 60 + dist * 7) : maxSp;
@@ -727,13 +742,13 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
 
   function phases() {
     const t2 = tops[1];
-    const arrive = 1 - smooth(sy, t2 - landH * 1.3, t2 - landH * .9);
-    const wordUp = smooth(sy, t2 - landH * 1.1, t2 - landH * .05);
+    const arrive = 1 - smooth(sy, t2 - landH0 * 1.3, t2 - landH0 * .9);
+    const wordUp = smooth(sy, t2 - landH0 * 1.1, t2 - landH0 * .05);
     const sec3 = sections[2].getBoundingClientRect().top;
     wireRects = wires.map(w => w.getBoundingClientRect());
     const first = wireRects[0].top;
-    const release = smooth(H - sec3, H * .2, H * .5);     // the ledger's title rising from the fold
-    const roost = smooth(H - first, H * .45, H * .72);    // its first hairline rising into the land
+    const release = moment >= 2 ? 1 : smooth(H - sec3, H * .2, H * .5);   // the ledger's title rising from the fold, or the sky closing for the roost
+    const roost = smooth(H - first, H * .1, H * .42);                      // its first hairline rising into the (now wide) land
     return { arrive, wordW: wordUp * (1 - release), roost };
   }
 
@@ -790,18 +805,26 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
     '+': ['.....', '..#..', '..#..', '#####', '..#..', '..#..', '.....'],
   };
   function dotMatrix() {
-    const dot = parseFloat(styles.getPropertyValue('--dot')) || 4, pitch = parseFloat(styles.getPropertyValue('--dot-pitch')) || 9;
+    const dot = parseFloat(styles.getPropertyValue('--dot')) || 5, pitch = parseFloat(styles.getPropertyValue('--dot-pitch')) || 11;
+    const bloom = parseFloat(styles.getPropertyValue('--dot-bloom')) || 6, glow = styles.getPropertyValue('--c-bloom').trim() || 'rgba(255,166,64,.55)';
+    const pad = Math.ceil(bloom * 1.5);   // room for the bloom; the canvas sits on a matching negative margin
     document.querySelectorAll('canvas.dots').forEach(c => {
       const text = c.dataset.text || '';
       const colsN = text.length * 6 - 1, rowsN = 7;
-      const w = colsN * pitch - (pitch - dot), h = rowsN * pitch - (pitch - dot);
+      const w = colsN * pitch - (pitch - dot) + pad * 2, h = rowsN * pitch - (pitch - dot) + pad * 2;
       const r = Math.min(devicePixelRatio || 1, 3);
       c.width = Math.round(w * r); c.height = Math.round(h * r); c.style.width = w + 'px'; c.style.height = h + 'px';
-      const g = c.getContext('2d'); g.scale(r, r); g.fillStyle = COL_LIT;
-      [...text].forEach((ch, gi) => {
-        const rowsG = GLYPH[ch]; if (!rowsG) return;
-        rowsG.forEach((row, y) => { for (let x = 0; x < 5; x++) if (row[x] === '#') { g.beginPath(); g.arc((gi * 6 + x) * pitch + dot / 2, y * pitch + dot / 2, dot / 2, 0, Math.PI * 2); g.fill(); } });
-      });
+      const g = c.getContext('2d'); g.scale(r, r); g.translate(pad, pad); g.fillStyle = COL_LIT;
+      const dots = () => {
+        g.beginPath();
+        [...text].forEach((ch, gi) => {
+          const rowsG = GLYPH[ch]; if (!rowsG) return;
+          rowsG.forEach((row, y) => { for (let x = 0; x < 5; x++) if (row[x] === '#') { const cx = (gi * 6 + x) * pitch + dot / 2, cy = y * pitch + dot / 2; g.moveTo(cx + dot / 2, cy); g.arc(cx, cy, dot / 2, 0, Math.PI * 2); } });
+        });
+        g.fill();
+      };
+      g.shadowColor = glow; g.shadowBlur = bloom * r; dots();   // soft orange bloom
+      g.shadowColor = 'transparent'; g.shadowBlur = 0; dots();  // then crisp
     });
   }
 
@@ -822,7 +845,18 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
   }
 
   /* ---------- wiring ---------- */
-  function onScroll() { evening(); if (rm.matches) { if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; still(); }); } else wake(5000); }
+  let prevSy = scrollY;
+  function settle() {
+    if (wordDirty) rasterWord();
+    const ph = phases();
+    for (let i = 0; i < 50; i++) step(.04, ph.wordW, ph.roost, ph.arrive);
+  }
+  function onScroll() {
+    const jumped = Math.abs(scrollY - prevSy) > H * .6; prevSy = scrollY;
+    evening();
+    if (rm.matches) { if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; still(); }); }
+    else { if (jumped) settle(); wake(5000); }
+  }
   function onResize() { measure(); evening(); dotMatrix(); if (rm.matches) still(); else { seedIfFresh(); wake(3000); } }
   let seeded = false;
   function seedIfFresh() { if (!seeded) { seed(); seeded = true; } }

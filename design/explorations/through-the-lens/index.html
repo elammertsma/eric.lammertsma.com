@@ -45,7 +45,10 @@
   --top-h:64px;
   --numbers-h:100px;
   --row-pad:22px;
-  --detail-w:clamp(320px,30vw,420px);
+  --years-w:150px;
+  --co-w:200px;
+  --outcome-w:minmax(0,.85fr);
+  --detail-w:minmax(0,1.15fr);
   --gap:32px;
   --station-pad:64px;
   --hair:1px;
@@ -53,13 +56,17 @@
   --lens-d:clamp(280px,26vw,400px);
   --lens-mag:1.35;
   --lens-mag-hover:1.5;
-  --fringe:5px;
-  --fringe-moving:8px;
+  --fringe:6px;
+  --fringe-moving:9px;
   --lens-bright:.08;
-  --mask-stop:62%;
-  --caustic-a:.14;
-  --caustic-w:1.05;
-  --caustic-h:.6;
+  --mask-stop:60%;
+  --spec-w:2.5px;
+  --spec-from:8%;
+  --spec-to:58%;
+  --caustic-a:.2;
+  --caustic-mid:.55;
+  --caustic-w:1.3;
+  --caustic-h:.78;
   /* motion */
   --t-thicken:200ms;
   --t-settle:420ms;
@@ -99,17 +106,17 @@ p,h1,h2,h3,figure,blockquote{margin:0}
 .top-loc{color:var(--c-meta);white-space:nowrap}
 
 /* hero */
-.hero{display:grid;align-content:space-between;min-height:min(calc(100svh - var(--top-h) - var(--numbers-h)),700px);padding-top:24px;padding-bottom:40px}
-.role{font:400 var(--mono-size)/1.4 var(--f-mono);letter-spacing:var(--track);text-transform:uppercase;color:var(--c-meta);margin-bottom:8px}
+.hero{display:grid;align-content:start;padding-top:24px;padding-bottom:36px}
+.role{font:400 var(--mono-size)/1.4 var(--f-mono);letter-spacing:var(--track);text-transform:uppercase;color:var(--c-meta);text-align:right;margin-top:14px}
 .role>span{white-space:nowrap}
 .role .sep{color:var(--c-orange);margin:0 .4em}
 .name-block{position:relative}
 .name{font-family:var(--f-serif);font-weight:500;font-size:var(--name-size);line-height:var(--name-lh);letter-spacing:-.02em;color:var(--c-ink);font-variation-settings:"opsz" 144,"SOFT" 100,"WONK" 1;margin:0 0 0 -.04em}
 .name .line{display:block;white-space:nowrap}
 .summary{font-family:var(--f-serif);font-weight:500;font-size:var(--summary-size);line-height:1.22;letter-spacing:-.01em;color:var(--c-ink);font-variation-settings:"SOFT" 100,"WONK" 1;max-width:30ch}
-.hero-foot{display:grid;gap:28px;margin-top:40px}
+.hero-foot{display:grid;grid-template-columns:minmax(0,var(--measure)) minmax(0,1fr);gap:28px var(--gap);align-items:end;margin-top:28px}
 .lede{max-width:var(--measure);color:var(--c-body)}
-.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;font-family:var(--f-mono);font-size:var(--mono-size)}
+.actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-family:var(--f-mono);font-size:var(--mono-size)}
 .cta{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;background:var(--c-orange);color:var(--c-page);text-decoration:none;font:500 var(--mono-small)/1 var(--f-mono);letter-spacing:var(--track);text-transform:uppercase;transition:background var(--t-link) var(--ease)}
 .cta:hover{background:var(--c-hover);color:var(--c-page)}
 .actions a:not(.cta){display:inline-flex;align-items:center;min-height:44px}
@@ -124,20 +131,19 @@ p,h1,h2,h3,figure,blockquote{margin:0}
 
 /* experience */
 .experience{padding-top:56px;padding-bottom:var(--station-pad)}
-.ledger-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;align-items:baseline;padding-bottom:14px}
-.ledger-head .hint{font:400 var(--mono-small)/1.4 var(--f-mono);color:var(--c-meta)}
+.ledger-head{padding-bottom:14px}
 .rows{display:grid}
-.row{position:relative;display:grid;grid-template-columns:150px 230px minmax(0,1fr) var(--detail-w);grid-template-areas:"y c o d" "y r o d";column-gap:var(--gap);align-content:start;padding:var(--row-pad) 0;border-top:var(--hair) solid rgba(29,41,61,var(--hair-a))}
+.row{position:relative;display:grid;grid-template-columns:var(--years-w) var(--co-w) var(--outcome-w) var(--detail-w);grid-template-rows:auto 1fr;grid-template-areas:"y c o d" "y r o d";column-gap:var(--gap);align-content:start;padding:var(--row-pad) 0;border-top:var(--hair) solid rgba(29,41,61,var(--hair-a))}
 .rows .row:last-child{border-bottom:var(--hair) solid rgba(29,41,61,var(--hair-a))}
 .years{grid-area:y;font:400 var(--mono-small)/1.5 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--c-meta)}
 .years time{color:var(--c-body)}
 .years .loc{display:block;margin-top:4px}
 .co{grid-area:c;font:600 var(--body-size)/1.3 var(--f-sans);color:var(--c-ink)}
 .role-l{grid-area:r;font:400 var(--mono-small)/1.5 var(--f-mono);color:var(--c-meta);margin-top:4px}
-.outcome{grid-area:o;max-width:52ch;font-size:15px;line-height:1.5}
-.row-detail{grid-area:d;display:grid;gap:10px;font-size:13px;line-height:1.45;color:var(--c-body);transition:opacity var(--t-link) var(--ease)}
-.row-detail li{position:relative;padding-left:14px}
-.row-detail li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:1px;background:var(--c-orange)}
+.outcome{grid-area:o;max-width:52ch;font-size:var(--body-size);line-height:var(--body-lh)}
+.row-detail{grid-area:d;display:grid;gap:10px;align-content:start;font:400 var(--body-size)/var(--body-lh) var(--f-sans);color:var(--c-body)}
+.row-detail li{position:relative;padding-left:18px}
+.row-detail li::before{content:"";position:absolute;left:0;top:.65em;width:8px;height:1px;background:var(--c-orange)}
 .row-detail b{font-weight:600;color:var(--c-ink)}
 .ledger-foot{margin-top:20px;font:400 var(--mono-small)/1.6 var(--f-mono);color:var(--c-meta);max-width:90ch}
 .ledger-foot .k{color:var(--c-orange);letter-spacing:var(--track);text-transform:uppercase;margin-right:.6em}
@@ -205,21 +211,17 @@ p,h1,h2,h3,figure,blockquote{margin:0}
 .lens-fringe.v::after{background:linear-gradient(45deg,#000 40%,var(--c-violet) 60%)}
 .lens-bright{position:absolute;inset:0;background:rgba(255,255,255,var(--lens-bright))}
 .lens-rim{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 0 0 2px rgba(2,6,24,.55),inset 4px -6px 14px -6px rgba(255,166,64,.6),inset -8px 10px 22px -10px rgba(2,6,24,.95)}
-.lens-spec{position:absolute;inset:2px;border-radius:50%;border:1.5px solid transparent;border-top-color:var(--c-spec);border-left-color:var(--c-spec);-webkit-mask-image:linear-gradient(135deg,#000 12%,transparent 52%);mask-image:linear-gradient(135deg,#000 12%,transparent 52%)}
-#caustic{position:fixed;left:0;top:0;width:calc(var(--lens-d) * var(--caustic-w));height:calc(var(--lens-d) * var(--caustic-h));border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(255,166,64,var(--caustic-a)) 0%,rgba(255,166,64,calc(var(--caustic-a) * .5)) 38%,rgba(255,166,64,0) 68%);pointer-events:none;z-index:40;will-change:transform;display:none}
+.lens-spec{position:absolute;inset:2px;border-radius:50%;border:var(--spec-w) solid transparent;border-top-color:var(--c-spec);border-left-color:var(--c-spec);-webkit-mask-image:linear-gradient(135deg,#000 var(--spec-from),transparent var(--spec-to));mask-image:linear-gradient(135deg,#000 var(--spec-from),transparent var(--spec-to))}
+#caustic{position:fixed;left:0;top:0;width:calc(var(--lens-d) * var(--caustic-w));height:calc(var(--lens-d) * var(--caustic-h));border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(255,166,64,var(--caustic-a)) 0%,rgba(255,166,64,calc(var(--caustic-a) * var(--caustic-mid))) 34%,rgba(255,166,64,0) 72%);pointer-events:none;z-index:40;will-change:transform;display:none}
 .js-lens #caustic{display:block}
 .lens-static #lens,.lens-static #caustic{position:absolute}
-/* the ledger detail lives under the glass on desktop while the lens is live */
-#lens .row-detail{opacity:1}
 
 @media (min-width:900px){
   .summary{position:absolute;top:calc(var(--name-size) * .13);left:calc(var(--name-size) * 2.15);right:0}
-  .js-lens.lens-live .row-detail{opacity:0}
 }
 
 @media (min-width:900px) and (max-width:1199px){
-  :root{--margin:48px;--gap:24px}
-  .row{grid-template-columns:130px 190px minmax(0,1fr) var(--detail-w)}
+  :root{--margin:48px;--gap:24px;--years-w:120px;--co-w:150px;--outcome-w:minmax(0,.9fr);--detail-w:minmax(0,1.1fr)}
   .njt-grid{grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:40px}
 }
 
@@ -232,12 +234,14 @@ p,h1,h2,h3,figure,blockquote{margin:0}
   .topnav a{padding:0 10px}
   .topnav .long{display:none}
   .top-loc{display:none}
-  .hero{display:block;min-height:0;padding-top:18px;padding-bottom:28px}
-  .role{font-size:11px;margin-bottom:14px}
+  .hero{display:block;padding-top:18px;padding-bottom:28px}
+  .name-block{display:grid}
+  /* the small glass overhangs the name on a phone: the role line goes under the summary, clear of it */
+  .role{order:3;font-size:11px;text-align:left;margin-top:14px}
   .name{margin-left:-.03em}
-  .summary{position:static;margin-top:18px;max-width:none}
-  .hero-foot{gap:18px;margin-top:18px}
-  .actions{gap:4px 20px}
+  .summary{position:static;margin-top:34px;max-width:none}
+  .hero-foot{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:18px}
+  .actions{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px 20px}
   .ledger{grid-template-columns:1fr 1fr}
   .ledger li{padding:14px 12px 14px 0}
   .ledger li+li{padding-left:16px}
@@ -269,7 +273,7 @@ p,h1,h2,h3,figure,blockquote{margin:0}
 }
 
 @media (prefers-reduced-motion:reduce){
-  a,.cta,.row-detail{transition:none}
+  a,.cta{transition:none}
 }
 </style>
 </head>
@@ -291,8 +295,8 @@ p,h1,h2,h3,figure,blockquote{margin:0}
   <main id="main">
     <section id="top" class="station hero wrap" aria-labelledby="name">
       <div class="name-block">
-        <p class="role"><span>Head of Product</span><span class="sep">·</span><span>Product-led growth</span><span class="sep">·</span><span>AI-native</span></p>
         <h1 id="name" class="name"><span class="line"><span class="cap" data-lens="hero">E</span>ric</span><span class="line">Lammertsma</span></h1>
+        <p class="role"><span>Head of Product</span><span class="sep">·</span><span>Product-led growth</span><span class="sep">·</span><span>AI-native</span></p>
         <p class="summary">Product leader with 15+ years, two acquired startups and teams of up to 18.</p>
       </div>
       <div class="hero-foot">
@@ -308,7 +312,7 @@ p,h1,h2,h3,figure,blockquote{margin:0}
     <section class="numbers wrap hair-t hair-b" aria-label="In numbers">
       <ul class="ledger">
         <li><span class="v">15+</span><span class="l">years in product</span></li>
-        <li data-lens="center" data-frac=".72"><span class="v">15M+</span><span class="l">monthly users, Parkmobile</span></li>
+        <li data-lens="center" data-frac=".72" data-fx=".3"><span class="v">15M+</span><span class="l">monthly users, Parkmobile</span></li>
         <li><span class="v">2</span><span class="l">acquired startups</span></li>
         <li><span class="v">50+</span><span class="l">products led</span></li>
       </ul>
@@ -317,7 +321,6 @@ p,h1,h2,h3,figure,blockquote{margin:0}
     <section id="experience" class="station experience band wrap" aria-labelledby="exp-h">
       <div class="ledger-head">
         <h2 id="exp-h" class="eyebrow">Experience, 2008 to present</h2>
-        <p class="hint">The ledger is the summary. The detail sits to the right of each row, under the glass.</p>
       </div>
       <div class="rows">
         <article class="row" data-lens="row">
@@ -374,12 +377,12 @@ p,h1,h2,h3,figure,blockquote{margin:0}
           <h3>Product leadership</h3>
           <p class="for">For recruiters and companies</p>
           <p class="body">A full-time Head of Product who takes a team from ambiguity to launch. AI and ML integration, B2B and B2C SaaS product strategy, user-centric design.</p>
-          <blockquote class="quote">
+          <blockquote class="quote" data-lens="center" data-frac=".5">
             <p>“Bringing Tilig from an MVP stage to a full, omni-platform product launch is Eric's crowning achievement during his time at Tilig.”</p>
             <p class="who">Sid Sijbrandij, Co-founder of GitLab, founder of Tilig</p>
           </blockquote>
         </article>
-        <div class="gap" data-lens="center" data-frac=".5" aria-hidden="true"></div>
+        <div class="gap" aria-hidden="true"></div>
         <article class="col">
           <h3 class="v">Coaching and advisory</h3>
           <p class="for">For founders, startups and PMs</p>
@@ -411,13 +414,13 @@ p,h1,h2,h3,figure,blockquote{margin:0}
             <li><b>Execution.</b> Shipped ~590 releases in 3.5 months, about 6 a day, as a one-person team building with AI coding agents, on a system that costs under $0.01 a day to run.</li>
           </ul>
         </div>
-        <figure class="chart" data-lens="center" data-frac=".5">
+        <figure class="chart">
           <figcaption>
             <span class="chart-title">31x weekly visitor growth in 11 weeks</span>
             <span class="chart-callout">37% compound weekly growth · $0 marketing</span>
             <span class="chart-legend">Weekly visitors, Jun 29 – Sep 14, 2026 · one dot is 100 visitors</span>
           </figcaption>
-          <svg viewBox="0 0 500 352" role="img" aria-label="Weekly visitors from June 29 to September 14, 2026: 95, 121, 240, 312, 375, 499, 623, 968, 1,374, 1,469, 2,599, 2,964.">
+          <svg viewBox="0 0 500 352" role="img" data-lens="center" data-frac=".5" data-fx=".9" data-fy=".5" aria-label="Weekly visitors from June 29 to September 14, 2026: 95, 121, 240, 312, 375, 499, 623, 968, 1,374, 1,469, 2,599, 2,964.">
             <defs>
               <pattern id="dm" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3" fill="#ffa640"/></pattern>
             </defs>
@@ -458,7 +461,7 @@ p,h1,h2,h3,figure,blockquote{margin:0}
         <img class="portrait" src="../../assets/eric-portrait.png" width="120" height="120" alt="Eric Lammertsma" loading="eager" decoding="sync">
         <p>Dutch; I grew up in the Netherlands, and the Kinderdijk windmills are home. Out of nostalgia I built a <a href="https://starlingsart.com">simulation of a flock of starlings</a>, a murmuration, that scales to your device and shows up to 260,000 birds, all tirelessly flapping their little wings. The rest of the time: cooperative board games, developing apps for myself and friends, and fishing.</p>
       </div>
-      <svg class="flock" viewBox="0 0 1200 300" aria-hidden="true" focusable="false" data-lens="center" data-frac=".5">
+      <svg class="flock" viewBox="0 0 1200 300" aria-hidden="true" focusable="false" data-lens="center" data-frac=".5" data-fx=".5" data-fy=".3">
         <defs>
           <g id="st"><path d="M-12,-1 C-8,-5.2 -4,-4.2 -1.6,-1.6 L0,-2.8 L1.6,-1.6 C4,-4.2 8,-5.2 12,-1 C8,-1.4 4,0.6 1.9,1.6 L0,3.6 L-1.9,1.6 C-4,0.6 -8,-1.4 -12,-1 Z"/></g>
         </defs>
@@ -630,10 +633,26 @@ p,h1,h2,h3,figure,blockquote{margin:0}
     for (var i = 0; i < els.length; i++) {
       var el = els[i], kind = el.getAttribute('data-lens');
       var frac = parseFloat(el.getAttribute('data-frac') || '0.5');
-      var tEl = (kind === 'row' && !mobile) ? (el.querySelector('.row-detail') || el) : el;
-      var r = tEl.getBoundingClientRect();
+      // data-fx / data-fy pick the rest point inside the target box (fractions, default centre)
+      var fx = parseFloat(el.getAttribute('data-fx') || '0.5'), fy = parseFloat(el.getAttribute('data-fy') || '0.5');
+      var r;
+      if (kind === 'row') {
+        // a ledger row: the glass rests on the company name and the start of the summary
+        var co = el.querySelector('.co'), oc = el.querySelector('.outcome');
+        var a1 = (co || el).getBoundingClientRect(), a2 = (oc || co || el).getBoundingClientRect();
+        var l = Math.min(a1.left, a2.left), t = Math.min(a1.top, a2.top);
+        var rt = Math.max(a1.right, a2.right), bt = Math.max(a1.bottom, a2.bottom);
+        r = { left: l, top: t, width: rt - l, height: bt - t };
+      } else {
+        r = el.getBoundingClientRect();
+      }
       if (!r.width && !r.height) continue;
-      var cxDoc = r.left + r.width / 2, cyDoc = r.top + r.height / 2 + sy;
+      var cxDoc = r.left + r.width * fx, cyDoc = r.top + r.height * fy + sy;
+      if (kind === 'row' && !mobile) {
+        // the visible field is R / magnification wide: start it just left of the company name
+        cxDoc = r.left + (R / MAG) * 0.92;
+        cyDoc = r.top + sy + Math.min(r.height / 2, (R / MAG) * 0.6);
+      }
       var key, x, y;
       if (kind === 'hero') {
         key = 0;
@@ -694,7 +713,7 @@ p,h1,h2,h3,figure,blockquote{margin:0}
 
   function render(sy, lensDoc) {
     var cx = pos.x, cy = pos.y;
-    var s = scale, f = fringe * 0.7;
+    var s = scale, f = fringe;
     // document point (cx, cy + sy) must land on the lens centre, magnified about it
     var Tx = R - cx, Ty = lensDoc ? R - cy : R - cy - sy;
     var X = R + s * (Tx - R), Y = R + s * (Ty - R);
