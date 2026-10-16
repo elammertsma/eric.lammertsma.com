@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en" data-moment="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eric Lammertsma · Head of Product</title>
+<meta name="description" content="Eric Lammertsma, Head of Product. 15+ years, two acquired startups, Parkmobile from 10K to 15M+ monthly users. One evening at Kinderdijk: scroll to set the sun.">
+<meta name="theme-color" content="#020618">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans+Condensed:wght@700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+@property --sun { syntax: '<number>'; inherits: true; initial-value: 1; }
+
+:root {
+  /* palette */
+  --c-gh-h: #ffb061; --c-gh-l: #f97316; --c-gh-m: #e8603a; --c-gh-hi: #4a2c6e;
+  --c-dk-h: color-mix(in oklab, #f97316 42%, #1a1333);
+  --c-dk-l: color-mix(in oklab, #e8603a 30%, #1a1333);
+  --c-dk-m: color-mix(in oklab, #8b5cf6 40%, #0f172b);
+  --c-dk-hi: #1a1333;
+  --c-nt-h: #0f172b; --c-nt-hi: #020618;
+  --c-land: #020618; --c-band: #0f172b; --c-hair: #1d293d;
+  --c-head: #ffffff; --c-body: #99a1af; --c-mono: rgb(153 161 175 / .8);
+  --c-orange: #f97316; --c-lit: #ffa640; --c-violet: #8b5cf6; --c-hover: #ffd8b8;
+  --c-sil: #0b0a14; --c-star: #ffd8b8; --c-star-2: #ffa640;
+  --hair: rgb(29 41 61 / .72);
+  --shadow-c: rgb(2 6 24 / .82);
+  --window-ink: #020618;
+
+  /* type */
+  --ff-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --ff-text: "IBM Plex Sans", system-ui, sans-serif;
+  --ff-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --fs-name: clamp(72px, 11vw, 168px);
+  --fs-title: clamp(40px, 3.4vw, 56px);
+  --fs-sub: 26px;
+  --fs-body: 17px; --lh-body: 1.5;
+  --fs-mono: 12.5px; --track-eyebrow: .12em;
+  --measure: 68ch;
+
+  /* layout */
+  --horizon: 62vh;
+  --margin: 72px;
+  --gap-moment: 112px; --gap-entry: 28px;
+  --tap: 44px;
+  --sun-d: 150px; --sun-x: 30%;
+  --mill-h: 124px; --mill-s-h: 50px;
+  --dot: 4px; --dot-pitch: 9px;
+  --night-y: 300vh;
+
+  /* motion */
+  --dur-fast: .18s; --dur-stars: .5s;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* sun model: --sun 1 = golden hour, 0 = night */
+  --sun: 1;
+  --p1: clamp(0, calc((var(--sun) - .4) / .6), 1);
+  --p2: clamp(0, calc(var(--sun) / .4), 1);
+  --lit: clamp(0, calc((var(--sun) - .5) / .5), 1);
+  --sky-h:  color-mix(in oklab, var(--c-gh-h)  calc(var(--p1) * 100%), color-mix(in oklab, var(--c-dk-h)  calc(var(--p2) * 100%), var(--c-nt-h)));
+  --sky-l:  color-mix(in oklab, var(--c-gh-l)  calc(var(--p1) * 100%), color-mix(in oklab, var(--c-dk-l)  calc(var(--p2) * 100%), var(--c-nt-hi)));
+  --sky-m:  color-mix(in oklab, var(--c-gh-m)  calc(var(--p1) * 100%), color-mix(in oklab, var(--c-dk-m)  calc(var(--p2) * 100%), var(--c-nt-hi)));
+  --sky-hi: color-mix(in oklab, var(--c-gh-hi) calc(var(--p1) * 100%), color-mix(in oklab, var(--c-dk-hi) calc(var(--p2) * 100%), var(--c-nt-hi)));
+  --land-lit: color-mix(in oklab, var(--c-gh-h) calc(var(--lit) * 30%), var(--c-land));
+  --sh-skew: calc(-64deg - (1 - var(--sun)) * 50deg);
+  --sh-sy: calc(1.3 + (1 - var(--sun)) * 3);
+  --sh-a: var(--lit);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --horizon: 40vh; --margin: 20px; --fs-name: 15vw; --fs-title: 40px; --fs-sub: 22px;
+    --fs-body: 16px; --fs-mono: 12px; --gap-moment: 88px; --gap-entry: 24px;
+    --sun-d: 96px; --sun-x: 34%; --mill-h: 70px; --mill-s-h: 30px;
+    --sh-skew: calc(-66deg - (1 - var(--sun)) * 50deg);
+    --sh-sy: calc(1.1 + (1 - var(--sun)) * 2.5);
+    --shadow-c: rgb(2 6 24 / .68);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html { animation: sunset linear both; animation-timeline: scroll(root); animation-range: 0 var(--night-y); }
+  }
+}
+@keyframes sunset { from { --sun: 1; } to { --sun: 0; } }
+
+* { box-sizing: border-box; }
+html { background: var(--c-land); color: var(--c-body); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--c-land); color: var(--c-body);
+  font: 400 var(--fs-body)/var(--lh-body) var(--ff-text);
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+::selection { background: var(--c-hover); color: var(--c-land); }
+a { color: var(--c-orange); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; transition: color var(--dur-fast) var(--ease); }
+a:hover { color: var(--c-hover); }
+:focus-visible { outline: 2px solid var(--c-hover); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { margin: 0; color: var(--c-head); font-family: var(--ff-display); font-weight: 700; letter-spacing: -.01em; }
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+.mono { font-family: var(--ff-mono); font-size: var(--fs-mono); line-height: 1.5; color: var(--c-mono); letter-spacing: 0; }
+.skip { position: absolute; left: var(--margin); top: -200px; z-index: 20; background: var(--c-orange); color: var(--c-land); padding: 10px 14px; font: 600 14px/1 var(--ff-text); }
+.skip:focus { top: 8px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- sky (fixed, above the horizon) ---------- */
+.sky {
+  position: fixed; inset: 0 0 auto 0; height: var(--horizon); z-index: 3; overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 85% at var(--sun-x) 100%, rgb(255 216 184 / calc(var(--lit) * .55)) 0%, rgb(255 176 97 / calc(var(--lit) * .28)) 32%, transparent 72%),
+    linear-gradient(to top, var(--sky-h) 0%, var(--sky-l) 13%, var(--sky-m) 40%, var(--sky-hi) 100%);
+}
+.sky::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--c-sil); }
+.grain {
+  position: absolute; inset: 0; opacity: .055; mix-blend-mode: normal;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 220px 220px;
+}
+.sun {
+  position: absolute; left: var(--sun-x); bottom: 0; width: var(--sun-d); height: var(--sun-d); border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #fff4e6 0%, var(--c-hover) 52%, var(--c-gh-h) 100%);
+  transform: translate(-50%, calc(50% + (1 - var(--sun)) * var(--sun-d) * 1.7));
+}
+.mill { position: absolute; bottom: 0; fill: var(--c-sil); }
+.mill-big { left: 36.5%; height: var(--mill-h); width: auto; }
+.mill-s1 { left: 85%; height: var(--mill-s-h); }
+.mill-s2 { left: 92.5%; height: calc(var(--mill-s-h) * .8); }
+.reeds { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; opacity: .95;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 26' width='120' height='26'><g fill='%230b0a14'><path d='M4 26l1-17 1 17zM11 26l2-22 1 22zM19 26l1-12 1 12zM27 26l1-20 2 20zM36 26l1-9 1 9zM44 26l2-24 1 24zM55 26l1-14 1 14zM63 26l1-19 1 19zM72 26l1-11 1 11zM80 26l2-23 1 23zM91 26l1-16 1 16zM99 26l1-21 2 21zM109 26l1-10 1 10zM116 26l1-18 1 18z'/><path d='M12 4q3-3 5-1l-3 3z M45 2q3-3 6 0l-4 2z M82 3q3-3 5 0l-3 2z M100 5q3-3 5-1l-3 3z'/></g></svg>");
+  background-size: 120px 26px; background-repeat: repeat-x; }
+@media (max-width: 767px) { .reeds { height: 16px; background-size: 74px 16px; } }
+
+/* stars: the constellation, shown at night */
+.stars { position: absolute; inset: 56px var(--margin) 10px var(--margin); opacity: 0; transition: opacity var(--dur-stars) var(--ease); }
+html[data-moment="4"] .stars, html[data-moment="5"] .stars, html[data-moment="6"] .stars { opacity: 1; }
+.stars svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.stars .link { stroke: var(--c-hair); stroke-width: 1.2; fill: none; }
+.stars .st { fill: var(--c-star); }
+.stars .bg { fill: var(--c-star); }
+.stars text { font-family: var(--ff-mono); font-size: 12.5px; fill: var(--c-mono); }
+.stars text.val { fill: var(--c-star-2); }
+.stars .cap { position: absolute; left: 0; top: 0; margin: 0; color: var(--c-mono); }
+.stars .cap b { color: var(--c-star-2); font-weight: 400; }
+@media (max-width: 767px) { .stars { inset: 52px 14px 6px 14px; } .stars text { font-size: 10.5px; } .stars text.minor { display: none; } .stars .cap { top: 2px; } }
+
+/* header: the two mono corners of the sky */
+.top { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; justify-content: space-between; align-items: flex-start; padding: 10px calc(var(--margin) - 10px) 0; }
+.moments { display: flex; gap: 2px; }
+.moments a { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; padding: 0 4px; color: var(--c-mono); text-decoration: none; }
+.moments a[aria-current="true"] { color: var(--c-orange); }
+.moments a:hover { color: var(--c-hover); }
+.clock { padding: 7px 10px; color: var(--c-mono); white-space: nowrap; }
+@media (max-width: 767px) { .top { padding: 2px 4px 0; } .moments { gap: 0; } .moments a { min-width: var(--tap); min-height: var(--tap); padding: 0; } .clock { padding: 13px 6px; } }
+
+/* ---------- land (fixed backdrop below the horizon) ---------- */
+.land { position: fixed; left: 0; right: 0; top: var(--horizon); bottom: 0; z-index: 0;
+  background: linear-gradient(to bottom, var(--land-lit) 0%, var(--c-land) 58%); }
+canvas#flock { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+
+/* ---------- content ---------- */
+main { position: relative; z-index: 1; padding-top: var(--horizon); }
+.moment { padding: 0 var(--margin) var(--gap-moment); scroll-margin-top: var(--horizon); }
+.rule { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--hair); padding-bottom: 7px; }
+.eyebrow { font-family: var(--ff-mono); font-size: var(--fs-mono); letter-spacing: var(--track-eyebrow); text-transform: uppercase; color: var(--c-orange); }
+.eyebrow.violet { color: var(--c-violet); }
+.rule .mono { text-align: right; }
+.title { font-size: var(--fs-title); line-height: 1; margin-top: 22px; }
+.sub { font-size: var(--fs-sub); line-height: 1.1; }
+.lede { max-width: var(--measure); }
+
+/* 01 golden hour */
+#golden { padding-top: 18px; position: relative; overflow-x: clip; isolation: isolate; }
+.hero-row { display: flex; justify-content: space-between; align-items: last baseline; gap: 24px; position: relative; }
+.name-wrap { position: relative; display: inline-block; }
+.name { font-size: var(--fs-name); line-height: .86; letter-spacing: -.02em; white-space: nowrap; position: relative; z-index: 1; }
+.name-shadow {
+  position: absolute; left: 0; top: 0; margin: 0; color: var(--shadow-c); opacity: var(--sh-a); z-index: -1;
+  transform-origin: 0 100%; transform: translateY(-.04em) scaleY(calc(-1 * var(--sh-sy))) skewX(var(--sh-skew));
+  pointer-events: none; user-select: none; -webkit-user-select: none;
+}
+.role { text-align: right; white-space: nowrap; color: var(--c-body); position: relative; z-index: 2; }
+.eyebrow { white-space: nowrap; }
+.only-wide { display: inline; }
+#golden .rule { margin-top: 12px; }
+.hero-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-top: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 0 20px; background: var(--c-orange); color: var(--c-land); font: 600 15px/1 var(--ff-text); text-decoration: none; border-radius: 2px; white-space: nowrap; transition: background var(--dur-fast) var(--ease); }
+.btn:hover { background: var(--c-hover); color: var(--c-land); }
+.btn .mono { color: inherit; opacity: .75; margin-left: 10px; font-size: 12px; }
+@media (max-width: 767px) {
+  .name { white-space: normal; line-height: .9; }
+  .hero-row { flex-direction: column; align-items: stretch; gap: 10px; }
+  .role { white-space: normal; }
+  .only-wide { display: none; }
+  .hero-foot { flex-direction: column; align-items: flex-start; gap: 18px; }
+  .btn { width: 100%; }
+}
+
+/* 02 dusk: dot-matrix numerals */
+.numbers { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; column-gap: clamp(40px, 6vw, 112px); row-gap: 32px; margin-top: 30px; }
+.num figure { margin: 0; }
+.num canvas { display: block; }
+.num figcaption { margin-top: 10px; }
+.num figcaption b { display: block; color: var(--c-head); font-weight: 600; font-family: var(--ff-text); font-size: 15px; }
+@media (max-width: 767px) { .numbers { grid-template-columns: 1fr; row-gap: 28px; } }
+
+/* 03 roost: the ledger */
+.ledger { margin-top: 24px; }
+.entry { border-top: 1px solid var(--hair); padding-top: 18px; margin-top: var(--gap-entry); }
+.ledger-end { border-top: 1px solid var(--hair); margin-top: var(--gap-entry); }
+.entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
+.entry-head h3 { font-size: var(--fs-sub); line-height: 1.1; }
+.entry-head h3 span { color: var(--c-body); font-weight: 700; }
+.entry-head .mono { text-align: right; white-space: nowrap; }
+.entry p { max-width: var(--measure); margin-top: 8px; }
+.bul { margin-top: 10px; max-width: var(--measure); }
+.bul li { position: relative; padding-left: 22px; margin-top: 6px; }
+.bul li::before { content: "—"; position: absolute; left: 0; color: var(--c-orange); }
+.bul .lead { color: var(--c-orange); font-weight: 600; }
+@media (max-width: 767px) {
+  .entry-head { flex-direction: column-reverse; align-items: flex-start; gap: 4px; }
+  .entry-head .mono { text-align: left; white-space: normal; }
+}
+
+/* 04 windows */
+.windows { display: grid; grid-template-columns: 7fr 5fr; column-gap: clamp(32px, 5vw, 96px); align-items: end; margin-top: 44px; }
+.house { position: relative; }
+.house .rule { border-bottom: 0; padding-bottom: 10px; }
+.window { position: relative; background: var(--c-lit); color: var(--window-ink); padding: 26px 28px 28px; border: 7px solid var(--c-sil); border-bottom-width: 12px;
+  box-shadow: 0 0 0 1px var(--hair), 0 30px 90px rgb(255 166 64 / .14), 0 6px 24px rgb(255 166 64 / .18); }
+.window::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-top: 1px solid rgb(2 6 24 / .25); border-left: 1px solid rgb(2 6 24 / .25); }
+.window h3 { color: var(--window-ink); font-size: var(--fs-sub); line-height: 1.05; }
+.window p { margin-top: 12px; color: var(--window-ink); max-width: 52ch; }
+.window .acts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 18px; }
+.window a { color: var(--window-ink); display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; text-decoration-thickness: 2px; }
+.window a:hover { color: var(--c-land); text-decoration-color: var(--c-land); background: var(--c-hover); margin: 0 -6px; padding: 0 6px; }
+.house.two .window { padding: 22px 24px 24px; }
+.sill { height: 6px; background: var(--c-band); margin: 0 -10px; }
+@media (max-width: 767px) { .windows { grid-template-columns: 1fr; row-gap: 56px; } }
+
+/* 05 night */
+#night .entry-head { margin-top: 22px; }
+#night .bul { margin-top: 18px; }
+
+/* 06 last light */
+.last { display: grid; grid-template-columns: 120px 1fr; column-gap: 32px; align-items: start; margin-top: 28px; }
+.portrait { width: 120px; height: 120px; object-fit: cover; display: block; background: var(--c-band); border: 1px solid var(--hair); }
+.last p { max-width: var(--measure); }
+.bird-one { display: block; margin-top: 22px; fill: var(--c-sil); width: 22px; height: 12px; }
+@media (max-width: 767px) { .last { grid-template-columns: 96px 1fr; column-gap: 18px; } .portrait { width: 96px; height: 96px; } }
+
+/* footer */
+footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 16px 28px; border-top: 1px solid var(--hair); padding-top: 18px; flex-wrap: wrap; }
+.foot a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.foot .mono a { color: var(--c-orange); }
+.foot ul { display: flex; gap: 22px; flex-wrap: wrap; }
+.wordmark { color: var(--c-head); text-decoration: none; }
+.wordmark:hover { color: var(--c-hover); }
+
+@media (prefers-reduced-motion: reduce) {
+  .stars { transition: none; }
+  a, .btn { transition: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#golden">Skip to content</a>
+
+<div class="land" aria-hidden="true"></div>
+
+<div class="sky" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="grain"></div>
+  <svg class="mill mill-big" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="44,140 76,140 68,78 52,78"/>
+    <path d="M50 80 Q60 62 70 80 Z"/>
+    <circle cx="60" cy="70" r="4"/>
+    <g transform="translate(60 70) rotate(22)">
+      <rect x="-2.2" y="-62" width="4.4" height="124"/>
+      <rect x="-62" y="-2.2" width="124" height="4.4"/>
+      <rect x="2" y="-58" width="7" height="50" opacity=".9"/>
+      <rect x="-9" y="8" width="7" height="50" opacity=".9"/>
+      <rect x="8" y="2" width="50" height="7" opacity=".9"/>
+      <rect x="-58" y="-9" width="50" height="7" opacity=".9"/>
+    </g>
+    <rect x="30" y="134" width="60" height="6"/>
+  </svg>
+  <svg class="mill mill-s1" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="46,140 74,140 67,82 53,82"/><path d="M51 84 Q60 66 69 84 Z"/><circle cx="60" cy="74" r="4"/>
+    <g transform="translate(60 74) rotate(-15)"><rect x="-2.2" y="-56" width="4.4" height="112"/><rect x="-56" y="-2.2" width="112" height="4.4"/><rect x="2" y="-52" width="6" height="44"/><rect x="-8" y="8" width="6" height="44"/><rect x="8" y="2" width="44" height="6"/><rect x="-52" y="-8" width="44" height="6"/></g>
+  </svg>
+  <svg class="mill mill-s2" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="46,140 74,140 67,82 53,82"/><path d="M51 84 Q60 66 69 84 Z"/><circle cx="60" cy="74" r="4"/>
+    <g transform="translate(60 74) rotate(40)"><rect x="-2.2" y="-56" width="4.4" height="112"/><rect x="-56" y="-2.2" width="112" height="4.4"/><rect x="2" y="-52" width="6" height="44"/><rect x="-8" y="8" width="6" height="44"/><rect x="8" y="2" width="44" height="6"/><rect x="-52" y="-8" width="44" height="6"/></g>
+  </svg>
+  <div class="reeds"></div>
+
+  <div class="stars">
+    <svg viewBox="0 0 1000 400" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+      <g id="starfield"></g>
+      <polyline class="link" points="60,331 140,328.6 220,317.3 300,310.5 380,304.6 460,292.9 540,281.1 620,248.6 700,210.2 780,201.2 860,94.5 940,60"/>
+      <g class="pts">
+        <circle class="st" cx="60" cy="331" r="2"/><circle class="st" cx="140" cy="328.6" r="2.1"/><circle class="st" cx="220" cy="317.3" r="2.3"/>
+        <circle class="st" cx="300" cy="310.5" r="2.4"/><circle class="st" cx="380" cy="304.6" r="2.5"/><circle class="st" cx="460" cy="292.9" r="2.7"/>
+        <circle class="st" cx="540" cy="281.1" r="2.9"/><circle class="st" cx="620" cy="248.6" r="3.3"/><circle class="st" cx="700" cy="210.2" r="3.8"/>
+        <circle class="st" cx="780" cy="201.2" r="3.9"/><circle class="st" cx="860" cy="94.5" r="4.8"/><circle class="st" cx="940" cy="60" r="5.4"/>
+      </g>
+      <g class="labels">
+        <text class="val" x="60" y="352" text-anchor="middle">95</text>
+        <text class="val minor" x="140" y="352" text-anchor="middle">121</text>
+        <text class="val minor" x="220" y="340" text-anchor="middle">240</text>
+        <text class="val minor" x="300" y="333" text-anchor="middle">312</text>
+        <text class="val minor" x="380" y="327" text-anchor="middle">375</text>
+        <text class="val minor" x="460" y="315" text-anchor="middle">499</text>
+        <text class="val minor" x="540" y="303" text-anchor="middle">623</text>
+        <text class="val" x="620" y="271" text-anchor="middle">968</text>
+        <text class="val minor" x="700" y="233" text-anchor="middle">1,374</text>
+        <text class="val minor" x="780" y="224" text-anchor="middle">1,469</text>
+        <text class="val minor" x="846" y="99" text-anchor="end">2,599</text>
+        <text class="val" x="940" y="50" text-anchor="middle">2,964</text>
+        <text x="60" y="372" text-anchor="middle">Jun 29</text>
+        <text class="minor" x="300" y="372" text-anchor="middle">Jul 20</text>
+        <text x="620" y="372" text-anchor="middle">Aug 17</text>
+        <text class="minor" x="780" y="372" text-anchor="middle">Aug 31</text>
+        <text x="940" y="372" text-anchor="middle">Sep 14</text>
+      </g>
+    </svg>
+    <p class="cap mono">weekly visitors · njttracker.com · Jun 29 – Sep 14 2026 · <b>95 → 2,964</b></p>
+  </div>
+</div>
+
+<header class="top">
+  <nav class="moments mono" aria-label="Moments of the evening">
+    <a href="#golden" aria-current="true">01</a><a href="#dusk">02</a><a href="#roost">03</a><a href="#windows">04</a><a href="#night">05</a><a href="#last-light">06</a><a href="#end">07</a>
+  </nav>
+  <p class="clock mono" aria-live="off"><span id="clock">17:42</span><span class="only-wide"> · Kinderdijk</span></p>
+</header>
+
+<canvas id="flock" aria-hidden="true"></canvas>
+
+<main id="main">
+  <!-- 01 -->
+  <section class="moment" id="golden" data-moment="golden" aria-labelledby="name">
+    <div class="hero-row">
+      <div class="name-wrap">
+        <p class="name name-shadow" aria-hidden="true">Eric Lammertsma</p>
+        <h1 class="name" id="name">Eric Lammertsma</h1>
+      </div>
+      <p class="role mono">Head of Product ·<br>Product-led growth ·<br>AI-native</p>
+    </div>
+    <div class="rule">
+      <span class="eyebrow">01 · Golden hour</span>
+      <span class="mono">New York area · Dutch<span class="only-wide"> · e.lammertsma@gmail.com</span></span>
+    </div>
+    <div class="hero-foot">
+      <p class="lede">Product leader with 15+ years, two acquired startups and teams of up to 18. I grew Parkmobile's apps from 10K to 15M+ monthly users and led 50+ products for brands like BMW, Google and IBM. A biomedical scientist by training, I run product like a lab: sharp hypotheses, hard evidence, fast iteration.</p>
+      <a class="btn" href="../../references/Eric-Lammertsma-Resume-2026.pdf" download="Eric-Lammertsma-Resume-2026.pdf">Resume <span class="mono">PDF · 2026</span></a>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="moment" id="dusk" data-moment="dusk" aria-labelledby="dusk-h">
+    <div class="rule">
+      <span class="eyebrow" id="dusk-h">02 · Dusk</span>
+      <span class="mono">the flock writes the first name; the land keeps the count</span>
+    </div>
+    <ul class="numbers">
+      <li class="num"><figure><canvas class="dots" data-text="15+" role="img" aria-label="15+"></canvas><figcaption class="mono"><b>years in product</b>biomedical scientist first</figcaption></figure></li>
+      <li class="num"><figure><canvas class="dots" data-text="15M+" role="img" aria-label="15M+"></canvas><figcaption class="mono"><b>monthly users</b>Parkmobile, from 10K in two years</figcaption></figure></li>
+      <li class="num"><figure><canvas class="dots" data-text="2" role="img" aria-label="2"></canvas><figcaption class="mono"><b>acquired startups</b>CrimsonBase 2011 · Pixplicity 2020</figcaption></figure></li>
+    </ul>
+  </section>
+
+  <!-- 03 -->
+  <section class="moment" id="roost" data-moment="roost" aria-labelledby="roost-h">
+    <div class="rule">
+      <span class="eyebrow">03 · Roost</span>
+      <span class="mono">2008 – present</span>
+    </div>
+    <h2 class="title" id="roost-h">Experience</h2>
+    <div class="ledger">
+      <article class="entry" data-wire>
+        <div class="entry-head">
+          <h3>Independent <span>· Head of Product &amp; Product Coach</span></h3>
+          <p class="mono">Aug 2022 – Present · New York area</p>
+        </div>
+        <p>Coaching PMs and founders on discovery, PLG and AI product work, and stepping in as fractional Head of Product.</p>
+        <ul class="bul">
+          <li>SurfSense, AI startup building an open-core NotebookLM competitor (fractional Head of Product): in the first 6 weeks, grew cloud users 7x and open-source downloads 10x, and lifted weekly retention from 1.1% to 13.7%.</li>
+          <li>Docfield, B2B SaaS for contract lifecycle management (Head of Product): used product discovery to grow the viable market 10x without new features, and adapted go-to-market for new markets to grow pilot customers 400%.</li>
+        </ul>
+      </article>
+      <article class="entry" data-wire>
+        <div class="entry-head">
+          <h3>Tilig <span>· Head of Product</span></h3>
+          <p class="mono">Feb 2021 – Mar 2022 · San Francisco (remote)</p>
+        </div>
+        <p>Free password manager that makes security simple for everyone (B2C, web and mobile).</p>
+        <ul class="bul">
+          <li>Relaunched the product around product-led growth: installs up 2,500%, rating 2 → 4.5+ stars, retention 2% → 7%.</li>
+          <li>Raised app stability from 92% to 99.5% and cut support tickets below 0.1% of DAU through data-driven UX fixes.</li>
+          <li>Led 3 remote teams, 12 people in total, across the US, Europe and Africa, with zero turnover.</li>
+        </ul>
+      </article>
+      <article class="entry" data-wire>
+        <div class="entry-head">
+          <h3>Pixplicity <span>· Co-founder &amp; CEO, then Head of Product</span></h3>
+          <p class="mono">Aug 2010 – Feb 2021 · Utrecht &amp; NYC</p>
+        </div>
+        <p>Product design and development studio for mobile, wearables, hardware and AI, serving BMW, Google, Nestlé, Beyoncé, IBM and Nike. Led a team of 18 plus contractors, and launched and built the New York office. Acquired 2020.</p>
+        <ul class="bul">
+          <li>Rebuilt Parkmobile's app portfolio from survey and usability research and introduced product-led growth: rating from 2.2 to 4.4 stars, and monthly active users from 10K to 15M+ in two years.</li>
+          <li>Conceived, pitched and led an ML platform for BMW that predicts per-driver maintenance schedules from demographic, financial and service-history data, plus a connected-car app to bring customers back to dealer service.</li>
+          <li>Led 0→1 launches of custom Android tablets and of smartwatches for Movado BOLD, Hugo Boss and Tommy Hilfiger.</li>
+          <li>Grew revenue 40% in 2016 by moving early into IoT, wearables and AI/ML. Won a Clio Award for Product Design and the IBM Innovation Award.</li>
+        </ul>
+      </article>
+      <article class="entry" data-wire>
+        <div class="entry-head">
+          <h3>CrimsonBase <span>· Co-founder &amp; CEO</span></h3>
+          <p class="mono">Jun 2008 – Aug 2011 · Utrecht</p>
+        </div>
+        <p>Genetics software (B2B2C SaaS), founded to fix the tools I needed as a researcher. Acquired 2011.</p>
+        <ul class="bul">
+          <li>Launched user-friendly genetics software adopted by 200+ labs in 80+ countries, using iterative development and product-led growth before either was mainstream.</li>
+          <li>Won 3 awards in genetic research and computing competitions.</li>
+        </ul>
+      </article>
+      <div class="ledger-end" data-wire></div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="moment" id="windows" data-moment="windows" aria-labelledby="windows-h">
+    <div class="rule">
+      <span class="eyebrow">04 · Windows</span>
+      <span class="mono">two ways to work with me</span>
+    </div>
+    <h2 class="title" id="windows-h">The lights are on</h2>
+    <div class="windows">
+      <article class="house one">
+        <div class="rule"><span class="eyebrow">For companies and recruiters</span><span class="mono">full-time</span></div>
+        <div class="window">
+          <h3>Product leadership</h3>
+          <p>Head of Product who takes a team from ambiguity to launch. AI and ML integration, B2B and B2C SaaS strategy, user-centric design, and a lab's discipline: hypotheses, evidence, iteration.</p>
+          <div class="acts"><a href="mailto:e.lammertsma@gmail.com">e.lammertsma@gmail.com</a><a href="https://www.linkedin.com/in/ericlammertsma" rel="me noopener">linkedin.com/in/ericlammertsma</a></div>
+        </div>
+        <div class="sill"></div>
+      </article>
+      <article class="house two">
+        <div class="rule"><span class="eyebrow violet">For founders, startups and PMs</span><span class="mono">1:1 · fractional</span></div>
+        <div class="window">
+          <h3>Coaching and advisory</h3>
+          <p>1:1 mentorship for PMs. Strategic advisory for startups on roadmap, product-market fit and scaling impact. Fractional Head of Product when a company needs one before it can hire one.</p>
+          <div class="acts"><a href="mailto:e.lammertsma@gmail.com?subject=Coaching">Write me</a><a href="https://www.linkedin.com/in/ericlammertsma" rel="me noopener">LinkedIn</a></div>
+        </div>
+        <div class="sill"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="moment" id="night" data-moment="night" aria-labelledby="night-h">
+    <div class="rule">
+      <span class="eyebrow">05 · Night</span>
+      <span class="mono">31x weekly visitor growth in 11 weeks · 37% compound weekly growth · $0 marketing</span>
+    </div>
+    <div class="entry-head">
+      <h2 class="title" id="night-h" style="margin-top:0">NJT Tracker</h2>
+      <p class="mono">Founder &amp; Creator · May 2026 – Present · <a href="https://njttracker.com" rel="noopener">njttracker.com</a></p>
+    </div>
+    <p class="lede" style="margin-top:12px">Solo-built: product, design, data science and engineering. A free real-time app for NJ Transit riders with live tracks, gates and an ML track predictor, in English and Spanish. Built to fix my own commute. The stars above are its real weekly visitors, 95 on Jun 29 to 2,964 on Sep 14.</p>
+    <ul class="bul">
+      <li><span class="lead">Growth &amp; SEO.</span> Built the growth engine: ~560 bilingual station, route and terminal pages that brought in two-thirds of all traffic, serving 13,000 users within 3 months of launch with $0 spent on marketing.</li>
+      <li><span class="lead">AI/ML product.</span> Conceived a self-retraining model that predicts the Penn Station track 15 minutes before the screens, shown only at 90%+ confidence. It beats the leading competitor's accuracy and stays free while theirs went paid.</li>
+      <li><span class="lead">Engagement.</span> Found the habit loop: riders who use a core feature return 3x as often (35% vs. 11%), and weekly feature use grew from 80 to 2,603 actions.</li>
+      <li><span class="lead">Execution.</span> Shipped ~590 releases in 3.5 months, about 6 a day, as a one-person team building with AI coding agents, on a system that costs under $0.01 a day to run.</li>
+    </ul>
+  </section>
+
+  <!-- 06 -->
+  <section class="moment" id="last-light" data-moment="last" aria-labelledby="last-h">
+    <div class="rule">
+      <span class="eyebrow" id="last-h">06 · Last light</span>
+      <span class="mono">Kinderdijk, Zuid-Holland</span>
+    </div>
+    <div class="last">
+      <img class="portrait" src="../../assets/eric-portrait.png" width="120" height="120" alt="Eric Lammertsma">
+      <div>
+        <p>I grew up in the Netherlands, and the mills at Kinderdijk are home. Out of homesickness I built a simulation of the starlings that roost there, a murmuration of up to 260,000 birds flapping over the windmills, at <a href="https://starlingsart.com" rel="noopener">starlingsart.com</a>. The flock on this page is a small cousin of it. Off hours: cooperative board games, apps for myself and friends, and fishing.</p>
+        <svg class="bird-one" viewBox="0 0 22 12" aria-hidden="true"><path d="M0 7 Q5 1 11 6 Q17 1 22 7 Q17 5 11 9 Q5 5 0 7Z"/></svg>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="end">
+  <div class="foot mono">
+    <a class="wordmark" href="https://eric.lammertsma.com">eric.lammertsma.com</a>
+    <span>v0.2.0</span>
+    <ul>
+      <li><a href="../../references/Eric-Lammertsma-Resume-2026.pdf" download="Eric-Lammertsma-Resume-2026.pdf">Resume (PDF)</a></li>
+      <li><a href="mailto:e.lammertsma@gmail.com">Email</a></li>
+      <li><a href="https://www.linkedin.com/in/ericlammertsma" rel="me noopener">LinkedIn</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+  const mobileQ = matchMedia('(max-width: 767px)');
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const smooth = (v, a, b) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const pad = n => String(n).padStart(2, '0');
+
+  const canvas = document.getElementById('flock');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  const clock = document.getElementById('clock');
+  const sections = [...document.querySelectorAll('section[data-moment]')];
+  const navLinks = [...document.querySelectorAll('.moments a')];
+  const wires = [...document.querySelectorAll('#roost [data-wire]')];
+  const styles = getComputedStyle(root);
+  const COL_DARK = styles.getPropertyValue('--c-sil').trim() || '#0b0a14';
+  const COL_LIT = styles.getPropertyValue('--c-lit').trim() || '#ffa640';
+
+  /* ---------- layout metrics ---------- */
+  let W = 0, H = 0, hz = 0, dpr = 1, tops = [], nightTop = 1, landH = 1;
+  function measure() {
+    W = innerWidth; H = innerHeight;
+    hz = Math.round(H * (mobileQ.matches ? .4 : .62)); landH = H - hz;
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    const sy0 = scrollY;
+    tops = sections.map(s => Math.round(s.getBoundingClientRect().top + sy0 - hz));
+    tops.push(Math.round(document.getElementById('end').getBoundingClientRect().top + sy0 - hz));
+    nightTop = Math.max(1, tops[4]);
+    root.style.setProperty('--night-y', nightTop + 'px');
+    wordDirty = true;
+  }
+
+  /* ---------- the evening: --sun, the clock, the active moment ---------- */
+  let sun = 1, moment = 0, sy = 0;
+  function evening() {
+    sy = scrollY;
+    moment = 0;
+    for (let i = 0; i < tops.length; i++) if (sy >= tops[i] - landH * .45) moment = i;
+    sun = rm.matches ? [1, .45, .2, 0, 0, 0, 0][moment] : clamp(1 - sy / nightTop, 0, 1);
+    root.style.setProperty('--sun', sun.toFixed(4));
+    const mins = 17 * 60 + 42 + Math.round((1 - sun) * 204) + (sun === 0 ? Math.round(clamp((sy - nightTop) / Math.max(1, tops[6] - nightTop), 0, 1) * 38) : 0);
+    const label = `${pad(Math.floor(mins / 60))}:${pad(mins % 60)}`;
+    if (clock.textContent !== label) clock.textContent = label;
+    if (root.dataset.moment !== String(moment)) {
+      root.dataset.moment = String(moment);
+      navLinks.forEach((a, i) => { if (i === moment) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    }
+  }
+
+  /* ---------- the flock ---------- */
+  const N = mobileQ.matches ? 900 : 3000;
+  const SZ = mobileQ.matches ? .75 : 1;
+  const px = new Float32Array(N), py = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N);
+  const ax = new Float32Array(N), ay = new Float32Array(N);      // arrival target
+  const wIdx = new Uint32Array(N);                               // index into word points
+  const wireI = new Uint8Array(N), wireF = new Float32Array(N);  // perch slot
+  const perched = new Uint8Array(N), lit = new Uint8Array(N), hopT = new Float32Array(N);
+  let wordPts = new Float32Array(0), wordDirty = true;
+  let mouseX = -1e4, mouseY = -1e4;
+  let rafId = 0, last = 0, wakeUntil = 0, lastHop = 0, hidden = document.hidden, onscreen = true;
+
+  const CELL = 26;
+  let cols = 0, rows = 0, cellStart = new Int32Array(1), cellItems = new Int32Array(N), cellOf = new Int32Array(N);
+
+  function seed() {
+    const m = mobileQ.matches;
+    const x0 = W * 1.04, y0 = m ? H * .02 : H * .06, x1 = m ? W * .32 : W * .6, y1 = m ? hz * .7 : hz * .45;
+    const wireW = [3, 3, 4, 3, 2];
+    for (let i = 0; i < N; i++) {
+      const f = Math.pow(Math.random(), .75);
+      const spread = 24 + f * (m ? 110 : 250);
+      px[i] = x0 + (x1 - x0) * f + (Math.random() - .5) * spread;
+      py[i] = y0 + (y1 - y0) * f + (Math.random() - .5) * spread * .7;
+      const sp = 70 + Math.random() * 50, ang = Math.atan2(y1 - y0, x1 - x0) + (Math.random() - .5) * .5;
+      vx[i] = Math.cos(ang) * sp; vy[i] = Math.sin(ang) * sp;
+      const g = Math.pow(Math.random(), .7), gs = 20 + g * (m ? 90 : 220);
+      ax[i] = x0 - W * .02 + (x1 - x0 + W * .02) * g + (Math.random() - .5) * gs;
+      ay[i] = y0 + H * .04 + (y1 - y0) * g + (Math.random() - .5) * gs * .6;
+      lit[i] = Math.random() < .025 ? 1 : 0;
+      let r = Math.random() * 15, k = 0; while (r > wireW[k]) { r -= wireW[k]; k++; } wireI[i] = Math.min(k, wires.length - 1);
+      wireF[i] = Math.random();
+      perched[i] = 0;
+    }
+  }
+
+  function rasterWord() {
+    const c = document.createElement('canvas'); c.width = W; c.height = hz;
+    const g = c.getContext('2d');
+    const size = Math.min(W * (mobileQ.matches ? .6 : .4), hz * .78);
+    g.font = `700 ${size}px "IBM Plex Sans Condensed", "Arial Narrow", sans-serif`;
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff';
+    g.fillText('Eric', W * .5, hz - Math.max(22, hz * .09));
+    const d = g.getImageData(0, 0, W, hz).data, step = W > 800 ? 3 : 2, pts = [];
+    for (let y = 0; y < hz; y += step) for (let x = 0; x < W; x += step) if (d[(y * W + x) * 4 + 3] > 120) pts.push(x, y);
+    wordPts = Float32Array.from(pts);
+    const n = pts.length / 2;
+    for (let i = 0; i < N; i++) wIdx[i] = (Math.random() * n) | 0;
+    wordDirty = false;
+  }
+
+  function buildGrid() {
+    cols = Math.ceil(W / CELL) + 2; rows = Math.ceil((H + CELL * 2) / CELL) + 2;
+    const nc = cols * rows;
+    if (cellStart.length !== nc + 1) cellStart = new Int32Array(nc + 1); else cellStart.fill(0);
+    for (let i = 0; i < N; i++) {
+      const cx = clamp(((px[i] + CELL) / CELL) | 0, 0, cols - 1), cy = clamp(((py[i] + CELL) / CELL) | 0, 0, rows - 1);
+      const c = cy * cols + cx; cellOf[i] = c; cellStart[c + 1]++;
+    }
+    for (let c = 0; c < nc; c++) cellStart[c + 1] += cellStart[c];
+    const fill = cellStart.slice(0, nc);
+    for (let i = 0; i < N; i++) cellItems[fill[cellOf[i]]++] = i;
+  }
+
+  let wireRects = [];
+  // a hairline is "in reach" when it is on the land now, or within one land-height below the fold
+  function wireUsable(k) { const r = wireRects[k]; return !!r && r.top >= hz + 4 && r.top <= H + landH; }
+  function pickWire(w) {
+    if (wireUsable(w)) return w;
+    for (let d = 1; d < wires.length; d++) { if (wireUsable(w + d)) return w + d; if (wireUsable(w - d)) return w - d; }
+    return -1;
+  }
+  function perchPos(i, out) {
+    const r = wireRects[wireI[i]]; if (!r) { out[0] = -100; out[1] = -100; return; }
+    out[0] = r.left + 2 + wireF[i] * (r.width - 4); out[1] = r.top - 1;
+  }
+  const tmp = [0, 0];
+
+  function step(dt, wordW, roost, arrive) {
+    buildGrid();
+    const sepBase = mobileQ.matches ? 5 : 9, sepR = sepBase - (sepBase - (mobileQ.matches ? 3.2 : 4.5)) * wordW, sepR2 = sepR * sepR, maxSp = arrive > 0 ? 125 : 120 + wordW * 200 + roost * 240;
+    const minSp = 24;
+    for (let i = 0; i < N; i++) {
+      if (perched[i]) {
+        perchPos(i, tmp); px[i] = tmp[0]; py[i] = tmp[1];
+        if (roost === 0) { perched[i] = 0; vy[i] = -80; vx[i] = (Math.random() - .5) * 60; } else continue;
+      }
+      // targets
+      let tx, ty, k;
+      let wsel = -1;
+      if (roost > 0) {
+        wsel = pickWire(wireI[i]);
+        if (wsel < 0) { // its hairline has already left the land: it roosted there, out of view
+          perched[i] = 1; perchPos(i, tmp); px[i] = tmp[0]; py[i] = tmp[1]; vx[i] = vy[i] = 0; continue;
+        }
+        const r = wireRects[wsel]; tx = r.left + 2 + wireF[i] * (r.width - 4); ty = r.top - 1; k = 2.6 * roost + 1.2 * (1 - roost);
+      }
+      else if (wordW > 0 && wordPts.length) { tx = wordPts[wIdx[i] * 2] + (wIdx[i] % 3) - 1; ty = wordPts[wIdx[i] * 2 + 1]; k = .3 + wordW * 4.5; }
+      else { tx = ax[i]; ty = ay[i]; k = .35 + arrive * 1.3; }
+      const dx = tx - px[i], dy = ty - py[i], dist = Math.hypot(dx, dy) + .001;
+      const landing = (roost > 0 && dist < 48) || (wordW > .5 && roost === 0 && dist < 14);   // final approach: no flocking, no wander, just settle
+      let sx = 0, sy2 = 0, alx = 0, aly = 0, cx = 0, cy = 0, n = 0;
+      const c = cellOf[i], s = cellStart[c], e = landing ? 0 : Math.min(cellStart[c + 1], s + 9);
+      for (let k = s; k < e; k++) {
+        const j = cellItems[k]; if (j === i || perched[j]) continue;
+        const dx = px[j] - px[i], dy = py[j] - py[i], d2 = dx * dx + dy * dy + .01;
+        if (d2 < sepR2) { sx -= dx / d2; sy2 -= dy / d2; }
+        alx += vx[j]; aly += vy[j]; cx += dx; cy += dy; n++;
+      }
+      let fx = 0, fy = 0;
+      if (n) {
+        const coh = 1.2 * (1 - arrive * .8);
+        fx += sx * 900 + (alx / n - vx[i]) * 1.4 + cx / n * coh;
+        fy += sy2 * 900 + (aly / n - vy[i]) * 1.4 + cy / n * coh;
+      }
+      if (roost > 0 && dist >= 48) { const kk = Math.min(9000, 1800 + dist * 6); fx += dx / dist * kk; fy += dy / dist * kk; }
+      else { fx += dx * k; fy += dy * k; }
+      if (roost > 0 && dist < 7 && performance.now() > hopT[i]) { perched[i] = 1; wireI[i] = wsel; px[i] = tx; py[i] = ty; vx[i] = vy[i] = 0; continue; }
+      // cursor: a gentle repulsor
+      const mx = px[i] - mouseX, my = py[i] - mouseY, md2 = mx * mx + my * my;
+      if (md2 < 110 * 110) { const m = (1 - Math.sqrt(md2) / 110) * 520 / Math.sqrt(md2 + 1); fx += mx * m; fy += my * m; }
+      // wander
+      if (!landing) { fx += (Math.random() - .5) * 60; fy += (Math.random() - .5) * 60; }
+      // keep the flock in the sky before it roosts
+      if (roost === 0) { if (py[i] > hz - 14) fy -= (py[i] - (hz - 14)) * 9; if (py[i] < 8) fy += (8 - py[i]) * 6; if (px[i] < 6) fx += 40; if (px[i] > W - 6 && arrive === 0) fx -= 40; }
+      vx[i] += fx * dt; vy[i] += fy * dt;
+      // damping as the word forms, so it condenses instead of orbiting
+      if (wordW > 0 && roost === 0) { const damp = 1 - wordW * Math.min(1, 40 / dist) * .09; vx[i] *= damp; vy[i] *= damp; }
+      if (landing) { vx[i] *= .7; vy[i] *= .7; vx[i] += dx * 2.2; vy[i] += dy * 2.2; }
+      const sp = Math.hypot(vx[i], vy[i]);
+      const cap = roost > 0 ? Math.min(maxSp + Math.min(4200, Math.max(0, dist - 40) * 8), 60 + dist * 7) : maxSp;
+      if (sp > cap) { vx[i] *= cap / sp; vy[i] *= cap / sp; }
+      else if (sp < minSp && !(wordW > .6 && dist < 12) && !landing) { const s2 = sp || 1; vx[i] *= minSp / s2; vy[i] *= minSp / s2; }
+      px[i] += vx[i] * dt; py[i] += vy[i] * dt;
+    }
+  }
+
+  function draw(roostPhase) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.fillStyle = pass ? COL_LIT : COL_DARK;
+      ctx.beginPath();
+      for (let i = 0; i < N; i++) {
+        if (lit[i] !== pass) continue;
+        const x = px[i], y = py[i];
+        if (perched[i]) {
+          if (y < hz + 2 || y > H + 6) continue;
+          ctx.moveTo(x, y - 4.2); ctx.lineTo(x - 2, y + .2); ctx.lineTo(x + 2, y + .2);
+          continue;
+        }
+        if (x < -8 || x > W + 8 || y < -8 || y > H + 8) continue;
+        const a = Math.atan2(vy[i], vx[i]), c = Math.cos(a) * SZ, s = Math.sin(a) * SZ;
+        ctx.moveTo(x + c * 4, y + s * 4);
+        ctx.lineTo(x - c * 3 - s * 2.3, y - s * 3 + c * 2.3);
+        ctx.lineTo(x - c * 3 + s * 2.3, y - s * 3 - c * 2.3);
+      }
+      ctx.fill();
+    }
+  }
+
+  function phases() {
+    const t2 = tops[1];
+    const arrive = 1 - smooth(sy, t2 - landH * 1.3, t2 - landH * .9);
+    const wordUp = smooth(sy, t2 - landH * 1.1, t2 - landH * .05);
+    const sec3 = sections[2].getBoundingClientRect().top;
+    wireRects = wires.map(w => w.getBoundingClientRect());
+    const first = wireRects[0].top;
+    const release = smooth(H - sec3, H * .2, H * .5);     // the ledger's title rising from the fold
+    const roost = smooth(H - first, H * .45, H * .72);    // its first hairline rising into the land
+    return { arrive, wordW: wordUp * (1 - release), roost };
+  }
+
+  function wiresVisible() { return wireRects.some(r => r.bottom > hz - 20 && r.top < H + 40); }
+
+  function frame(now) {
+    rafId = 0;
+    if (hidden || !onscreen) return;
+    const dt = Math.min(.045, last ? (now - last) / 1000 : .016); last = now;
+    if (wordDirty) rasterWord();
+    const ph = phases();
+    if (ph.roost > 0) {
+      if (now - lastHop > 700 && Math.random() < .5) {
+        lastHop = now;
+        const i = (Math.random() * N) | 0;
+        if (perched[i] && py[i] > hz) { perched[i] = 0; vy[i] = -55 - Math.random() * 40; vx[i] = (Math.random() - .5) * 50; hopT[i] = now + 380; }
+      }
+    }
+    step(dt, ph.wordW, ph.roost, ph.arrive);
+    if (ph.roost > 0 && !wiresVisible() && allPerched()) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); return; }
+    draw(ph.roost);
+    // keep going while someone is scrolling or pointing, or while birds are still on the wing to a roost
+    if (now < wakeUntil || (ph.roost > 0 && !allPerched())) rafId = requestAnimationFrame(frame);
+  }
+  function allPerched() { for (let i = 0; i < N; i++) if (!perched[i]) return false; return true; }
+
+  function wake(ms) {
+    wakeUntil = Math.max(wakeUntil, performance.now() + ms);
+    if (!rafId && !hidden && onscreen && !rm.matches) { last = 0; rafId = requestAnimationFrame(frame); }
+  }
+
+  /* reduced motion: still states, redrawn only as the page scrolls */
+  function still() {
+    if (wordDirty) rasterWord();
+    const ph = phases();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    if (ph.roost > 0) {
+      for (let i = 0; i < N; i++) { perched[i] = 1; perchPos(i, tmp); px[i] = tmp[0]; py[i] = tmp[1]; }
+      draw(1); return;
+    }
+    for (let i = 0; i < N; i++) perched[i] = 0;
+    if (ph.wordW > .5 && wordPts.length) {
+      for (let i = 0; i < N; i++) { px[i] = wordPts[wIdx[i] * 2] + (Math.random() - .5) * 2; py[i] = wordPts[wIdx[i] * 2 + 1] + (Math.random() - .5) * 2; vx[i] = Math.random() - .5; vy[i] = (Math.random() - .5) * .4; }
+      draw(0);
+    } else if (ph.arrive > 0 || ph.wordW > 0) { seed(); draw(0); }
+  }
+
+  /* ---------- dot-matrix numerals (the land keeps the count) ---------- */
+  const GLYPH = {
+    '1': ['..#..', '.##..', '#.#..', '..#..', '..#..', '..#..', '#####'],
+    '5': ['#####', '#....', '#....', '####.', '....#', '....#', '####.'],
+    '2': ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'],
+    'M': ['#...#', '##.##', '#.#.#', '#...#', '#...#', '#...#', '#...#'],
+    '+': ['.....', '..#..', '..#..', '#####', '..#..', '..#..', '.....'],
+  };
+  function dotMatrix() {
+    const dot = parseFloat(styles.getPropertyValue('--dot')) || 4, pitch = parseFloat(styles.getPropertyValue('--dot-pitch')) || 9;
+    document.querySelectorAll('canvas.dots').forEach(c => {
+      const text = c.dataset.text || '';
+      const colsN = text.length * 6 - 1, rowsN = 7;
+      const w = colsN * pitch - (pitch - dot), h = rowsN * pitch - (pitch - dot);
+      const r = Math.min(devicePixelRatio || 1, 3);
+      c.width = Math.round(w * r); c.height = Math.round(h * r); c.style.width = w + 'px'; c.style.height = h + 'px';
+      const g = c.getContext('2d'); g.scale(r, r); g.fillStyle = COL_LIT;
+      [...text].forEach((ch, gi) => {
+        const rowsG = GLYPH[ch]; if (!rowsG) return;
+        rowsG.forEach((row, y) => { for (let x = 0; x < 5; x++) if (row[x] === '#') { g.beginPath(); g.arc((gi * 6 + x) * pitch + dot / 2, y * pitch + dot / 2, dot / 2, 0, Math.PI * 2); g.fill(); } });
+      });
+    });
+  }
+
+  /* ---------- the rest of the night sky ---------- */
+  function starfield() {
+    const g = document.getElementById('starfield'); if (!g) return;
+    let s = 1234567; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 130; i++) {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', (rnd() * 1000).toFixed(1)); c.setAttribute('cy', (rnd() * 330).toFixed(1));
+      c.setAttribute('r', (.6 + rnd() * .9).toFixed(2)); c.setAttribute('class', 'bg');
+      c.setAttribute('opacity', (.25 + rnd() * .55).toFixed(2));
+      if (rnd() < .3) c.setAttribute('style', 'fill: var(--c-star-2)');
+      frag.appendChild(c);
+    }
+    g.appendChild(frag);
+  }
+
+  /* ---------- wiring ---------- */
+  function onScroll() { evening(); if (rm.matches) { if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; still(); }); } else wake(5000); }
+  function onResize() { measure(); evening(); dotMatrix(); if (rm.matches) still(); else { seedIfFresh(); wake(3000); } }
+  let seeded = false;
+  function seedIfFresh() { if (!seeded) { seed(); seeded = true; } }
+
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onResize, { passive: true });
+  addEventListener('pointermove', e => { mouseX = e.clientX; mouseY = e.clientY; if (!rm.matches) wake(2500); }, { passive: true });
+  addEventListener('pointerleave', () => { mouseX = mouseY = -1e4; });
+  document.addEventListener('visibilitychange', () => { hidden = document.hidden; if (hidden && rafId) { cancelAnimationFrame(rafId); rafId = 0; } else if (!hidden) wake(2000); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { onscreen = es[0].isIntersecting; if (onscreen) wake(1500); }).observe(canvas);
+  rm.addEventListener && rm.addEventListener('change', () => { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } onResize(); });
+
+  measure(); seedIfFresh(); evening(); dotMatrix(); starfield();
+  if (rm.matches) still(); else { draw(0); wake(6000); }
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('700 100px "IBM Plex Sans Condensed"').then(() => { wordDirty = true; measure(); evening(); if (rm.matches) still(); else wake(1500); }).catch(() => {});
+  }
+  addEventListener('load', () => { measure(); evening(); if (rm.matches) still(); });
+})();
+</script>
+</body>
+</html>
