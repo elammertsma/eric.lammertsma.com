@@ -1,0 +1,75 @@
+---
+/** 06 · Moonrise: something personal, the portrait graded into the palette, and the evening's closing invitation. */
+import { Image } from 'astro:assets';
+import portrait from '@/assets/eric-portrait.png';
+import { identity, personal } from '@/data/profile';
+import Rule from './Rule.astro';
+---
+
+<section class="moment" id="moonrise" data-moment="moonrise" aria-labelledby="moon-h">
+  <Rule eyebrow="06 · Moonrise" meta={personal.place} id="moon-h" />
+  <div class="last">
+    <div class="portrait">
+      <Image src={portrait} width={320} height={320} alt={identity.name} loading="lazy" />
+    </div>
+    <div>
+      <p>
+        {personal.before}
+        <a href={personal.starlings} rel="noopener">
+          starlingsart.com
+        </a>
+        {personal.after}
+      </p>
+      <a class="act big" href={`mailto:${identity.email}`}>
+        Write me →<span class="mono">{identity.email}</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  /* 06 moonrise */
+  #moonrise {
+    padding-bottom: var(--gap-end);
+  }
+  #moonrise .act {
+    margin-top: 22px;
+  }
+  .last {
+    display: grid;
+    grid-template-columns: var(--portrait) 1fr;
+    column-gap: 32px;
+    align-items: start;
+    margin-top: 28px;
+  }
+  /* the portrait, graded fully into the palette (a slate-and-warm duotone) and cropped to the face */
+  .portrait {
+    width: var(--portrait);
+    height: var(--portrait);
+    margin: var(--cap-offset) 0 0;
+    overflow: hidden;
+    background: var(--color-band);
+    border: 1px solid var(--hair);
+  }
+  .portrait img {
+    display: block;
+    width: var(--portrait-zoom);
+    height: var(--portrait-zoom);
+    max-width: none;
+    margin: var(--portrait-y) 0 0 var(--portrait-x);
+    object-fit: cover;
+    filter: var(--portrait-filter);
+  }
+  .last p {
+    max-width: var(--measure);
+  }
+  @media (max-width: 767px) {
+    .last {
+      grid-template-columns: 1fr;
+      row-gap: 18px;
+    }
+    .portrait {
+      margin-top: 0;
+    }
+  }
+</style>

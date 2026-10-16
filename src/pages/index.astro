@@ -1,12 +1,46 @@
 ---
+/**
+ * The homepage: one evening at Kinderdijk. Scrolling sets the sun; the sky above a moving horizon
+ * goes from golden hour to night while the land below carries the resume. Six moments in order:
+ * golden hour, dusk, roost, windows, night, moonrise. Everything is static HTML and CSS; the one
+ * script drives the evening (see src/scripts/dusk) and degrades to still states without it or
+ * under prefers-reduced-motion.
+ */
+import Dusk from '@/components/dusk/Dusk.astro';
+import Evening from '@/components/dusk/Evening.astro';
+import Foot from '@/components/dusk/Foot.astro';
+import Golden from '@/components/dusk/Golden.astro';
+import Moonrise from '@/components/dusk/Moonrise.astro';
+import Night from '@/components/dusk/Night.astro';
+import Roost from '@/components/dusk/Roost.astro';
+import Sky from '@/components/dusk/Sky.astro';
+import Top from '@/components/dusk/Top.astro';
+import Windows from '@/components/dusk/Windows.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { VERSION } from '@/version';
+
+const image = new URL('/og.jpg', Astro.site).href;
 ---
 
-<BaseLayout>
-  <main class="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-center">
-    <h1 class="text-3xl font-semibold tracking-tight">Eric Lammertsma</h1>
-    <p class="text-neutral-600 dark:text-neutral-400">This site is under construction.</p>
-    <p class="font-mono text-xs text-neutral-500">v{VERSION}</p>
+<BaseLayout image={image}>
+  <Evening />
+  <a class="skip" href="#golden">
+    Skip to content
+  </a>
+  <Sky />
+  <Top />
+  <main id="main">
+    <Golden />
+    <Dusk />
+    <Roost />
+    <Windows />
+    <Night />
+    <Moonrise />
   </main>
+  <Foot />
 </BaseLayout>
+
+<script>
+  import { initDusk } from '@/scripts/dusk';
+
+  initDusk();
+</script>

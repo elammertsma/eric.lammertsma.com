@@ -1,0 +1,38 @@
+---
+/** 04 · Windows: the two ways to work together as two ruled rows; the lights themselves come on in the mill. */
+import { identity, ways } from '@/data/profile';
+import Rule from './Rule.astro';
+---
+
+<section class="moment" id="windows" data-moment="windows" aria-labelledby="windows-h">
+  <Rule eyebrow="04 · Windows" meta="two ways to work with me" />
+  <h2 class="title" id="windows-h">
+    The lights are on
+  </h2>
+  <div class="ledger ways">
+    {ways.map((w) => (
+      <article class="entry way">
+        <div class="entry-head">
+          <h3>
+            {w.title} <span>· {w.kind}</span>
+          </h3>
+          <p class="mono">
+            <span>{w.audience}</span>
+          </p>
+        </div>
+        <p>{w.text}</p>
+      </article>
+    ))}
+    <div class="ledger-end"></div>
+  </div>
+  <a class="act big" href={`mailto:${identity.email}`}>
+    Write me →<span class="mono">{identity.email}</span>
+  </a>
+</section>
+
+<style is:global>
+  /* 04 windows: one action for the section; the lights themselves are in the mill */
+  #windows .act {
+    margin-top: 22px;
+  }
+</style>

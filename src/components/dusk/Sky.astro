@@ -1,0 +1,391 @@
+---
+/**
+ * The sky above the horizon and the land's base: fixed layers the evening paints on. The sun, the
+ * clouds and grain, the field of stars and the constellation (the chart, drawn by script), the
+ * moon, the three mills and the reeds (drawn by script). Everything here is decorative; the data
+ * the constellation shows is also in the page's text.
+ */
+---
+
+<div class="land" aria-hidden="true"></div>
+<div class="base" aria-hidden="true"></div>
+
+<div class="sky" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="cloud"></div>
+  <div class="grain"></div>
+  <svg class="field" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="stars">
+    <!-- the constellation: twelve weeks of real visitors, drawn in page pixels so its baseline shares the hairline width -->
+    <svg class="chart" preserveAspectRatio="xMinYMax meet" xmlns="http://www.w3.org/2000/svg"></svg>
+    <p class="cap mono">
+      weekly visitors<span class="only-wide"> · njttracker.com · Jun 29 – Sep 14 2026</span> ·
+      <b>95 → 2,964</b>
+    </p>
+  </div>
+  <!-- the moon, under the mills and reeds so it rises from behind the land; placed by script -->
+  <div class="luna"></div>
+  <!-- the big mill: a tapered body, cap, tail pole and hub; one latticed sail used four times on thin spars -->
+  <svg class="mill mill-big" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="led" x="-120%" y="-120%" width="340%" height="340%">
+        <feGaussianBlur stdDeviation="2.2" result="b"></feGaussianBlur>
+        <feMerge>
+          <feMergeNode in="b"></feMergeNode>
+          <feMergeNode in="b"></feMergeNode>
+          <feMergeNode in="SourceGraphic"></feMergeNode>
+        </feMerge>
+      </filter>
+      <g id="sail">
+        <rect x="-1" y="-64" width="2" height="64"></rect>
+        <rect x="1" y="-61" width="2" height="43"></rect>
+        <g fill="none" stroke-width=".8">
+          <path d="M3 -18H11.6L9.6 -61H3"></path>
+          <path d="M3 -22.3H11.4M3 -26.6H11.2M3 -30.9H11M3 -35.2H10.8M3 -39.5H10.6M3 -43.8H10.4M3 -48.1H10.2M3 -52.4H10M3 -56.7H9.8"></path>
+          <path d="M5.9 -18L5.2 -61M8.7 -18L7.4 -61"></path>
+        </g>
+      </g>
+      <g id="sail-s">
+        <rect x="-1" y="-56" width="2" height="56"></rect>
+        <polygon points="1,-16 10,-16 8.4,-54 1,-54"></polygon>
+      </g>
+    </defs>
+    <polygon points="45,140 75,140 68,80 52,80"></polygon>
+    <path d="M49.5 81 C50 67 70 67 70.5 81 Z"></path>
+    <path d="M66 79 L93 136" stroke-width="1.6" stroke-linecap="round"></path>
+    <path d="M26 140 Q60 131 94 140 Z"></path>
+    <g transform="translate(60 73) rotate(22)">
+      <use href="#sail"></use>
+      <use href="#sail" transform="rotate(90)"></use>
+      <use href="#sail" transform="rotate(180)"></use>
+      <use href="#sail" transform="rotate(270)"></use>
+    </g>
+    <circle cx="60" cy="73" r="3.2"></circle>
+    <g class="lights" filter="url(#led)">
+      <rect x="54.2" y="97.6" width="4.2" height="5.4"></rect>
+      <rect x="61.6" y="97.6" width="4.2" height="5.4"></rect>
+      <rect x="57.9" y="118.6" width="4.2" height="5.4"></rect>
+    </g>
+  </svg>
+  <svg class="mill mill-s1" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="46,140 74,140 68,82 52,82"></polygon>
+    <path d="M50 83 C51 69 69 69 70 83 Z"></path>
+    <path d="M66 81 L92 138" stroke-width="2" stroke-linecap="round"></path>
+    <path d="M30 140 Q60 132 90 140 Z"></path>
+    <g transform="translate(60 75) rotate(-15)">
+      <use href="#sail-s"></use>
+      <use href="#sail-s" transform="rotate(90)"></use>
+      <use href="#sail-s" transform="rotate(180)"></use>
+      <use href="#sail-s" transform="rotate(270)"></use>
+    </g>
+    <circle cx="60" cy="75" r="3"></circle>
+  </svg>
+  <svg class="mill mill-s2" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="46,140 74,140 68,82 52,82"></polygon>
+    <path d="M50 83 C51 69 69 69 70 83 Z"></path>
+    <path d="M66 81 L92 138" stroke-width="2" stroke-linecap="round"></path>
+    <path d="M30 140 Q60 132 90 140 Z"></path>
+    <g transform="translate(60 75) rotate(40)">
+      <use href="#sail-s"></use>
+      <use href="#sail-s" transform="rotate(90)"></use>
+      <use href="#sail-s" transform="rotate(180)"></use>
+      <use href="#sail-s" transform="rotate(270)"></use>
+    </g>
+    <circle cx="60" cy="75" r="3"></circle>
+  </svg>
+  <svg class="reeds" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="caustic"></div>
+</div>
+
+<style is:global>
+  /* ---------- sky (fixed, above the horizon) ---------- */
+  .sky {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: var(--horizon);
+    z-index: 3;
+    overflow: hidden;
+    pointer-events: none;
+    transition: height var(--dur-horizon) var(--ease);
+    background: var(--sky-bg);
+  }
+  /* the sky's top edge darkens a little so the mono corners read on the bright sky; part of the sky, not a bar */
+  .sky::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: var(--sky-shade);
+    z-index: 6;
+    background: linear-gradient(to bottom, var(--c-shade), transparent);
+  }
+  .cloud {
+    position: absolute;
+    left: -8%;
+    right: -8%;
+    top: var(--cloud-top);
+    height: var(--cloud-h);
+    opacity: calc(var(--p2) * var(--cloud-a));
+    mix-blend-mode: screen;
+    /* four separate soft bodies at different heights, so no edge runs the width of the sky */
+    background:
+      radial-gradient(ellipse 20% 22% at 28% 42%, var(--c-dk-m) 0%, transparent 100%),
+      radial-gradient(ellipse 15% 18% at 57% 66%, var(--c-dk-m) 0%, transparent 100%),
+      radial-gradient(ellipse 11% 15% at 80% 30%, var(--c-dk-m) 0%, transparent 100%),
+      radial-gradient(ellipse 8% 12% at 68% 20%, var(--c-dk-m) 0%, transparent 100%);
+  }
+  .grain {
+    position: absolute;
+    inset: 0;
+    opacity: var(--grain-a);
+    mix-blend-mode: normal;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    background-size: 220px 220px;
+  }
+  /* the sun: a small hot core on the horizon; its falloff is painted into the sky's orange band, so the horizon is the one light source */
+  .sun {
+    position: absolute;
+    left: var(--sun-x);
+    bottom: var(--reeds-h);
+    width: var(--sun-d);
+    height: var(--sun-d);
+    border-radius: 50%; /* half-set on the reed line */
+    background: radial-gradient(
+      circle at 50% 50%,
+      var(--color-hover) 0%,
+      var(--color-hover) 40%,
+      rgb(255 216 184 / 0.45) 54%,
+      transparent 72%
+    );
+    transform: translate(-50%, calc(50% + (1 - var(--sun)) * var(--sun-d) * 1.7));
+  }
+  /* the mills: a tapered body with a cap and tail pole, four thin spars carrying latticed trapezoid sails (the sail is one symbol, used four times) */
+  .mill {
+    position: absolute;
+    bottom: 0;
+    z-index: 2;
+    fill: var(--color-sil);
+    stroke: var(--color-sil);
+    stroke-width: 0;
+    overflow: visible;
+    transition: opacity var(--dur-stars) var(--ease);
+  }
+  .mill-big {
+    left: 36.5%;
+    height: var(--mill-h);
+    width: auto;
+  }
+  .mill-s1 {
+    left: 85%;
+    height: var(--mill-s-h);
+  }
+  .mill-s2 {
+    left: 92.5%;
+    height: calc(var(--mill-s-h) * 0.8);
+  }
+  .lights {
+    fill: var(--color-lit);
+    opacity: 0;
+    transition: opacity var(--dur-lights) var(--ease);
+  }
+  html:is([data-moment='3'], [data-moment='4'], [data-moment='5']) .lights {
+    opacity: 1;
+  }
+  /* the reeds: one irregular silhouette the full viewport wide, drawn by script at load, never a repeating tile */
+  .reeds {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: var(--reeds-h);
+    z-index: 4;
+    fill: var(--color-sil);
+    display: block;
+  }
+  @media (max-width: 767px) {
+    /* the night sky on a phone belongs to the data; the mill returns, windows lit, for the moon */
+    html[data-moment='4'] .mill {
+      opacity: 0;
+    }
+  }
+
+  /* the land's solid base: one flat, opaque band under the reeds, then a short tonal fade, so copy scrolling under the
+     horizon dims into the land over --base-fade instead of being cut. Its warm tint at golden hour sits only in the first
+     --lit-strip under the reeds. */
+  .base {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--horizon);
+    height: var(--base-h);
+    z-index: 2;
+    pointer-events: none;
+    background: var(--base-bg);
+    transition: top var(--dur-horizon) var(--ease);
+  }
+  .base::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: var(--base-fade);
+    background: linear-gradient(to bottom, var(--color-land), transparent);
+  }
+
+  /* the night sky: a field of background stars across the whole sky, and the constellation (the chart).
+     The field dims within --luna-dim-w of the moon's rim (the mask follows the moon). */
+  .field {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity var(--dur-stars) var(--ease);
+    -webkit-mask-image: var(--moon-mask);
+    mask-image: var(--moon-mask);
+  }
+  .field circle {
+    fill: var(--color-star);
+  }
+  .field circle.warm {
+    fill: var(--color-star-2);
+  }
+  /* the first stars come out while the windows are lit */
+  html[data-moment='3'] .field {
+    opacity: 0.45;
+  }
+  html:is([data-moment='4'], [data-moment='5']) .field {
+    opacity: 1;
+  }
+  /* the chart box is sized for the night horizon and does not follow the sky's height, so the constellation never rescales */
+  .stars {
+    position: absolute;
+    left: var(--chart-side);
+    right: var(--chart-side);
+    top: var(--chart-top);
+    height: calc(var(--hz-4) - var(--chart-top) - var(--chart-bottom));
+    z-index: 1;
+    opacity: 0;
+    transition: opacity var(--dur-stars) var(--ease);
+  }
+  html[data-moment='4'] .stars {
+    opacity: 1;
+  }
+  .stars svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .stars .link {
+    stroke: var(--color-link);
+    stroke-width: 1.2;
+    fill: none;
+  }
+  .stars .axis {
+    stroke: var(--axis);
+    stroke-width: 1;
+  }
+  .stars .st {
+    fill: var(--color-star);
+  }
+  .stars text {
+    font-family: var(--font-mono);
+    font-size: var(--fs-chart);
+    fill: var(--color-body);
+  }
+  .stars text.val {
+    fill: var(--color-star-2);
+  }
+  .stars text.date {
+    font-size: var(--fs-chart-date);
+  }
+  .stars .cap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+    color: var(--color-body);
+  }
+  .stars .cap b {
+    color: var(--color-star-2);
+    font-weight: 400;
+  }
+  @media (max-width: 767px) {
+    .stars .cap {
+      top: 2px;
+    }
+  }
+
+  /* the moon: a plain pale disc at three quarters, a soft radial halo around it, anchored to the live horizon so it rises from
+     behind the land (the sky clips it) and rides with the horizon as the last sky settles. Under the mills and reeds. */
+  .luna {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: var(--luna-d);
+    height: var(--luna-d);
+    z-index: 1;
+    pointer-events: none;
+    transform: translate(calc(var(--luna-cx) - 50%), calc(50% - var(--luna-by)));
+  }
+  .luna::before {
+    content: '';
+    position: absolute;
+    inset: calc(-50% * (var(--luna-halo-w) - 1));
+    border-radius: 50%;
+    opacity: var(--luna-up);
+    background: radial-gradient(
+      circle,
+      rgb(255 216 184 / var(--luna-halo-a)) 0%,
+      rgb(255 216 184 / calc(var(--luna-halo-a) * 0.4)) 28%,
+      transparent 68%
+    );
+  }
+  /* a lit body, not a sticker: limb darkening toward the edge, a soft terminator on the left, three crisp faint maria */
+  .luna::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    opacity: var(--luna-a);
+    background:
+      radial-gradient(ellipse 15% 13% at 60% 34%, rgb(2 6 24 / 0.1) 0 72%, transparent 100%),
+      radial-gradient(ellipse 11% 10% at 41% 62%, rgb(2 6 24 / 0.08) 0 70%, transparent 100%),
+      radial-gradient(ellipse 8% 7% at 67% 61%, rgb(2 6 24 / 0.07) 0 70%, transparent 100%),
+      radial-gradient(circle at 18% 50%, var(--luna-shade), transparent 58%),
+      radial-gradient(
+        circle at 44% 42%,
+        var(--color-hover) 0%,
+        var(--color-hover) 46%,
+        var(--c-luna-limb) 100%
+      );
+  }
+  /* its light on the land: one faint wash on the reed line under the moon */
+  .caustic {
+    position: absolute;
+    bottom: 0;
+    left: var(--luna-cx, 70%);
+    width: var(--caustic-w);
+    height: var(--caustic-h);
+    z-index: 5;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse 50% 100% at 50% 100%, var(--color-hover), transparent 70%);
+    opacity: calc(var(--caustic-a) * var(--luna-up, 0));
+  }
+
+  /* ---------- land (fixed backdrop below the horizon) ---------- */
+  .land {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--horizon);
+    bottom: 0;
+    z-index: 0;
+    background: var(--color-land);
+    transition: top var(--dur-horizon) var(--ease);
+  }
+</style>

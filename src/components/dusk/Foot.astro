@@ -1,0 +1,112 @@
+---
+/** The footer: a hairline with the last birds perched on it, the wordmark, the links and the version. */
+import { identity } from '@/data/profile';
+import { VERSION } from '@/version';
+---
+
+<footer id="end">
+  <div class="foot mono">
+    <svg class="perch" viewBox="0 0 104 14" aria-hidden="true">
+      <polygon points="17.4,13.0 15.3,10.9 11.9,6.8 8.8,3.9 7.1,2.2 5.4,2.7 2.6,4.4 5.2,5.4 5.2,8.5 6.9,11.6 8.8,13.5 11.2,13.5 13.6,12.8 16.7,14.0"></polygon>
+      <polygon points="33.2,13.2 31.4,11.4 28.6,8.0 26.0,5.6 24.6,4.2 23.2,4.6 20.8,6.0 23.0,6.8 23.0,9.4 24.4,12.0 26.0,13.6 28.0,13.6 30.0,13.0 32.6,14.0"></polygon>
+      <polygon points="36.9,13.0 39.3,10.6 42.9,6.2 46.3,3.1 48.1,1.3 49.9,1.8 53.1,3.6 50.2,4.6 50.2,8.0 48.4,11.4 46.3,13.5 43.7,13.5 41.1,12.7 37.7,14.0"></polygon>
+      <polygon
+        class="lit"
+        points="72.8,13.1 70.8,11.1 67.8,7.4 64.9,4.8 63.4,3.2 61.8,3.7 59.2,5.2 61.6,6.1 61.6,8.9 63.1,11.8 64.9,13.6 67.1,13.6 69.3,12.9 72.2,14.0"
+      ></polygon>
+      <polygon points="100.4,13.0 98.3,10.9 94.9,6.8 91.8,3.9 90.1,2.2 88.4,2.7 85.6,4.4 88.2,5.4 88.2,8.5 89.9,11.6 91.8,13.5 94.2,13.5 96.6,12.8 99.7,14.0"></polygon>
+    </svg>
+    <a class="wordmark" href={identity.site}>
+      eric.lammertsma.com
+    </a>
+    <div class="foot-r">
+      <ul>
+        <li>
+          <a href={identity.resume.href} download={identity.resume.filename}>
+            Resume (PDF)
+          </a>
+        </li>
+        <li>
+          <a href={`mailto:${identity.email}`}>{identity.email}</a>
+        </li>
+        <li>
+          <a href={identity.linkedin} rel="me noopener">
+            LinkedIn
+          </a>
+        </li>
+      </ul>
+      <span class="ver">v{VERSION}</span>
+    </div>
+  </div>
+</footer>
+
+<style is:global>
+  /* footer */
+  footer {
+    position: relative;
+    z-index: 1;
+    padding: 0 var(--margin) 48px;
+  }
+  .foot {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px 28px;
+    border-top: 1px solid var(--hair);
+    padding-top: 18px;
+    flex-wrap: wrap;
+  }
+  /* the last birds: a few starlings perched on the footer's hairline at its right end, one lit */
+  .perch {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + var(--perch-lift));
+    width: 104px;
+    height: 14px;
+    fill: var(--color-roost);
+  }
+  .perch .lit {
+    fill: var(--color-lit);
+  }
+  .foot a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+  .foot-r {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+  .foot ul {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+  .ver {
+    font-size: var(--fs-ver);
+    color: var(--color-body);
+  }
+  .wordmark {
+    color: var(--color-head);
+    text-decoration: none;
+  }
+  @media (max-width: 767px) {
+    .foot {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+    .foot-r {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+    .foot ul {
+      flex-direction: column;
+      gap: 0;
+    }
+  }
+</style>

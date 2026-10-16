@@ -1,0 +1,16 @@
+---
+/** A moment's opening line: the orange mono eyebrow on a hairline, a mono annotation at its right end. */
+interface Props {
+  eyebrow: string;
+  meta?: string;
+  id?: string;
+}
+const { eyebrow, meta, id } = Astro.props;
+---
+
+<div class="rule">
+  <span class="eyebrow" id={id}>
+    {eyebrow}
+  </span>
+  {meta && <span class="mono">{meta}</span>}
+</div>

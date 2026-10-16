@@ -1,9 +1,9 @@
 # Design record: eric.lammertsma.com
 
-Status: delivering
-Next step: Step 6: subtraction and tells pass (in progress), states (reduced motion, 404, narrow
-and wide viewports), Lighthouse, the gate; then Step 7 (port into Astro). Baseline r2 = 8; r5 is
-the accepted working state (5/5 rules, desktop 8 from most critics).
+Status: porting
+Next step: Step 7: the Astro port (components and data in place, scripts in strictest TypeScript),
+`npm run validate`, screenshots and Lighthouse of the built site, the final scored round, the spot
+check row, then the pull request into dev. Gate: 8 (7–8), the loop's peak.
 Last updated: 2026-10-16
 
 ## Brief
@@ -232,4 +232,55 @@ A static personal site: no empty, loading or error data states. The states that 
 
 ## Handoff
 
-pending
+Direction: Dusk (design/briefs/direction-dusk.md). Prototype: design/explorations/dusk/index.html
+(the d3 state, the one the port reproduces). Port: src/pages/index.astro, src/pages/404.astro,
+src/components/dusk/*, src/scripts/dusk/*, src/data/profile.ts, src/styles/global.css.
+
+Tokens (Tailwind theme, src/styles/global.css): land #020618, band #0f172b, hair #1d293d (rules at
+72% alpha), link #334155 (the chart's line and a perched bird), head #ffffff, body and mono
+#99a1af, orange #f97316 (eyebrows, lead-ins, the one action), lit #ffa640 (dot numerals, lit
+windows, lit birds, named stars), violet #8b5cf6 (the dusk sky only), hover and highlight #ffd8b8
+(the moon, the sun's core, stars), silhouette #0b0a14. The sky is not a token: it is computed from
+`--sun` (1 golden hour → 0 night) through three stop sets (golden, dusk, night) in Evening.astro.
+
+Type: IBM Plex Sans Condensed 700 for display (the name clamp(72px, 11vw, 168px), titles
+clamp(40px, 3.4vw, 56px), entry titles 26px); IBM Plex Sans 400/600 at 17px/1.5 for text (16px on
+a phone), measure 680px, hero lede 860px; IBM Plex Mono 400 at 14px for meta, 13px for rail notes
+and chart labels, 12.5px tracked caps for eyebrows, 11px for the version. Tabular figures. Latin
+subsets self-hosted from @fontsource (5.3.0).
+
+Signature moves (keep, in this order of importance): the murmuration that writes "Eric" over the
+horizon and then roosts onto the resume's hairlines; the horizon that moves per moment with the
+sun setting and the clock advancing; the three dot-matrix numerals on the one lit panel; the
+windows that light in the mill at 04; the constellation of real weekly visitors; the plain moon
+rising to end the page. One orange action per screen.
+
+Motion rules: the evening advances only with scroll (`animation-timeline: scroll()` sets `--sun`
+where supported; a passive scroll listener everywhere, and it also drives the clock and the
+moments). Nothing fades up. The flock is a 2D boids system (3,000 birds desktop, 900 mobile) with a
+target field rasterised from the word; it forms the word once, relaxes, and perches; while a
+ledger is read the birds are still except an occasional hop. The horizon eases over 0.9 s, the
+stars over 0.5 s, the lights over 1.4 s. Reduced motion: still states (the word already written at
+02, every bird perched from 03, the sky fixed per moment, the moon up at 06), no loops run, the
+nav glides instantly. Snap stops are `scroll-snap-type: y proximity`, each moment's eyebrow
+stopping `--stop-pad` under its own horizon.
+
+Never clean up: the reeds are generated with a fixed seed so the line is irregular and identical
+on every load (a tile would repeat); the land's base band is opaque with a 12px fade (a feathered
+mask read as a rendering bug in r2, a 28px fade as an artefact in gate 2, a hard clip as a cut in
+gate 1); the "1" in the dot font has no base bar (with one, "15M+" read as "1.5M+"); the clock's
+corner is a repulsor so the time stays bird-free; the chart is drawn in page pixels so its
+baseline shares the hairline width; the per-role figures are mono margin notes, not display type
+(five of six gate critics read any larger figure as a second data voice); both Windows labels are
+grey (one violet label read as inconsistent); the Moonrise section is sized by script so its
+eyebrow stops 72px under the horizon at the page's end with the moon up; the big mill sits at
+36.5% so the flock's E clears it; the footer's birds are the same silhouettes as the roost.
+
+Port notes: static Astro, no React island (nothing needs client state; the one script is a plain
+module hydrated once). The data lives in src/data/profile.ts; the chart reads `njt.weekly`. The
+palette and families are theme tokens; the page's own tokens (horizon per moment, type scale,
+rhythm, sun model) are `:root` custom properties in Evening.astro, shared by the homepage and the
+404. The portrait goes through `astro:assets`; the resume PDF is in public/files; the share image
+public/og.jpg is the first screen. Scripts are strictest TypeScript with no `any`, no non-null
+assertions; typed-array reads use a 0 fallback. Firebase caches /_astro/* for a year; fonts and
+the portrait hash. Lighthouse and the final scored round are below in their sections.

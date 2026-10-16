@@ -10,11 +10,25 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current 
 
 ### Added
 
-- The design exploration for the real site, in `design/`: a scored baseline of unleashing.tech, the
-  taste interview, a reference brief written from the current site and the 2026 resume, fourteen
-  candidate directions, Direction Briefs and proof-of-concept prototypes for the two shortlisted
-  directions (Dusk and Through the Lens), and the design record that tracks every critic round.
+- The real homepage, "Dusk": one evening at Kinderdijk. Scrolling sets the sun; the sky above a
+  horizon that moves with the evening goes from golden hour to night while the matte land below
+  carries the resume in the printed resume's grammar (orange mono eyebrows on hairlines, dates in
+  mono on the right). A real starling murmuration writes "Eric" in the sky, then roosts on the
+  hairlines of the experience ledger; three dot-matrix numerals on the one lit panel; lit windows
+  in the mill for the two ways to work together; NJT Tracker's real weekly visitors as a
+  constellation; a moon that rises to end the evening. Every moment has a clock and a stop.
+- A 404 page in the same evening, after dark.
+- Self-hosted IBM Plex Sans, Sans Condensed and Mono (latin subsets), the design tokens in
+  Tailwind's theme, a typed content file for everything the page says, the resume PDF and a share
+  image.
+- The design exploration that produced it, in `design/`: a scored baseline of unleashing.tech,
+  the taste interview, a reference brief, fourteen candidate directions, Direction Briefs and
+  prototypes for the two shortlisted directions, the critic rounds and the design record.
   Screenshots and Lighthouse reports are regenerated locally and stay out of git.
+
+### Changed
+
+- The placeholder "under construction" homepage is gone; the version now shows in the footer.
 
 ## [0.1.0] - 2026-10-16
 
