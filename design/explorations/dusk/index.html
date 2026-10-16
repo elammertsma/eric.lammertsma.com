@@ -23,7 +23,9 @@
   --c-sil: #0b0a14; --c-star: #ffd8b8; --c-star-2: #ffa640;
   --c-panel: #0f172b; --c-bloom: rgb(255 166 64 / .6);
   --c-shade: rgb(2 6 24 / .7);
+  --c-roost: #334155;                    /* a perched bird on the land: the same slate as the chart's links */
   --hair: rgb(29 41 61 / .72);
+  --axis: rgb(153 161 175 / .3);         /* the chart's x-axis: the mono ink at 30% */
   --shadow-c: rgb(2 6 24 / .82);
 
   /* type */
@@ -34,39 +36,44 @@
   --fs-title: clamp(40px, 3.4vw, 56px);
   --fs-sub: 26px;
   --fs-body: 17px; --lh-body: 1.5;
-  --fs-mono: 14px; --fs-eyebrow: 12.5px; --track-eyebrow: .12em; --fs-ver: 11px; --fs-numlabel: 16px;
+  --fs-mono: 14px; --fs-eyebrow: 12.5px; --track-eyebrow: .12em; --fs-ver: 11px; --fs-numlabel: 16px; --fs-railcap: 12px;
   --fs-chart: 13px; --fs-chart-date: 12px;
   --measure: 680px; --measure-hero: 860px;
   --cap-offset: .43em;
 
   /* layout: the horizon per moment (golden hour, dusk, roost, windows, night, moonrise) */
-  --hz-0: 62vh; --hz-1: 54vh; --hz-2: 26vh; --hz-3: 26vh; --hz-4: 62vh; --hz-5: 52vh;
+  --hz-0: 62vh; --hz-1: 54vh; --hz-2: 26vh; --hz-3: 26vh; --hz-4: 62vh; --hz-5: 40vh;
   --horizon-0: var(--hz-0);   /* fixed: sets the document's rhythm, so its height never changes */
   --horizon: var(--hz-0);     /* live: set from JS as the evening moves */
   --margin: 72px; --panel-pad: 56px; --panel-pad-top: 56px; --panel-gap: 24px;
   --gap-moment: 96px; --gap-entry: 32px; --gap-section: 72px; --gap-hero: 16vh; --hero-pad: 44px;
-  --stop-pad: 72px; --pad-night: 0px;
-  --base-h: 48px; --land-grad: 240px;
+  --stop-pad: 72px; --pad-night: 0px; --foot-h: 112px;
+  --base-h: 48px; --lit-strip: 24px;
   --col-meta: 220px; --gap-col: 32px;
   --tap: 44px; --nav-h: 28px; --sky-shade: 24px;
-  --sun-d: 150px; --sun-x: 30%;
+  --sun-d: 64px; --sun-x: 30%; --sun-glow: 260px;
   --mill-h: 124px; --mill-s-h: 50px;
-  --dot: 7px; --dot-pitch: 18px; --dot-bloom: 10px;
-  --portrait: 160px;
+  --reeds-h: 26px; --reed-h: 22px; --reed-min: 4px;
+  --dot: 7px; --dot-pitch: 18px; --dot-bloom: 10px; --num-gap: 24px;
+  --rail-dot: 3px; --rail-pitch: 7px; --rail-bloom: 5px; --rail-gap: 14px; --railcap-gap: 8px;
+  --portrait: 160px; --portrait-zoom: 180%; --portrait-x: -40%; --portrait-y: -18%;
+  --portrait-filter: grayscale(1) sepia(.5) saturate(.6) brightness(.85) contrast(1.05);
   --bird-h: 7px; --perch-lift: 2px; --clock-zone: 24px; --roost-pitch: 8px;
   --word-dx: 120px; --word-dy: 80px; --word-w: .4; --early: .25;
+  --stray: .04; --stray-r: 40px; --fringe-p: .6; --fringe-lo: 4px; --fringe-hi: 10px; --jitter: 1.2px;
   --chart-top: 80px; --chart-side: 72px; --chart-bottom: calc(var(--mill-h) + 6px);
+  --lens-node-m: 7; --lens-dwell: .6;
   --grain-a: .08; --cloud-a: .3; --cloud-top: 12%; --cloud-h: 16%;
   --night-y: 300vh;
 
-  /* the moon: one glass lens. On the constellation it is --moon-d-path wide; over the last horizon --moon-d-up */
-  --moon-d-path: 120px; --moon-d-up: 300px; --moon-d: var(--moon-d-path);
-  --moon-x-up: 68%; --moon-up-gap: 56px; --moon-arc: 20px;
-  --moon-mag: 1.6; --moon-bright: 1.1; --moon-body-a: .03; --moon-fringe: 3px; --moon-fringe-w: 10%; --moon-nudge: 24px;
+  /* the lens: one glass disc that only ever travels the chart, magnifying the node under it */
+  --moon-d: 120px; --moon-mag: 1.6; --moon-bright: 1.1; --moon-body-a: .03; --moon-fringe: 3px; --moon-fringe-w: 10%;
   --moon-rim: rgb(255 216 184 / .45);
-  --moon-cx: -999px; --moon-cy: -999px; --moon-halo: 1px; --moon-halo-w: 40px; --moon-dim: .25;
-  --moon-mask: radial-gradient(circle var(--moon-halo) at var(--moon-cx) var(--moon-cy), rgb(0 0 0 / var(--moon-dim)) 0, rgb(0 0 0 / var(--moon-dim)) calc(100% - var(--moon-halo-w)), #000 100%);
-  --caustic-a: .12; --caustic-w: calc(var(--moon-d) * 2.4); --caustic-h: 36px;
+  /* the moon: a plain pale disc that rises behind the land at the right third and settles a third of the way up the last sky */
+  --luna-d: 96px; --luna-x-frac: .68; --luna-rest: .3333; --luna-a: .75; --luna-halo-a: .2; --luna-halo-w: 3; --luna-dim-w: 40px; --moon-dim: .25;
+  --luna-cx: -999px; --luna-by: -999px; --luna-halo: 1px; --luna-up: 0;
+  --moon-mask: radial-gradient(circle var(--luna-halo) at var(--luna-cx) calc(100% - var(--luna-by)), rgb(0 0 0 / var(--moon-dim)) 0, rgb(0 0 0 / var(--moon-dim)) calc(100% - 24px), #000 100%);
+  --caustic-a: .12; --caustic-w: calc(var(--luna-d) * 2.6); --caustic-h: 36px;
 
   /* motion */
   --dur-fast: .18s; --dur-stars: .5s; --dur-horizon: .9s; --dur-lights: 1.4s;
@@ -82,11 +89,12 @@
   --sky-m:  color-mix(in oklab, var(--c-gh-m)  calc(var(--p1) * 100%), color-mix(in oklab, var(--c-dk-m)  calc(var(--p2) * 100%), var(--c-nt-hi)));
   --sky-hi: color-mix(in oklab, var(--c-gh-hi) calc(var(--p1) * 100%), color-mix(in oklab, var(--c-dk-hi) calc(var(--p2) * 100%), var(--c-nt-hi)));
   --sky-bg:
-    radial-gradient(circle calc(var(--sun-d) * 1.7) at var(--sun-x) 100%, rgb(255 216 184 / calc(var(--lit) * .42)) 0%, rgb(255 176 97 / calc(var(--lit) * .18)) 48%, transparent 100%),
+    radial-gradient(circle var(--sun-glow) at var(--sun-x) 100%, rgb(255 216 184 / calc(var(--lit) * .55)) 0%, rgb(255 176 97 / calc(var(--lit) * .22)) 40%, transparent 100%),
     radial-gradient(ellipse 60% 85% at var(--sun-x) 100%, rgb(255 216 184 / calc(var(--lit) * .5)) 0%, rgb(255 176 97 / calc(var(--lit) * .26)) 32%, transparent 72%),
     linear-gradient(to top, var(--sky-h) 0%, var(--sky-l) 13%, var(--sky-m) 40%, var(--sky-hi) 100%);
-  --land-lit: color-mix(in oklab, var(--c-gh-h) calc(var(--lit) * 30%), var(--c-land));
-  --land-bg: linear-gradient(to bottom, var(--land-lit) var(--base-h), var(--c-land) var(--land-grad));
+  /* the land is one flat tone; at golden hour a warm tint sits only in a strip directly under the reeds */
+  --land-lit: color-mix(in oklab, var(--c-gh-h) calc(var(--lit) * 22%), var(--c-land));
+  --base-bg: linear-gradient(to bottom, var(--land-lit) 0, var(--c-land) var(--lit-strip));
   --sh-skew: calc(-64deg - (1 - var(--sun)) * 50deg);
   --sh-sy: calc(1.3 + (1 - var(--sun)) * 3);
   --sh-a: calc(var(--lit) * .3);
@@ -94,18 +102,21 @@
 
 @media (max-width: 767px) {
   :root {
-    --hz-0: 40vh; --hz-1: 40vh; --hz-2: 22vh; --hz-3: 22vh; --hz-4: 56vh; --hz-5: 44vh;
+    --hz-0: 40vh; --hz-1: 40vh; --hz-2: 22vh; --hz-3: 22vh; --hz-4: 56vh; --hz-5: 36vh;
     --margin: 20px; --panel-pad: 32px; --panel-pad-top: 32px; --panel-gap: 20px; --fs-name: 15vw; --fs-title: 40px; --fs-sub: 22px;
     --fs-body: 16px; --fs-mono: 13px; --fs-eyebrow: 12px; --gap-moment: 96px; --gap-entry: 28px; --gap-section: 56px; --gap-hero: 16vh; --hero-pad: 46px;
     --fs-chart: 12px; --fs-chart-date: 11px;
     --stop-pad: 56px; --pad-night: 0px;
-    --sun-d: 96px; --sun-x: 34%; --mill-h: 70px; --mill-s-h: 30px;
+    --sun-d: 44px; --sun-x: 34%; --sun-glow: 170px; --mill-h: 70px; --mill-s-h: 30px;
+    --reeds-h: 16px; --reed-h: 14px; --reed-min: 3px;
     --dot: 5px; --dot-pitch: 12px; --dot-bloom: 7px;
     --portrait: 112px;
     --nav-h: 44px; --sky-shade: 36px;
     --word-dx: 0px; --word-dy: 40px; --word-w: .56;
-    --chart-top: 60px; --chart-side: 46px; --chart-bottom: 6px;
-    --moon-d-path: 90px; --moon-d-up: 180px; --moon-x-up: 70%; --moon-up-gap: 40px; --moon-arc: 14px;
+    --stray-r: 28px; --fringe-lo: 3px; --fringe-hi: 7px;
+    --chart-top: 60px; --chart-side: 46px; --chart-bottom: 38px;
+    --moon-d: 90px; --moon-mag: 1.25; --luna-d: 64px; --luna-x-frac: .7;
+    --fs-meta: 12px; --track-meta: -.02em;
     --sh-skew: calc(-66deg - (1 - var(--sun)) * 50deg);
     --sh-sy: calc(1.1 + (1 - var(--sun)) * 2.5);
     --shadow-c: rgb(2 6 24 / .68);
@@ -128,8 +139,9 @@ body {
   overflow-x: clip;
 }
 ::selection { background: var(--c-hover); color: var(--c-land); }
-a { color: var(--c-orange); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; transition: color var(--dur-fast) var(--ease); }
-a:hover { color: var(--c-hover); }
+/* one orange call to action per screen; every other link is the body grey with an underline and turns orange on hover and focus */
+a { color: var(--c-body); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; transition: color var(--dur-fast) var(--ease); }
+a:is(:hover, :focus-visible) { color: var(--c-orange); }
 :focus-visible { outline: 2px solid var(--c-hover); outline-offset: 3px; border-radius: 2px; }
 h1, h2, h3 { margin: 0; color: var(--c-head); font-family: var(--ff-display); font-weight: 700; letter-spacing: -.01em; }
 p { margin: 0; }
@@ -147,7 +159,6 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 /* the sky's top edge darkens a little so the mono corners read on the bright sky; part of the sky, not a bar */
 .sky::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--sky-shade); z-index: 6; background: linear-gradient(to bottom, var(--c-shade), transparent); }
-.sky::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; z-index: 6; background: var(--c-sil); }
 .cloud {
   position: absolute; left: -8%; right: -8%; top: var(--cloud-top); height: var(--cloud-h);
   opacity: calc(var(--p2) * var(--cloud-a)); mix-blend-mode: screen;
@@ -161,31 +172,32 @@ ul { margin: 0; padding: 0; list-style: none; }
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   background-size: 220px 220px;
 }
+/* the sun: a small hot core on the horizon; its falloff is painted into the sky's orange band, so the horizon is the one light source */
 .sun {
-  position: absolute; left: var(--sun-x); bottom: 0; width: var(--sun-d); height: var(--sun-d); border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, #fff4e6 0%, var(--c-hover) 52%, var(--c-gh-h) 100%);
+  position: absolute; left: var(--sun-x); bottom: var(--reeds-h); width: var(--sun-d); height: var(--sun-d); border-radius: 50%;   /* half-set on the reed line */
+  background: radial-gradient(circle at 50% 50%, var(--c-hover) 0%, var(--c-hover) 40%, rgb(255 216 184 / .45) 54%, transparent 72%);
   transform: translate(-50%, calc(50% + (1 - var(--sun)) * var(--sun-d) * 1.7));
 }
-.mill { position: absolute; bottom: 0; z-index: 2; fill: var(--c-sil); transition: opacity var(--dur-stars) var(--ease); }
+/* the mills: a tapered body with a cap and tail pole, four thin spars carrying latticed trapezoid sails (the sail is one symbol, used four times) */
+.mill { position: absolute; bottom: 0; z-index: 2; fill: var(--c-sil); stroke: var(--c-sil); stroke-width: 0; overflow: visible; transition: opacity var(--dur-stars) var(--ease); }
 .mill-big { left: 36.5%; height: var(--mill-h); width: auto; }
 .mill-s1 { left: 85%; height: var(--mill-s-h); }
 .mill-s2 { left: 92.5%; height: calc(var(--mill-s-h) * .8); }
 .lights { fill: var(--c-lit); opacity: 0; transition: opacity var(--dur-lights) var(--ease); }
 html:is([data-moment="3"], [data-moment="4"], [data-moment="5"]) .lights { opacity: 1; }
-.reeds { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; z-index: 4; opacity: .95;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 26' width='400' height='26'><g fill='%230b0a14'><path d='M3 26l-0.5-18 1-0 0.5 18zM12.5 26l0.1-14 1-0 -0.1 14zM22 26l0.2-18 2-0 -0.2 18zM32 26l-0.1-15 2-0 0.1 15zM40.5 26l0.5-17 2-0 -0.5 17zM48 26l-0.5-14 2-0 0.5 14zM55 26l0.5-19 1-0 -0.5 19zM62.5 26l-0.6-22 2-0 0.6 22zM70.5 26l-0.2-18 2-0 0.2 18zM78.5 26l-0.1-14 1-0 0.1 14zM87 26l0.7-13 1-0 -0.7 13zM96.5 26l0.5-13 2-0 -0.5 13zM104.5 26l0.7-22 2-0 -0.7 22zM113 26l-0.5-13 1-0 0.5 13zM123 26l0.1-12 2-0 -0.1 12zM131.5 26l-0.2-18 1-0 0.2 18zM140 26l-0.4-21 2-0 0.4 21zM147 26l0.6-17 2-0 -0.6 17zM156 26l0.7-14 2-0 -0.7 14zM163 26l0.2-15 2-0 -0.2 15zM172 26l-0.6-13 2-0 0.6 13zM181 26l0.5-15 2-0 -0.5 15zM189.5 26l-0.0-16 1-0 0.0 16zM198 26l-0.5-20 1-0 0.5 20zM206.5 26l-0.5-13 1-0 0.5 13zM216 26l0.3-14 1-0 -0.3 14zM223 26l0.6-20 1-0 -0.6 20zM231 26l-0.8-18 1-0 0.8 18zM239.5 26l-0.6-21 1-0 0.6 21zM247 26l-0.4-15 2-0 0.4 15zM257 26l0.1-17 1-0 -0.1 17zM264.5 26l0.4-21 1-0 -0.4 21zM274.5 26l-0.7-13 2-0 0.7 13zM284.5 26l-0.5-14 1-0 0.5 14zM294 26l-0.7-14 1-0 0.7 14zM302 26l-0.8-19 1-0 0.8 19zM312 26l0.6-18 2-0 -0.6 18zM319 26l0.0-20 1-0 -0.0 20zM327 26l0.6-20 2-0 -0.6 20zM335 26l-0.4-18 1-0 0.4 18zM342 26l-0.0-21 2-0 0.0 21zM350.5 26l-0.3-18 1-0 0.3 18zM358 26l-0.3-12 1-0 0.3 12zM368 26l0.2-16 2-0 -0.2 16zM375 26l-0.3-12 1-0 0.3 12zM381.5 26l0.6-20 2-0 -0.6 20zM388.5 26l0.8-13 2-0 -0.8 13z'/><path d='M47.5 14q3-3 5-1l-3 3zM105.2 6q3-3 5-1l-3 3zM181.5 13q3-3 5-1l-3 3zM334.6 10q3-3 5-1l-3 3z'/></g></svg>");
-  background-size: 400px 26px; background-repeat: repeat-x; }
+/* the reeds: one irregular silhouette the full viewport wide, drawn by script at load, never a repeating tile */
+.reeds { position: absolute; left: 0; bottom: 0; width: 100%; height: var(--reeds-h); z-index: 4; fill: var(--c-sil); display: block; }
 @media (max-width: 767px) {
-  .reeds { height: 16px; background-size: 246px 16px; }
-  html:is([data-moment="4"], [data-moment="5"]) .mill { opacity: 0; }   /* the night sky on a phone belongs to the data, then to the moon */
+  html[data-moment="4"] .mill { opacity: 0; }   /* the night sky on a phone belongs to the data; the mill returns, windows lit, for the moon */
 }
 
-/* the land's solid base: one flat, opaque band under the reeds; content is cut hard at its lower edge, like a sticky header */
+/* the land's solid base: one flat, opaque band under the reeds; content is cut hard at its lower edge, like a sticky header.
+   Its warm tint at golden hour sits only in the first --lit-strip under the reeds. */
 .base { position: fixed; left: 0; right: 0; top: var(--horizon); height: var(--base-h); z-index: 2; pointer-events: none;
-  background: var(--land-lit); transition: top var(--dur-horizon) var(--ease), background-color var(--dur-horizon) var(--ease); }
+  background: var(--base-bg); transition: top var(--dur-horizon) var(--ease); }
 
 /* the night sky: a field of background stars across the whole sky, and the constellation (the chart).
-   The field dims within --moon-halo-w of the moon's rim (the mask follows the moon); the copy inside the lens does not. */
+   The field dims within --luna-dim-w of the moon's rim (the mask follows the moon); the copy inside the lens does not. */
 .field { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; transition: opacity var(--dur-stars) var(--ease);
   -webkit-mask-image: var(--moon-mask); mask-image: var(--moon-mask); }
 .lens .field { -webkit-mask-image: none; mask-image: none; }
@@ -197,7 +209,7 @@ html:is([data-moment="4"], [data-moment="5"]) .field { opacity: 1; }
 html[data-moment="4"] .stars { opacity: 1; }
 .stars svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .stars .link { stroke: var(--c-link); stroke-width: 1.2; fill: none; }
-.stars .axis { stroke: var(--hair); stroke-width: 1; }
+.stars .axis { stroke: var(--axis); stroke-width: 1; }
 .stars .st { fill: var(--c-star); }
 .stars text { font-family: var(--ff-mono); font-size: var(--fs-chart); fill: var(--c-mono); }
 .stars text.val { fill: var(--c-star-2); }
@@ -211,12 +223,12 @@ html[data-moment="4"] .stars { opacity: 1; }
   .stars .cap { top: 2px; }
 }
 
-/* the moon: a glass disc with no body of its own. What defines it is the sky cloned beneath it, magnified and a little
+/* the lens: a glass disc with no body of its own. What defines it is the sky cloned beneath it, magnified and a little
    brighter, a 1px rim, a chromatic fringe in the outer tenth of the radius and one specular arc. It is the topmost thing
-   in the sky, under only the nav, so nothing is ever painted over it; it fades in with the stars. */
+   in the sky, under only the nav, so nothing is ever painted over it; it fades in with the stars and out as the moon rises. */
 .moon { position: absolute; left: 0; top: 0; width: var(--moon-d); height: var(--moon-d); z-index: 5; opacity: 0; visibility: hidden; will-change: transform;
   transition: opacity var(--dur-stars) var(--ease), visibility 0s linear var(--dur-stars); }
-.moon.on { opacity: 1; visibility: visible; transition: opacity var(--dur-stars) var(--ease); }
+.moon.on { opacity: var(--lens-a, 1); visibility: visible; transition: opacity var(--dur-stars) var(--ease); }
 .lens { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; clip-path: circle(50% at 50% 50%); }
 .lens.main { filter: brightness(var(--moon-bright)); }
 .moon-sky { position: absolute; left: 0; top: 0; width: 100vw; height: var(--horizon); transform-origin: 0 0; will-change: transform; transition: height var(--dur-horizon) var(--ease); }
@@ -236,9 +248,16 @@ html[data-moment="4"] .stars { opacity: 1; }
   -webkit-mask-image: radial-gradient(circle, transparent calc(50% - 3.2px), #000 calc(50% - 2.4px), #000 calc(50% - 1px), transparent calc(50% - .2px));
   mask-image: radial-gradient(circle, transparent calc(50% - 3.2px), #000 calc(50% - 2.4px), #000 calc(50% - 1px), transparent calc(50% - .2px)); }
 .moon-rim { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--moon-rim); }
-/* its light on the land: one soft wash on the reed line under the moon */
-.caustic { position: absolute; bottom: 0; left: var(--moon-cx, 70%); width: var(--caustic-w); height: var(--caustic-h); z-index: 5; transform: translateX(-50%);
-  background: radial-gradient(ellipse 50% 100% at 50% 100%, var(--c-hover), transparent 70%); opacity: calc(var(--caustic-a) * var(--moon-up, 0)); }
+/* the moon: a plain pale disc at three quarters, a soft radial halo around it, anchored to the live horizon so it rises from
+   behind the land (the sky clips it) and rides with the horizon as the last sky settles. Under the mills and reeds. */
+.luna { position: absolute; left: 0; bottom: 0; width: var(--luna-d); height: var(--luna-d); z-index: 1; pointer-events: none;
+  transform: translate(calc(var(--luna-cx) - 50%), calc(50% - var(--luna-by))); }
+.luna::before { content: ""; position: absolute; inset: calc(-50% * (var(--luna-halo-w) - 1)); border-radius: 50%; opacity: var(--luna-up);
+  background: radial-gradient(circle, rgb(255 216 184 / var(--luna-halo-a)) 0%, rgb(255 216 184 / calc(var(--luna-halo-a) * .4)) 28%, transparent 68%); }
+.luna::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--c-hover); opacity: var(--luna-a); }
+/* its light on the land: one faint wash on the reed line under the moon */
+.caustic { position: absolute; bottom: 0; left: var(--luna-cx, 70%); width: var(--caustic-w); height: var(--caustic-h); z-index: 5; transform: translateX(-50%);
+  background: radial-gradient(ellipse 50% 100% at 50% 100%, var(--c-hover), transparent 70%); opacity: calc(var(--caustic-a) * var(--luna-up, 0)); }
 
 /* header: the two mono corners of the sky */
 .top { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; justify-content: space-between; align-items: flex-start; padding: 0 calc(var(--margin) - 10px) 0; }
@@ -253,7 +272,7 @@ html[data-moment="4"] .stars { opacity: 1; }
 
 /* ---------- land (fixed backdrop below the horizon) ---------- */
 .land { position: fixed; left: 0; right: 0; top: var(--horizon); bottom: 0; z-index: 0;
-  background: var(--land-bg);
+  background: var(--c-land);
   transition: top var(--dur-horizon) var(--ease); }
 canvas#flock { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
 
@@ -287,7 +306,8 @@ main { position: relative; z-index: 1; padding-top: var(--horizon-0); }
 .only-wide { display: inline; }
 .only-narrow { display: none; }
 #golden .rule { margin-top: 12px; }
-.meta-line { display: flex; justify-content: space-between; gap: 4px 24px; margin-top: 8px; flex-wrap: wrap; position: relative; z-index: 2; }
+/* the role line: one left-aligned mono line on desktop; two hand-set lines on a phone */
+.meta-line { margin-top: 8px; position: relative; z-index: 2; }
 .meta-line .mono { white-space: nowrap; }
 #golden .lede { margin-top: 18px; max-width: var(--measure-hero); }
 .act { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: 6px; font-family: var(--ff-mono); font-size: var(--fs-mono); color: var(--c-orange); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; white-space: nowrap; }
@@ -298,40 +318,60 @@ main { position: relative; z-index: 1; padding-top: var(--horizon-0); }
   .only-narrow { display: inline; }
   .rule { flex-wrap: wrap; }
   .rule .mono { flex: 0 0 auto; max-width: 100%; margin-left: auto; }
-  .meta-line { flex-direction: column; }
-  .meta-line .mono { white-space: normal; text-align: left; }
+  .meta-line .mono { text-align: left; font-size: var(--fs-meta); letter-spacing: var(--track-meta); }   /* two hand-set lines, each unbroken */
   #golden .lede { margin-top: 16px; }
+}
+/* on the narrowest screens a rule's right-hand meta stacks under its eyebrow, right-aligned, 4px below */
+@media (max-width: 479px) {
+  .rule { gap: 4px 16px; }
+  .rule .mono { flex: 0 0 100%; text-align: right; margin-left: 0; }
 }
 
 /* 02 dusk: dot-matrix numerals */
 .numbers { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; column-gap: clamp(40px, 6vw, 112px); row-gap: 32px;
   margin: var(--panel-gap) calc(-1 * var(--margin)) 0; padding: var(--panel-pad-top) var(--margin) var(--panel-pad); background: var(--c-panel); border-top: 1px solid var(--hair); }
 .num figure { margin: 0; }
-.num canvas { display: block; margin: calc(var(--dot-bloom) * -1.5); }
-.num figcaption { margin-top: 10px; }
+/* every dot-matrix canvas carries its halo in a padding that a matching negative margin takes back, so the dots sit on the grid */
+canvas.dots { display: block; margin: calc(var(--dot-bloom) * -1.5); }
+.num figcaption { margin-top: var(--num-gap); }
 .num figcaption b { display: block; color: var(--c-head); font-weight: 600; font-family: var(--ff-text); font-size: var(--fs-numlabel); }
-@media (max-width: 767px) { .numbers { grid-template-columns: 1fr; row-gap: 26px; } .num figcaption { margin-top: 6px; } }
+@media (max-width: 767px) { .numbers { grid-template-columns: 1fr; row-gap: 26px; } }
 
 /* 03 roost: the ledger */
 .ledger { margin-top: 24px; }
 .entry { border-top: 1px solid var(--hair); padding-top: 24px; margin-top: var(--gap-entry); }
 .ledger-end { border-top: 1px solid var(--hair); margin-top: var(--gap-entry); }
 .entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--gap-col); }
+/* desktop: the rail is a column beside the whole entry, so the figure never pushes the summary down */
+@media (min-width: 768px) {
+  .entry { display: grid; grid-template-columns: minmax(0, 1fr) var(--col-meta); column-gap: var(--gap-col); align-items: start; }
+  .entry > .entry-head { display: contents; }
+  .entry > .entry-head h3, .entry > .entry-head .rail { align-self: baseline; }
+  .entry > .entry-head .rail { grid-column: 2; grid-row: 1 / span 3; }
+  .entry > p, .entry > .bul { grid-column: 1; }
+}
 .entry-head h3 { font-size: var(--fs-sub); line-height: 1.1; min-width: 0; }
 .entry-head h3 span { color: var(--c-body); font-weight: 700; }
 .entry-head .mono { flex: 0 0 var(--col-meta); text-align: right; }
 .entry-head .mono span { display: block; }
 .entry-head .mono .sep { display: none; }
-.entry p { max-width: var(--measure); margin-top: 8px; }
+/* the right rail: the date and place in mono, and under them the page's own device, one small lit dot-matrix figure per role */
+.entry-head .rail { flex: 0 0 var(--col-meta); text-align: right; }
+.entry-head .rail .mono { flex: none; }
+.rail figure { margin: var(--rail-gap) 0 0; display: flex; flex-direction: column; align-items: flex-end; }
+.rail canvas { --dot: var(--rail-dot); --dot-pitch: var(--rail-pitch); --dot-bloom: var(--rail-bloom); }
+.rail figcaption { margin-top: var(--railcap-gap); font-size: var(--fs-railcap); line-height: 1.4; }
+.entry > p { max-width: var(--measure); margin-top: 8px; }
 .bul { margin-top: 10px; max-width: var(--measure); }
 .bul li { position: relative; padding-left: 22px; margin-top: 6px; }
 .bul li::before { content: "—"; position: absolute; left: 0; color: var(--c-orange); }
 .bul .lead { color: var(--c-orange); font-weight: 600; }
 @media (max-width: 767px) {
   .entry-head { flex-direction: column; align-items: flex-start; gap: 4px; }
-  .entry-head .mono { flex: none; text-align: left; }
+  .entry-head .mono, .entry-head .rail { flex: none; text-align: left; }
   .entry-head .mono span { display: inline; }
   .entry-head .mono .sep { display: inline; }
+  .rail figure { align-items: flex-start; margin-top: 10px; }
   #night .entry-head .mono span { display: block; }
   #night .entry-head .mono .sep { display: none; }
 }
@@ -341,7 +381,8 @@ main { position: relative; z-index: 1; padding-top: var(--horizon-0); }
 .way h3 { font-size: var(--fs-sub); line-height: 1.1; margin-top: 18px; }
 .way p { margin-top: 10px; }
 .way .acts { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 8px; }
-.way .acts a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.way .acts a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--c-orange); }   /* the one action per column */
+.way .acts a:is(:hover, :focus-visible) { color: var(--c-hover); }
 @media (max-width: 767px) { .ways { grid-template-columns: 1fr; row-gap: 40px; } }
 
 /* 05 night */
@@ -349,11 +390,12 @@ main { position: relative; z-index: 1; padding-top: var(--horizon-0); }
 #night .bul { margin-top: 18px; }
 
 /* 06 moonrise */
-#moonrise { padding-bottom: var(--gap-section); }
+/* the last moment is tall enough that its snap stop is reachable: its rule sits --stop-pad under the 06 horizon with the footer below */
+#moonrise { padding-bottom: var(--gap-section); min-height: calc(100vh - var(--hz-5) - var(--stop-pad) - var(--foot-h)); }
 .last { display: grid; grid-template-columns: var(--portrait) 1fr; column-gap: 32px; align-items: start; margin-top: 28px; }
-/* the portrait, graded into the page's world and cropped to the face */
+/* the portrait, graded fully into the palette (a slate-and-warm duotone) and cropped to the face */
 .portrait { width: var(--portrait); height: var(--portrait); margin: var(--cap-offset) 0 0; overflow: hidden; background: var(--c-band); border: 1px solid var(--hair); }
-.portrait img { display: block; width: 132%; height: 132%; margin: -3% 0 0 -16%; object-fit: cover; filter: saturate(.6) contrast(1.05) brightness(.9) sepia(.15); }
+.portrait img { display: block; width: var(--portrait-zoom); height: var(--portrait-zoom); margin: var(--portrait-y) 0 0 var(--portrait-x); object-fit: cover; filter: var(--portrait-filter); }
 .last p { max-width: var(--measure); }
 @media (max-width: 767px) { .last { grid-template-columns: 1fr; row-gap: 18px; } .portrait { margin-top: 0; } }
 
@@ -361,15 +403,13 @@ main { position: relative; z-index: 1; padding-top: var(--horizon-0); }
 footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
 .foot { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 16px 28px; border-top: 1px solid var(--hair); padding-top: 18px; flex-wrap: wrap; }
 /* the last birds: a few silhouettes perched on the footer's hairline at its right end, one lit */
-.perch { position: absolute; right: 0; bottom: calc(100% + var(--perch-lift)); width: 56px; height: var(--bird-h); fill: var(--c-hair); }
+.perch { position: absolute; right: 0; bottom: calc(100% + var(--perch-lift)); width: 56px; height: var(--bird-h); fill: var(--c-roost); }
 .perch .lit { fill: var(--c-lit); }
 .foot a { display: inline-flex; align-items: center; min-height: var(--tap); }
-.foot .mono a { color: var(--c-orange); }
 .foot-r { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
 .foot ul { display: flex; gap: 22px; flex-wrap: wrap; }
 .ver { font-size: var(--fs-ver); color: var(--c-mono); }
 .wordmark { color: var(--c-head); text-decoration: none; }
-.wordmark:hover { color: var(--c-hover); }
 @media (max-width: 767px) {
   .foot { flex-direction: column; align-items: flex-start; gap: 2px; }
   .foot-r { flex-direction: column; align-items: flex-start; gap: 2px; }
@@ -377,7 +417,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stars, .field, .sky, .land, .base, .mill, .lights, .moon, .moon-sky { transition: none; }
+  .stars, .field, .sky, .land, .base, .mill, .lights, .moon, .moon-sky, .luna { transition: none; }
   a, .act { transition: none; }
 }
 </style>
@@ -398,25 +438,37 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
     <svg class="chart" preserveAspectRatio="xMinYMax meet" xmlns="http://www.w3.org/2000/svg"></svg>
     <p class="cap mono">weekly visitors<span class="only-wide"> · njttracker.com · Jun 29 – Sep 14 2026</span> · <b>95 → 2,964</b></p>
   </div>
+  <!-- the moon, under the mills and reeds so it rises from behind the land; placed by script -->
+  <div class="luna"></div>
+  <!-- the big mill: a tapered body, cap, tail pole and hub; one latticed sail used four times on thin spars -->
   <svg class="mill mill-big" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <filter id="led" x="-120%" y="-120%" width="340%" height="340%">
         <feGaussianBlur stdDeviation="2.2" result="b"/>
         <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
       </filter>
+      <g id="sail">
+        <rect x="-1" y="-64" width="2" height="64"/>
+        <rect x="1" y="-61" width="2" height="43"/>
+        <g fill="none" stroke-width=".8">
+          <path d="M3 -18H11.6L9.6 -61H3"/>
+          <path d="M3 -22.3H11.4M3 -26.6H11.2M3 -30.9H11M3 -35.2H10.8M3 -39.5H10.6M3 -43.8H10.4M3 -48.1H10.2M3 -52.4H10M3 -56.7H9.8"/>
+          <path d="M5.9 -18L5.2 -61M8.7 -18L7.4 -61"/>
+        </g>
+      </g>
+      <g id="sail-s">
+        <rect x="-1" y="-56" width="2" height="56"/>
+        <polygon points="1,-16 10,-16 8.4,-54 1,-54"/>
+      </g>
     </defs>
-    <polygon points="44,140 76,140 68,78 52,78"/>
-    <path d="M50 80 Q60 62 70 80 Z"/>
-    <circle cx="60" cy="70" r="4"/>
-    <g transform="translate(60 70) rotate(22)">
-      <rect x="-2.2" y="-62" width="4.4" height="124"/>
-      <rect x="-62" y="-2.2" width="124" height="4.4"/>
-      <rect x="2" y="-58" width="7" height="50" opacity=".9"/>
-      <rect x="-9" y="8" width="7" height="50" opacity=".9"/>
-      <rect x="8" y="2" width="50" height="7" opacity=".9"/>
-      <rect x="-58" y="-9" width="50" height="7" opacity=".9"/>
+    <polygon points="45,140 75,140 68,80 52,80"/>
+    <path d="M49.5 81 C50 67 70 67 70.5 81 Z"/>
+    <path d="M66 79 L93 136" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M26 140 Q60 131 94 140 Z"/>
+    <g transform="translate(60 73) rotate(22)">
+      <use href="#sail"/><use href="#sail" transform="rotate(90)"/><use href="#sail" transform="rotate(180)"/><use href="#sail" transform="rotate(270)"/>
     </g>
-    <rect x="30" y="134" width="60" height="6"/>
+    <circle cx="60" cy="73" r="3.2"/>
     <g class="lights" filter="url(#led)">
       <rect x="54.6" y="98" width="3.4" height="4.5"/>
       <rect x="62" y="98" width="3.4" height="4.5"/>
@@ -424,16 +476,16 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
     </g>
   </svg>
   <svg class="mill mill-s1" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
-    <polygon points="46,140 74,140 67,82 53,82"/><path d="M51 84 Q60 66 69 84 Z"/><circle cx="60" cy="74" r="4"/>
-    <g transform="translate(60 74) rotate(-15)"><rect x="-2.2" y="-56" width="4.4" height="112"/><rect x="-56" y="-2.2" width="112" height="4.4"/><rect x="2" y="-52" width="6" height="44"/><rect x="-8" y="8" width="6" height="44"/><rect x="8" y="2" width="44" height="6"/><rect x="-52" y="-8" width="44" height="6"/></g>
+    <polygon points="46,140 74,140 68,82 52,82"/><path d="M50 83 C51 69 69 69 70 83 Z"/><path d="M66 81 L92 138" stroke-width="2" stroke-linecap="round"/><path d="M30 140 Q60 132 90 140 Z"/>
+    <g transform="translate(60 75) rotate(-15)"><use href="#sail-s"/><use href="#sail-s" transform="rotate(90)"/><use href="#sail-s" transform="rotate(180)"/><use href="#sail-s" transform="rotate(270)"/></g><circle cx="60" cy="75" r="3"/>
   </svg>
   <svg class="mill mill-s2" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
-    <polygon points="46,140 74,140 67,82 53,82"/><path d="M51 84 Q60 66 69 84 Z"/><circle cx="60" cy="74" r="4"/>
-    <g transform="translate(60 74) rotate(40)"><rect x="-2.2" y="-56" width="4.4" height="112"/><rect x="-56" y="-2.2" width="112" height="4.4"/><rect x="2" y="-52" width="6" height="44"/><rect x="-8" y="8" width="6" height="44"/><rect x="8" y="2" width="44" height="6"/><rect x="-52" y="-8" width="44" height="6"/></g>
+    <polygon points="46,140 74,140 68,82 52,82"/><path d="M50 83 C51 69 69 69 70 83 Z"/><path d="M66 81 L92 138" stroke-width="2" stroke-linecap="round"/><path d="M30 140 Q60 132 90 140 Z"/>
+    <g transform="translate(60 75) rotate(40)"><use href="#sail-s"/><use href="#sail-s" transform="rotate(90)"/><use href="#sail-s" transform="rotate(180)"/><use href="#sail-s" transform="rotate(270)"/></g><circle cx="60" cy="75" r="3"/>
   </svg>
-  <div class="reeds"></div>
+  <svg class="reeds" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"></svg>
   <div class="caustic"></div>
-  <!-- the moon, last so it is above everything in the sky: the sky beneath it is cloned into the three lenses by script -->
+  <!-- the lens, last so it is above everything in the sky: the sky beneath it is cloned into the three lenses by script -->
   <div class="moon">
     <div class="lens main"><div class="moon-sky"></div></div>
     <div class="lens fringe fr-o"><div class="moon-sky"></div></div>
@@ -464,8 +516,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
     </div>
     <div class="rule" aria-hidden="true"></div>
     <div class="meta-line">
-      <p class="mono">Head of Product · Product-led growth<span class="only-wide"> · AI-native</span><br class="only-narrow"><span class="only-narrow">AI-native · New York area · Dutch</span></p>
-      <p class="mono only-wide">New York area · Dutch</p>
+      <p class="mono">Head of Product · Product-led growth · AI-native<span class="only-wide"> · New York area</span><br class="only-narrow"><span class="only-narrow">New York area</span></p>
     </div>
     <p class="lede">Product leader with 15+ years, two acquired startups and teams of up to 18. A biomedical scientist by training, I run product like a lab: sharp hypotheses, hard evidence, fast iteration.</p>
     <a class="act" href="../../references/Eric-Lammertsma-Resume-2026.pdf" download="Eric-Lammertsma-Resume-2026.pdf">Resume · PDF 2026 →</a>
@@ -495,7 +546,10 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
       <article class="entry" data-wire>
         <div class="entry-head">
           <h3>Independent <span>· Head of Product &amp; Product Coach</span></h3>
-          <p class="mono"><span>Aug 2022 – Present</span><span class="sep"> · </span><span>New York area</span></p>
+          <div class="rail">
+            <p class="mono"><span>Aug 2022 – Present</span><span class="sep"> · </span><span>New York area</span></p>
+            <figure><canvas class="dots" data-text="7x" role="img" aria-label="7x"></canvas><figcaption class="mono">cloud users in 6 weeks · SurfSense</figcaption></figure>
+          </div>
         </div>
         <p>Coaching PMs and founders on discovery, PLG and AI product work, and stepping in as fractional Head of Product.</p>
         <ul class="bul">
@@ -506,7 +560,10 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
       <article class="entry" data-wire>
         <div class="entry-head">
           <h3>Tilig <span>· Head of Product</span></h3>
-          <p class="mono"><span>Feb 2021 – Mar 2022</span><span class="sep"> · </span><span>San Francisco (remote)</span></p>
+          <div class="rail">
+            <p class="mono"><span>Feb 2021 – Mar 2022</span><span class="sep"> · </span><span>San Francisco (remote)</span></p>
+            <figure><canvas class="dots" data-text="99.5%" role="img" aria-label="99.5%"></canvas><figcaption class="mono">app stability, from 92%</figcaption></figure>
+          </div>
         </div>
         <p>Free password manager that makes security simple for everyone (B2C, web and mobile).</p>
         <ul class="bul">
@@ -518,7 +575,10 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
       <article class="entry" data-wire>
         <div class="entry-head">
           <h3>Pixplicity <span>· Co-founder &amp; CEO, then Head of Product</span></h3>
-          <p class="mono"><span>Aug 2010 – Feb 2021</span><span class="sep"> · </span><span>Utrecht &amp; NYC</span></p>
+          <div class="rail">
+            <p class="mono"><span>Aug 2010 – Feb 2021</span><span class="sep"> · </span><span>Utrecht &amp; NYC</span></p>
+            <figure><canvas class="dots" data-text="50+" role="img" aria-label="50+"></canvas><figcaption class="mono">products · BMW, Google, Nestlé, IBM, Nike</figcaption></figure>
+          </div>
         </div>
         <p>Product design and development studio for mobile, wearables, hardware and AI, serving BMW, Google, Nestlé, Beyoncé, IBM and Nike. Led a team of 18 plus contractors, and launched and built the New York office. Acquired 2020.</p>
         <ul class="bul">
@@ -531,7 +591,10 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
       <article class="entry" data-wire>
         <div class="entry-head">
           <h3>CrimsonBase <span>· Co-founder &amp; CEO</span></h3>
-          <p class="mono"><span>Jun 2008 – Aug 2011</span><span class="sep"> · </span><span>Utrecht</span></p>
+          <div class="rail">
+            <p class="mono"><span>Jun 2008 – Aug 2011</span><span class="sep"> · </span><span>Utrecht</span></p>
+            <figure><canvas class="dots" data-text="200+" role="img" aria-label="200+"></canvas><figcaption class="mono">labs in 80+ countries</figcaption></figure>
+          </div>
         </div>
         <p>Genetics software (B2B2C SaaS), founded to fix the tools I needed as a researcher. Acquired 2011.</p>
         <ul class="bul">
@@ -555,13 +618,13 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
         <div class="rule"><span class="eyebrow">For companies and recruiters</span><span class="mono">full-time</span></div>
         <h3>Product leadership</h3>
         <p>Head of Product who takes a team from ambiguity to launch. AI and ML integration, B2B and B2C SaaS strategy, user-centric design, and a lab's discipline: hypotheses, evidence, iteration.</p>
-        <p class="acts mono"><a href="mailto:e.lammertsma@gmail.com">Email</a><a href="https://www.linkedin.com/in/ericlammertsma" rel="me noopener">LinkedIn</a></p>
+        <p class="acts mono"><a href="mailto:e.lammertsma@gmail.com">Email</a></p>
       </article>
       <article class="way">
         <div class="rule"><span class="eyebrow violet">For founders, startups and PMs</span><span class="mono">1:1 · fractional</span></div>
         <h3>Coaching and advisory</h3>
         <p>1:1 mentorship for PMs. Strategic advisory for startups on roadmap, product-market fit and scaling impact. Fractional Head of Product when a company needs one before it can hire one.</p>
-        <p class="acts mono"><a href="mailto:e.lammertsma@gmail.com?subject=Coaching">Write me</a><a href="https://www.linkedin.com/in/ericlammertsma" rel="me noopener">LinkedIn</a></p>
+        <p class="acts mono"><a href="mailto:e.lammertsma@gmail.com?subject=Coaching">Write me</a></p>
       </article>
     </div>
   </section>
@@ -636,10 +699,11 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
   const styles = getComputedStyle(root);
   const cssNum = (name, fallback) => { const v = parseFloat(styles.getPropertyValue(name)); return isNaN(v) ? fallback : v; };
   const COL_DARK = styles.getPropertyValue('--c-sil').trim() || '#0b0a14';     // a bird against the sky
-  const COL_SLATE = styles.getPropertyValue('--c-hair').trim() || '#1d293d';   // a bird on the land
+  const COL_SLATE = styles.getPropertyValue('--c-roost').trim() || '#334155';  // a bird perched on the land
   const COL_LIT = styles.getPropertyValue('--c-lit').trim() || '#ffa640';      // the few lit ones
   const BIRD_H = cssNum('--bird-h', 7);
   const EARLY = cssNum('--early', .25);   // the share of the flock already condensed into the E at the top of the page
+  const STRAY = cssNum('--stray', .04);   // the share of the word's birds that drift as strays near their letter
 
   /* ---------- layout metrics ---------- */
   // hz0/landH0: the fixed horizon the document is laid out on. hz/landH: the live horizon of the active moment.
@@ -699,8 +763,10 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
   const wIdx = new Uint32Array(N), wKey = new Float32Array(N);   // index into word points, and the key that picks it
   const wireI = new Uint8Array(N), wireF = new Float32Array(N);  // perch slot
   const perched = new Uint8Array(N), lit = new Uint8Array(N), hopT = new Float32Array(N), stay = new Uint8Array(N), early = new Uint8Array(N);
-  let wordPts = new Float32Array(0), wordDirty = true, eIdx = [], oIdx = [];   // word points: in the E, and in "ric"
-  let mouseX = -1e4, mouseY = -1e4;
+  // the word is a flock, not a stamp: each bird's offset from its glyph point (jx, jy), its kind (0 core, 1 fringe, 2 stray) and the keys that set them
+  const jx = new Float32Array(N), jy = new Float32Array(N), kind = new Uint8Array(N), jKey = new Float32Array(N), jKey2 = new Float32Array(N), jKey3 = new Float32Array(N);
+  let wordPts = new Float32Array(0), ptN = new Float32Array(0), wordDirty = true, eIdx = [], oIdx = [];   // word points: in the E, and in "ric"; ptN: the outward normal at the glyph's edge, zero inside
+  let mouseX = -1e4, mouseY = -1e4, tNow = 0;
   let rafId = 0, last = 0, wakeUntil = 0, lastHop = 0, hidden = document.hidden, onscreen = true;
 
   const CELL = 26;
@@ -708,7 +774,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
 
   function seed() {
     const m = mobileQ.matches;
-    for (let i = 0; i < N; i++) { early[i] = Math.random() < EARLY ? 1 : 0; wKey[i] = Math.random(); }
+    for (let i = 0; i < N; i++) { early[i] = Math.random() < EARLY ? 1 : 0; wKey[i] = Math.random(); jKey[i] = Math.random(); jKey2[i] = Math.random(); jKey3[i] = Math.random(); }
     if (wordDirty) rasterWord(); else assignWord();
     // the stream enters top right, under the clock's corner; a quarter of the flock has already condensed into the E
     const x0 = W * 1.04, y0 = m ? H * .12 : H * .06, x1 = W * .6, y1 = m ? hz * .5 : hz * .45;   // it ends over "ri", clear of the E
@@ -731,21 +797,22 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
       ax[i] = x0 - W * .02 + (x1 - x0 + W * .02) * g + (Math.random() - .5) * gs;
       ay[i] = y0 + H * .04 + (y1 - y0) * g + (Math.random() - .5) * gs * .6;
     }
-    // the roost: one to three clusters per hairline, densest under "Experience" and thinning downward, their places
-    // varying per rule; one lit bird on two of the five rules. Everyone else moves on and roosts out of view.
-    const plan = m ? [[2, 7, 11], [2, 6, 9], [1, 6, 9], [1, 6, 8], [1, 5, 7]] : [[3, 10, 15], [3, 8, 13], [2, 7, 11], [2, 6, 9], [1, 6, 8]];
-    const pitch = cssNum('--roost-pitch', 8), slots = [];
+    // the roost: one to three uneven clusters of 8 to 14 per hairline, densest under "Experience" and thinning downward,
+    // sitting in the right half of the rule, toward the row's figure; one lit bird in about half the clusters, never two.
+    // Everyone else moves on and roosts out of view.
+    const plan = m ? [[2, 8, 11], [2, 8, 10], [1, 8, 10], [1, 8, 9], [1, 8, 9]] : [[3, 10, 14], [2, 9, 13], [2, 8, 12], [2, 8, 11], [1, 8, 10]];
+    const pitch = cssNum('--roost-pitch', 8), slots = [], litSlot = new Set();
     plan.forEach(([nc, lo, hi], k) => {
       if (!wires[k]) return;
-      const r = wires[k].getBoundingClientRect(), rw = r.width > 10 ? r.width : W - 40, band = .92 / nc, off = Math.random() * .04;
+      const r = wires[k].getBoundingClientRect(), rw = r.width > 10 ? r.width : W - 40, band = .46 / nc, off = Math.random() * .03;
       for (let c = 0; c < nc; c++) {
-        const count = lo + ((Math.random() * (hi - lo + 1)) | 0), span = count * pitch / rw;
-        const f0 = .04 + off + band * c + Math.random() * Math.max(0, band - span - .06);
-        for (let j = 0; j < count; j++) slots.push([k, f0 + (j * pitch + (Math.random() - .5) * 3) / rw]);
+        const count = lo + ((Math.random() * (hi - lo + 1)) | 0), span = count * pitch * 1.15 / rw;
+        const f0 = .5 + off + band * c + Math.random() * Math.max(0, band - span - .02), first = slots.length;
+        let x = 0;
+        for (let j = 0; j < count; j++) { slots.push([k, f0 + x / rw]); x += pitch * (.7 + Math.random() * .7) + (Math.random() < .15 ? pitch : 0); }
+        if (Math.random() < .5) litSlot.add(first + ((Math.random() * count) | 0));
       }
     });
-    const litSlot = new Set();
-    [0, 3].forEach(k => { const idx = []; slots.forEach((sl, j) => { if (sl[0] === k) idx.push(j); }); if (idx.length) litSlot.add(idx[(Math.random() * idx.length) | 0]); });
     const stride = Math.max(1, Math.floor(N / Math.max(1, slots.length)));
     for (let j = 0; j < slots.length; j++) {
       const i = j * stride; if (i >= N) break;
@@ -763,26 +830,41 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
     const dx = cssNum('--word-dx', 0), dy = cssNum('--word-dy', 0), cx = W * .5 + dx;
     g.fillText('Eric', cx, hz - Math.max(22, hz * .09) - dy);
     const eMax = cx - g.measureText('Eric').width / 2 + g.measureText('E').width + 2;   // the E's right edge
-    const d = g.getImageData(0, 0, W, hz).data, step = W > 800 ? 3 : 2, pts = [];
+    const d = g.getImageData(0, 0, W, hz).data, step = W > 800 ? 3 : 2, pts = [], nrm = [];
+    const al = (x, y) => (x < 0 || y < 0 || x >= W || y >= hz) ? 0 : d[(y * W + x) * 4 + 3];
     eIdx = []; oIdx = [];
-    for (let y = 0; y < hz; y += step) for (let x = 0; x < W; x += step) if (d[(y * W + x) * 4 + 3] > 120) { (x < eMax ? eIdx : oIdx).push(pts.length / 2); pts.push(x, y); }
-    wordPts = Float32Array.from(pts);
+    for (let y = 0; y < hz; y += step) for (let x = 0; x < W; x += step) if (d[(y * W + x) * 4 + 3] > 120) {
+      (x < eMax ? eIdx : oIdx).push(pts.length / 2); pts.push(x, y);
+      // the outward normal where the glyph ends within 5px, so a fringe bird knows which way is out
+      let nx = (al(x + 5, y) <= 120 ? 1 : 0) - (al(x - 5, y) <= 120 ? 1 : 0), ny = (al(x, y + 5) <= 120 ? 1 : 0) - (al(x, y - 5) <= 120 ? 1 : 0);
+      const nl = Math.hypot(nx, ny); if (nl) { nx /= nl; ny /= nl; }
+      nrm.push(nx, ny);
+    }
+    wordPts = Float32Array.from(pts); ptN = Float32Array.from(nrm);
     assignWord();
     wordDirty = false;
   }
   // the early birds take points in the E; the rest fill the word so its density stays even. Each bird's key picks
   // its point, so a re-raster keeps it in the same place. An early bird's arrival target is its point, so it holds
-  // the E from the first frame.
+  // the E from the first frame. Then the flock's looseness: every bird sits a little off its point; at the glyph's edge
+  // most birds scatter outward 4 to 10px, thinning with distance, so the edge is soft while the core stays crisp; a few
+  // percent are strays that drift within 40px of their letter.
   function assignWord() {
     const n = wordPts.length / 2; if (!n) return;
     const sE = eIdx.length / n, pE = eIdx.length ? clamp((sE - EARLY) / (1 - EARLY), 0, 1) : 0;
     const at = (arr, k) => arr[Math.min(arr.length - 1, (k * arr.length) | 0)];
+    const lo = cssNum('--fringe-lo', 4), hi = cssNum('--fringe-hi', 10), fp = cssNum('--fringe-p', .6), sr = cssNum('--stray-r', 40), jit = cssNum('--jitter', 1.2);
     for (let i = 0; i < N; i++) {
       const k = wKey[i];
       if (early[i] && eIdx.length) wIdx[i] = at(eIdx, k);
       else if (!oIdx.length || k < pE) wIdx[i] = at(eIdx, eIdx.length ? k / Math.max(pE, 1e-6) % 1 : 0);
       else wIdx[i] = at(oIdx, (k - pE) / (1 - pE));
-      if (early[i]) { ax[i] = wordPts[wIdx[i] * 2]; ay[i] = wordPts[wIdx[i] * 2 + 1]; }
+      const p = wIdx[i], nx = ptN[p * 2], ny = ptN[p * 2 + 1], r1 = jKey[i], r2 = jKey2[i], r3 = jKey3[i];
+      let ox = (r2 - .5) * 2 * jit, oy = (r3 - .5) * 2 * jit; kind[i] = 0;
+      if (r1 < STRAY) { const a = r2 * 6.2832, dd = sr * (.35 + .65 * r3); ox = Math.cos(a) * dd; oy = Math.sin(a) * dd; kind[i] = 2; }
+      else if ((nx || ny) && r1 < STRAY + fp) { const dd = lo + (hi - lo) * Math.pow(r2, 1.6), tw = (r3 - .5) * 4; ox = nx * dd - ny * tw; oy = ny * dd + nx * tw; kind[i] = 1; }
+      jx[i] = ox; jy[i] = oy;
+      if (early[i]) { ax[i] = wordPts[p * 2] + ox; ay[i] = wordPts[p * 2 + 1] + oy; }
     }
   }
   // the resting E birds move straight to their (re-rastered) points: used when the real font arrives
@@ -836,10 +918,13 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
           if (px[i] > W + 8 || py[i] < -8) { perched[i] = 1; px[i] = tx; py[i] = ty; vx[i] = vy[i] = 0; continue; }
         }
       }
-      else if (wW > 0 && wordPts.length) { tx = wordPts[wIdx[i] * 2] + (wIdx[i] % 3) - 1; ty = wordPts[wIdx[i] * 2 + 1]; k = .5 + wW * 6; }
+      else if (wW > 0 && wordPts.length) {
+        tx = wordPts[wIdx[i] * 2] + jx[i]; ty = wordPts[wIdx[i] * 2 + 1] + jy[i]; k = .5 + wW * 6;
+        if (kind[i] === 2) { k *= .35; tx += Math.cos(tNow * .6 + i) * 6; ty += Math.sin(tNow * .5 + i * 1.3) * 5; }   // a stray drifts, never quite settling
+      }
       else { tx = ax[i]; ty = ay[i]; k = .35 + arrive * 1.3; }
       const dx = tx - px[i], dy = ty - py[i], dist = Math.hypot(dx, dy) + .001;
-      const landing = (roost > 0 && !leaving && dist < 48) || (wW > .5 && roost === 0 && dist < (early[i] ? 30 : 14));   // final approach: no flocking, no wander, just settle
+      const landing = (roost > 0 && !leaving && dist < 48) || (wW > .5 && roost === 0 && kind[i] !== 2 && dist < (early[i] ? 30 : 14));   // final approach: no flocking, no wander, just settle
       let sx = 0, sy2 = 0, alx = 0, aly = 0, cx = 0, cy = 0, n = 0;
       const c = cellOf[i], s = cellStart[c], e = landing ? 0 : Math.min(cellStart[c + 1], s + 9);
       for (let k = s; k < e; k++) {
@@ -926,7 +1011,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
   function frame(now) {
     rafId = 0;
     if (hidden || !onscreen) return;
-    const dt = Math.min(.045, last ? (now - last) / 1000 : .016); last = now;
+    const dt = Math.min(.045, last ? (now - last) / 1000 : .016); last = now; tNow = now / 1000;
     if (wordDirty) rasterWord();
     const ph = phases();
     if (ph.roost > 0) {
@@ -963,41 +1048,76 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
     if (ph.roost > 0) { roostAll(); draw(); return; }
     for (let i = 0; i < N; i++) perched[i] = 0;
     if (ph.wordW > .5 && wordPts.length) {
-      for (let i = 0; i < N; i++) { px[i] = wordPts[wIdx[i] * 2] + (Math.random() - .5) * 2; py[i] = wordPts[wIdx[i] * 2 + 1] + (Math.random() - .5) * 2; vx[i] = Math.random() - .5; vy[i] = (Math.random() - .5) * .4; }
+      for (let i = 0; i < N; i++) { px[i] = wordPts[wIdx[i] * 2] + jx[i] + (Math.random() - .5) * 2; py[i] = wordPts[wIdx[i] * 2 + 1] + jy[i] + (Math.random() - .5) * 2; vx[i] = Math.random() - .5; vy[i] = (Math.random() - .5) * .4; }
       draw();
     } else if (ph.arrive > 0 || ph.wordW > 0) { seed(); draw(); }
   }
 
   /* ---------- dot-matrix numerals (the land keeps the count) ---------- */
+  // a 7-row dot font; glyphs are 5 wide except the period and the plus, with one empty column between glyphs.
+  // The 1 has no base bar (with one, "15M+" read as "1.5M+"); the plus has solid, three-dot-thick arms on a 7-wide cell.
   const GLYPH = {
-    '1': ['..#..', '.##..', '#.#..', '..#..', '..#..', '..#..', '#####'],
-    '5': ['#####', '#....', '#....', '####.', '....#', '....#', '####.'],
+    '0': ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+    '1': ['..#..', '.##..', '#.#..', '..#..', '..#..', '..#..', '..#..'],
     '2': ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'],
+    '5': ['#####', '#....', '#....', '####.', '....#', '....#', '####.'],
+    '7': ['#####', '....#', '...#.', '..#..', '..#..', '..#..', '..#..'],
+    '9': ['.###.', '#...#', '#...#', '.####', '....#', '....#', '.###.'],
     'M': ['#...#', '##.##', '#.#.#', '#...#', '#...#', '#...#', '#...#'],
+    'x': ['.....', '.....', '#...#', '.#.#.', '..#..', '.#.#.', '#...#'],
+    '%': ['##...', '##..#', '...#.', '..#..', '.#...', '#..##', '...##'],
+    '.': ['.', '.', '.', '.', '.', '.', '#'],
     '+': ['.....', '..#..', '..#..', '#####', '..#..', '..#..', '.....'],
   };
+  // each canvas reads its own dot, pitch and bloom (the panel's numerals are large, the ledger's rail figures small)
   function dotMatrix() {
-    const dot = cssNum('--dot', 5), pitch = cssNum('--dot-pitch', 11);
-    const bloom = cssNum('--dot-bloom', 8), glow = styles.getPropertyValue('--c-bloom').trim() || 'rgba(255,166,64,.6)';
-    const pad = Math.ceil(bloom * 1.5);   // room for the bloom; the canvas sits on a matching negative margin
+    const glow = styles.getPropertyValue('--c-bloom').trim() || 'rgba(255,166,64,.6)';
     document.querySelectorAll('canvas.dots').forEach(c => {
-      const text = c.dataset.text || '';
-      const colsN = text.length * 6 - 1, rowsN = 7;
+      const cs = getComputedStyle(c), num = (n, f) => { const v = parseFloat(cs.getPropertyValue(n)); return isNaN(v) ? f : v; };
+      const dot = num('--dot', 5), pitch = num('--dot-pitch', 11), bloom = num('--dot-bloom', 8);
+      const pad = Math.ceil(bloom * 1.5);   // room for the bloom; the canvas sits on a matching negative margin
+      const glyphs = [...(c.dataset.text || '')].map(ch => GLYPH[ch]).filter(Boolean);
+      let colsN = 0; glyphs.forEach((gl, i) => { colsN += gl[0].length + (i ? 1 : 0); });
+      const rowsN = 7;
       const w = colsN * pitch - (pitch - dot) + pad * 2, h = rowsN * pitch - (pitch - dot) + pad * 2;
       const r = Math.min(devicePixelRatio || 1, 3);
       c.width = Math.round(w * r); c.height = Math.round(h * r); c.style.width = w + 'px'; c.style.height = h + 'px';
       const g = c.getContext('2d'); g.scale(r, r); g.translate(pad, pad); g.fillStyle = COL_LIT;
       const dots = () => {
         g.beginPath();
-        [...text].forEach((ch, gi) => {
-          const rowsG = GLYPH[ch]; if (!rowsG) return;
-          rowsG.forEach((row, y) => { for (let x = 0; x < 5; x++) if (row[x] === '#') { const cx = (gi * 6 + x) * pitch + dot / 2, cy = y * pitch + dot / 2; g.moveTo(cx + dot / 2, cy); g.arc(cx, cy, dot / 2, 0, Math.PI * 2); } });
+        let x0 = 0;
+        glyphs.forEach(gl => {
+          gl.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === '#') { const cx = (x0 + x) * pitch + dot / 2, cy = y * pitch + dot / 2; g.moveTo(cx + dot / 2, cy); g.arc(cx, cy, dot / 2, 0, Math.PI * 2); } });
+          x0 += gl[0].length + 1;
         });
         g.fill();
       };
       g.shadowColor = glow; g.shadowBlur = bloom * r; dots(); dots();   // the LED halo, under the crisp pass
       g.shadowColor = 'transparent'; g.shadowBlur = 0; dots();          // then crisp
     });
+  }
+
+  /* ---------- the reeds: one irregular silhouette for the full viewport width, drawn once per layout ---------- */
+  const reedsEl = document.querySelector('.reeds');
+  function reeds() {
+    const boxH = cssNum('--reeds-h', 26), maxH = cssNum('--reed-h', 22), minH = cssNum('--reed-min', 4);
+    let s = 4242; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;   // seeded, so the line is the same on every load
+    let d = '', x = 1; const tall = [];
+    while (x < W + 2) {
+      const h = minH + Math.pow(rnd(), 1.5) * (maxH - minH), w = .8 + rnd() * 1.2;
+      const lean = rnd() < .1 ? (rnd() - .5) * 7 : (rnd() - .5) * 1.4;   // a few stems lean
+      d += `M${x.toFixed(1)} ${boxH}l${lean.toFixed(1)} ${(-h).toFixed(1)}h${w.toFixed(1)}l${(-lean).toFixed(1)} ${h.toFixed(1)}z`;
+      if (h > maxH * .82) tall.push([x + lean + w / 2, boxH - h]);
+      x += 2 + rnd() * (rnd() < .15 ? 18 : 5);   // random gaps, a few of them wide
+    }
+    // two or three seed heads on tall stems, spread along the line
+    const nh = 2 + (rnd() < .5 ? 1 : 0);
+    for (let i = 0; i < nh && tall.length; i++) {
+      const [hx, hy] = tall[Math.min(tall.length - 1, Math.floor((i + .5) / nh * tall.length))];
+      d += `M${hx.toFixed(1)} ${(hy + 1).toFixed(1)}q-1.6 -2.6 -.2 -6.4q2.2 2.4 .9 6.4z`;
+    }
+    reedsEl.setAttribute('viewBox', `0 0 ${W} ${boxH}`);
+    reedsEl.innerHTML = `<path d="${d}"/>`;
   }
 
   /* ---------- the night sky: the constellation and the field of stars ---------- */
@@ -1012,7 +1132,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
   // labels sit 12px off their node along the local normal, on the empty side of the line
   function chart() {
     const m = mobileQ.matches;
-    const top = cssNum('--chart-top', 80), side = cssNum('--chart-side', 72), bottom = m ? 6 : cssNum('--mill-h', 124) + 6;
+    const top = cssNum('--chart-top', 80), side = cssNum('--chart-side', 72), bottom = m ? cssNum('--chart-bottom', 38) : cssNum('--mill-h', 124) + 6;
     const w = Math.max(200, W - side * 2), h = Math.max(120, horizonFor(4) - top - bottom);
     const fs = cssNum('--fs-chart', 13), fsd = cssNum('--fs-chart-date', 12), ch = fs * .6, chd = fsd * .6;
     const axisY = h - 30, topPad = 26, span = axisY - 30 - topPad, lo = DATA[0], hi = DATA[DATA.length - 1];
@@ -1032,15 +1152,16 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
       const [x, y] = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
       let dx = b[0] - a[0], dy = b[1] - a[1]; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
       let nx = -dy, ny = dx; if (ny < 0) { nx = -nx; ny = -ny; }   // the normal that points below the rising line
-      const txt = fmt(DATA[i]), lw = txt.length * ch, lh = fs, ext = (Math.abs(nx) * lw + Math.abs(ny) * lh) / 2 + rad[i] + 12;
+      const txt = fmt(DATA[i]), lw = txt.length * ch, lh = fs, ext = (Math.abs(nx) * lw + Math.abs(ny) * lh) / 2 + rad[i] + (m ? 4 : 12);   // on a phone the label hugs its node so it fits inside the lens
       let side = 1;
       if (prev && Math.hypot(x - prev.x, y - prev.y) < 60) side = -prev.side;   // crowded: alternate above and below
       let cx = x + nx * side * ext, cy = y + ny * side * ext;
       if (cx + lw / 2 > w + 1) { side = -side; cx = x + nx * side * ext; cy = y + ny * side * ext; }   // the last node: up and left, inside the hairline width
       if (cx - lw / 2 < 0) cx = lw / 2;
+      if (i === 0) { cx = x + rad[0] + 6 + lw / 2; cy = y - rad[0] - fs * .7; }   // the first value: above-right of its node, clear of the axis and its date
       boxes.push({ x: cx, y: cy, w: lw, h: lh });
       prev = { x, y, side };
-      s += `<text class="val${printed.includes(i) ? '' : ' lens-only'}" x="${f1(cx)}" y="${f1(cy + fs * .36)}" text-anchor="middle">${txt}</text>`;
+      s += `<text class="val${printed.includes(i) ? '' : ' lens-only'}" data-i="${i}" x="${f1(cx)}" y="${f1(cy + fs * .36)}" text-anchor="middle">${txt}</text>`;
     });
     dateOn.forEach(i => {
       const x = pts[i][0], anchor = i === 0 ? 'start' : i === DATA.length - 1 ? 'end' : 'middle', lw = DATES[i].length * chd;
@@ -1075,9 +1196,9 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
     fieldSvg.innerHTML = out;
   }
 
-  /* ---------- the moon: one glass lens over the night sky ---------- */
+  /* ---------- the lens on the chart, and the moon over the last horizon: two objects ---------- */
   const moonEl = document.querySelector('.moon'), lenses = [...document.querySelectorAll('.moon .moon-sky')];
-  let moonVis = false, moonRaf = 0, moonUntil = 0, mnx = 0, mny = 0, tnx = 0, tny = 0, lastCx = -1, lastCy = -1, lastUp = -1, lastD = -1;
+  let moonVis = false, moonRaf = 0, moonUntil = 0, lastA = -1, lastNode = -1, lastUp = -1;
   // the lenses hold copies of the sky's layers; the main one also the mills, the fringes only the stars
   function moonClone() {
     lenses.forEach((el, i) => {
@@ -1089,60 +1210,65 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
       });
     });
   }
-  // a point along the constellation's polyline, u in 0..1, in sky pixels: an equal share of scroll per node, and the
-  // moon dwells on each node, crossing to the next only through the middle of its share, so a scroll lands on a value
-  function moonPath(u) {
-    const n = chartGeom.nodes, segs = n.length - 1, p = clamp(u, 0, 1) * segs;
+  // a point along the constellation's polyline from node `from` to the last, u in 0..1, in sky pixels: an equal share of
+  // scroll per node, and the lens dwells on each node, crossing to the next only through the middle of its share, so a
+  // scroll lands on a value. Returns x, y and the nearest node's index.
+  function moonPath(u, from) {
+    const n = chartGeom.nodes, segs = n.length - 1, p = from + clamp(u, 0, 1) * (segs - from);
     const i = Math.min(segs - 1, Math.floor(p)), f = smooth(p - i, .3, .7);
-    return [n[i][0] + (n[i + 1][0] - n[i][0]) * f, n[i][1] + (n[i + 1][1] - n[i][1]) * f];
+    return [n[i][0] + (n[i + 1][0] - n[i][0]) * f, n[i][1] + (n[i + 1][1] - n[i][1]) * f, Math.round(i + f)];
   }
-  // where the moon is for this scroll. Through the night moment its centre reads the chart: from the first node at the
-  // moment's snap stop to the last node where the moonrise moment begins. From there to the moonrise stop it grows and
-  // settles centre-right over the last horizon, the page's final frame. Reduced motion: the last node at 05, up at 06.
+  // where the lens and the moon are for this scroll. Through the night moment the lens reads the chart: on desktop from
+  // the first node at the moment's snap stop to the last node where the moonrise moment begins; on a phone it is
+  // anchored to the 968 node at the stop, dwells there, then travels to the end. From there to the moonrise stop the lens
+  // fades out on the last node while the moon rises from behind the land at the right third to a third of the way up
+  // the last sky, the page's final frame. Reduced motion: the lens on the last node at 05; the moon up at 06.
   function moonTarget() {
     const nodes = chartGeom.nodes;
     if (tops.length < 6 || nodes.length < 2) return null;
-    const dPath = cssNum('--moon-d-path', 120), dUp = cssNum('--moon-d-up', 300), hz5 = horizonFor(5);
-    const xUp = W * cssNum('--moon-x-up', 68) / 100, yUp = hz5 - dUp / 2 - cssNum('--moon-up-gap', 56);
-    const last = nodes[nodes.length - 1];
-    if (rm.matches) return moment >= 5 ? { x: xUp, y: yUp, d: dUp, v: 1 } : moment === 4 ? { x: last[0], y: last[1], d: dPath, v: 0 } : null;
+    const li = nodes.length - 1, last = nodes[li];
+    if (rm.matches) return moment >= 5 ? { lens: null, node: li, a: 0, up: 1 } : moment === 4 ? { lens: last, node: li, a: 1, up: 0 } : null;
     const nStart = tops[4] - landH0 * .45;
     if (sy < nStart) return null;
     const stop = cssNum('--stop-pad', 72);
-    const nSnap = tops[4] + hz0 - horizonFor(4) - stop, mStart = tops[5] - landH0 * .45, mSnap = Math.min(docEnd, tops[5] + hz0 - hz5 - stop);
-    if (sy <= mStart) { const p = moonPath(clamp((sy - nSnap) / Math.max(1, mStart - nSnap), 0, 1)); return { x: p[0], y: p[1], d: dPath, v: 0 }; }
+    const nSnap = tops[4] + hz0 - horizonFor(4) - stop, mStart = tops[5] - landH0 * .45, mSnap = Math.min(docEnd, tops[5] + hz0 - horizonFor(5) - stop);
+    if (sy <= mStart) {
+      const m = mobileQ.matches, from = m ? Math.min(li - 1, cssNum('--lens-node-m', 7)) : 0, dwell = m ? landH0 * cssNum('--lens-dwell', .6) : 0;
+      const p = moonPath(clamp((sy - nSnap - dwell) / Math.max(1, mStart - nSnap - dwell), 0, 1), from);
+      return { lens: p, node: p[2], a: 1, up: 0 };
+    }
     const v = smooth(sy, mStart, Math.max(mStart + 1, mSnap));
-    return { x: last[0] + (xUp - last[0]) * v, y: last[1] + (yUp - last[1]) * v - Math.sin(Math.PI * v) * cssNum('--moon-arc', 20), d: dPath + (dUp - dPath) * v, v };
+    return { lens: v < 1 ? last : null, node: li, a: 1 - v, up: v };
   }
   function moonPlace() {
-    const t = moonTarget(), on = !!t;
+    const t = moonTarget(), on = !!(t && t.lens);
     if (on !== moonVis) { moonVis = on; moonEl.classList.toggle('on', on); }
-    if (!on) {
-      if (lastUp !== 0) { sky.style.setProperty('--moon-up', '0'); sky.style.setProperty('--moon-halo', '1px'); sky.style.setProperty('--moon-cx', '-999px'); sky.style.setProperty('--moon-cy', '-999px'); lastUp = 0; lastCx = lastCy = -999; }
-      return false;
+    if (on) {
+      const d = cssNum('--moon-d', 120), r = d / 2, X = t.lens[0], Y = t.lens[1], f = cssNum('--moon-fringe', 3), mag = cssNum('--moon-mag', 1.6);
+      moonEl.style.transform = `translate(${(X - r).toFixed(1)}px, ${(Y - r).toFixed(1)}px)`;
+      const offs = [[0, 0], [f, f], [-f, -f]];
+      for (let i = 0; i < lenses.length; i++) lenses[i].style.transform = `translate(${(r + offs[i][0]).toFixed(1)}px, ${(r + offs[i][1]).toFixed(1)}px) scale(${mag}) translate(${(-X).toFixed(1)}px, ${(-Y).toFixed(1)}px)`;
+      if (t.a !== lastA) { moonEl.style.setProperty('--lens-a', t.a.toFixed(3)); lastA = t.a; }
+      // on a phone only the magnified point carries its label inside the lens
+      if (mobileQ.matches && t.node !== lastNode) { lastNode = t.node; moonEl.querySelectorAll('text.val').forEach(el => { el.style.visibility = +el.dataset.i === t.node ? 'visible' : 'hidden'; }); }
     }
-    // the pointer's nudge only once the moon has left the chart; on the line it stays exactly on its node
-    const r = t.d / 2, X = t.x + mnx * t.v, Y = t.y + mny * t.v, f = cssNum('--moon-fringe', 3), mag = cssNum('--moon-mag', 1.6);
-    if (t.d !== lastD) { sky.style.setProperty('--moon-d', t.d.toFixed(1) + 'px'); lastD = t.d; }
-    moonEl.style.transform = `translate(${(X - r).toFixed(1)}px, ${(Y - r).toFixed(1)}px)`;
-    const offs = [[0, 0], [f, f], [-f, -f]];
-    for (let i = 0; i < lenses.length; i++) lenses[i].style.transform = `translate(${(r + offs[i][0]).toFixed(1)}px, ${(r + offs[i][1]).toFixed(1)}px) scale(${mag}) translate(${(-X).toFixed(1)}px, ${(-Y).toFixed(1)}px)`;
-    const cx = Math.round(X), cy = Math.round(Y), up = +(.5 + .5 * t.v).toFixed(2);
-    if (cx !== lastCx || cy !== lastCy) {
-      sky.style.setProperty('--moon-cx', cx + 'px'); sky.style.setProperty('--moon-cy', cy + 'px');
-      sky.style.setProperty('--moon-halo', Math.round(r + cssNum('--moon-halo-w', 40)) + 'px');
-      lastCx = cx; lastCy = cy;
+    // the moon: its centre --luna-by above the live horizon (below it, hidden by the land, until it rises)
+    const up = t ? t.up : 0;
+    if (up !== lastUp) {
+      lastUp = up;
+      const r = cssNum('--luna-d', 96) / 2, by = -r - 2 + up * (horizonFor(5) * cssNum('--luna-rest', .3333) + r + 2);
+      sky.style.setProperty('--luna-up', up.toFixed(3));
+      sky.style.setProperty('--luna-by', by.toFixed(1) + 'px');
+      sky.style.setProperty('--luna-cx', up > 0 ? Math.round(W * cssNum('--luna-x-frac', .68)) + 'px' : '-999px');
+      sky.style.setProperty('--luna-halo', Math.round(r + cssNum('--luna-dim-w', 40)) + 'px');
     }
-    if (up !== lastUp) { sky.style.setProperty('--moon-up', String(up)); lastUp = up; }
-    return true;
+    return on || up > 0;
   }
   function moonFrame(now) {
     moonRaf = 0;
     if (hidden || !onscreen) return;
-    mnx += (tnx - mnx) * .08; mny += (tny - mny) * .08;
     const on = moonPlace();
-    const settling = Math.abs(tnx - mnx) > .05 || Math.abs(tny - mny) > .05;
-    if (on && (now < moonUntil || settling)) moonRaf = requestAnimationFrame(moonFrame);
+    if (on && now < moonUntil) moonRaf = requestAnimationFrame(moonFrame);
   }
   function moonWake(ms) {
     moonUntil = Math.max(moonUntil, performance.now() + ms);
@@ -1164,7 +1290,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
     if (rm.matches) { if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; still(); moonPlace(); }); }
     else { if (jumped) settle(); wake(5000); moonWake(300); }
   }
-  function onResize() { measure(); evening(); dotMatrix(); chart(); field(); moonClone(); if (rm.matches) { still(); moonPlace(); } else { seedIfFresh(); wake(3000); moonWake(300); } }
+  function onResize() { measure(); evening(); reeds(); dotMatrix(); chart(); field(); moonClone(); lastNode = -1; if (rm.matches) { still(); moonPlace(); } else { seedIfFresh(); wake(3000); moonWake(300); } }
   let seeded = false;
   function seedIfFresh() { if (!seeded) { seed(); seeded = true; } }
 
@@ -1177,15 +1303,9 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
   addEventListener('resize', onResize, { passive: true });
   addEventListener('pointermove', e => {
     mouseX = e.clientX; mouseY = e.clientY;
-    if (rm.matches) return;
-    wake(2500);
-    if (e.pointerType === 'mouse') {   // the pointer nudges the moon a little; a finger does not drag it
-      const nudge = cssNum('--moon-nudge', 24);
-      tnx = clamp((e.clientX - W / 2) / (W / 2), -1, 1) * nudge; tny = clamp((e.clientY - H / 2) / (H / 2), -1, 1) * nudge * .5;
-      moonWake(400);
-    }
+    if (!rm.matches) wake(2500);
   }, { passive: true });
-  addEventListener('pointerleave', () => { mouseX = mouseY = -1e4; tnx = tny = 0; if (!rm.matches) moonWake(400); });
+  addEventListener('pointerleave', () => { mouseX = mouseY = -1e4; });
   document.addEventListener('visibilitychange', () => {
     hidden = document.hidden;
     if (hidden) { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } if (moonRaf) { cancelAnimationFrame(moonRaf); moonRaf = 0; } }
@@ -1194,7 +1314,7 @@ footer { position: relative; z-index: 1; padding: 0 var(--margin) 48px; }
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { onscreen = es[0].isIntersecting; if (onscreen) { wake(1500); moonWake(300); } }).observe(canvas);
   rm.addEventListener && rm.addEventListener('change', () => { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } if (moonRaf) { cancelAnimationFrame(moonRaf); moonRaf = 0; } onResize(); });
 
-  measure(); seedIfFresh(); evening(); dotMatrix(); chart(); field(); moonClone(); moonPlace();
+  measure(); seedIfFresh(); evening(); reeds(); dotMatrix(); chart(); field(); moonClone(); moonPlace();
   if (rm.matches) still(); else { draw(); wake(6000); }
   if (document.fonts && document.fonts.load) {
     document.fonts.load('700 100px "IBM Plex Sans Condensed"').then(() => { wordDirty = true; measure(); evening(); rasterWord(); snapEarly(); moonPlace(); if (rm.matches) still(); else wake(1500); }).catch(() => {});
