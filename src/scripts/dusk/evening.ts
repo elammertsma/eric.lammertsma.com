@@ -95,13 +95,16 @@ export interface Evening {
 /** Reduced motion: the sun per moment, with no scroll-driven sunset to read it from. */
 const STILL_SUN: readonly number[] = [1, 0.45, 0.2, 0, 0, 0];
 
+/** The horizon of moment `m` in pixels for a viewport `H` tall: `--hz-<m>` is a vh value. */
+export function horizonAt(m: number, H: number, mobile: boolean): number {
+  const v = cssNum(`--hz-${m}`, mobile ? 40 : 62);
+  return Math.round((H * v) / 100);
+}
+
 export function createEvening(deps: EveningDeps): Evening {
   const { root, canvas, clock, clockEl, footEl, sections, navLinks, layout: L, rm, mobileQ } = deps;
 
-  function horizonFor(m: number): number {
-    const v = cssNum(`--hz-${m}`, mobileQ.matches ? 40 : 62);
-    return Math.round((L.H * v) / 100);
-  }
+  const horizonFor = (m: number): number => horizonAt(m, L.H, mobileQ.matches);
 
   function setHorizon(m: number, force: boolean): void {
     root.style.setProperty('--horizon', `var(--hz-${m})`);

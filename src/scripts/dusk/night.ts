@@ -68,7 +68,7 @@ export function createNight(els: NightElements): Night {
     const nodes = weekly.map((p, i) => ({
       x: (i / (n - 1)) * w,
       y: axisY - 30 - ((p.visitors - lo) / (hi - lo)) * span,
-      r: (m ? 3 : 2) + (p.visitors / hi) * (m ? 2 : 3.4),
+      r: (m ? 3 : 2.6) + (p.visitors / hi) * (m ? 2 : 3),
       v: p.visitors,
       date: p.date,
     }));

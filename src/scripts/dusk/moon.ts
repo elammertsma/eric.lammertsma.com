@@ -21,6 +21,23 @@ export interface Moon {
   cancel(): void;
 }
 
+/**
+ * Sets the sky's moon properties for a rise of `up` (0 behind the land, 1 at rest a third of the way
+ * up the last sky, `hz5` tall) on a viewport `W` wide. The moon's centre sits --luna-by above the live
+ * horizon (below it, hidden by the land, until it rises).
+ */
+export function placeMoon(sky: HTMLElement, up: number, W: number, hz5: number): void {
+  const r = cssNum('--luna-d', 96) / 2;
+  const by = -r - 2 + up * (hz5 * cssNum('--luna-rest', 0.3333) + r + 2);
+  sky.style.setProperty('--luna-up', up.toFixed(3));
+  sky.style.setProperty('--luna-by', `${by.toFixed(1)}px`);
+  sky.style.setProperty(
+    '--luna-cx',
+    up > 0 ? `${Math.round(W * cssNum('--luna-x-frac', 0.68))}px` : '-999px',
+  );
+  sky.style.setProperty('--luna-halo', `${Math.round(r + cssNum('--luna-dim-w', 40))}px`);
+}
+
 /** The moon over the last horizon: a disc whose rise is driven by the scroll through the moonrise moment. */
 export function createMoon({ sky, layout, presence, rm, horizonFor }: MoonDeps): Moon {
   let raf = 0;
@@ -39,20 +56,11 @@ export function createMoon({ sky, layout, presence, rm, horizonFor }: MoonDeps):
     return smooth(layout.sy, mStart, Math.max(mStart + 1, mSnap));
   }
 
-  // the moon's centre sits --luna-by above the live horizon (below it, hidden by the land, until it rises)
   function place(): boolean {
     const u = up();
     if (u !== lastUp) {
       lastUp = u;
-      const r = cssNum('--luna-d', 96) / 2;
-      const by = -r - 2 + u * (horizonFor(5) * cssNum('--luna-rest', 0.3333) + r + 2);
-      sky.style.setProperty('--luna-up', u.toFixed(3));
-      sky.style.setProperty('--luna-by', `${by.toFixed(1)}px`);
-      sky.style.setProperty(
-        '--luna-cx',
-        u > 0 ? `${Math.round(layout.W * cssNum('--luna-x-frac', 0.68))}px` : '-999px',
-      );
-      sky.style.setProperty('--luna-halo', `${Math.round(r + cssNum('--luna-dim-w', 40))}px`);
+      placeMoon(sky, u, layout.W, horizonFor(5));
     }
     return u > 0 && u < 1;
   }

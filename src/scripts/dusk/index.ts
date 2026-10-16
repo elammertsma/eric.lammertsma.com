@@ -1,0 +1,240 @@
+import { drawDotMatrix } from '@/scripts/dusk/dots';
+import { createEvening, createLayout, horizonAt, type Presence } from '@/scripts/dusk/evening';
+import { createFlock } from '@/scripts/dusk/flock';
+import { createMoon, placeMoon } from '@/scripts/dusk/moon';
+import { createNight } from '@/scripts/dusk/night';
+import { drawReeds } from '@/scripts/dusk/reeds';
+import { cssText } from '@/scripts/dusk/util';
+
+/** The first element matching `selector` when it is a `type`, else null. */
+function find<T extends Element>(selector: string, type: new () => T): T | null {
+  const el = document.querySelector(selector);
+  return el instanceof type ? el : null;
+}
+
+/**
+ * Wires the whole evening: the sun and clock, the horizon per moment, the flock, the dot numerals,
+ * the reeds, the night sky and the moon. Queries the DOM once and does nothing when a piece of the
+ * page is missing.
+ */
+export function initDusk(): void {
+  const root = document.documentElement;
+  const canvas = find('canvas#flock', HTMLCanvasElement);
+  const ctx = canvas?.getContext('2d', { alpha: true });
+  const clock = document.getElementById('clock');
+  const clockEl = document.querySelector('.clock');
+  const sky = find('.sky', HTMLElement);
+  const footEl = document.querySelector('footer');
+  const reedsEl = find('.reeds', SVGSVGElement);
+  const chartSvg = find('.stars .chart', SVGSVGElement);
+  const fieldSvg = find('.field', SVGSVGElement);
+  const capEl = find('.stars .cap', HTMLElement);
+  const sections = [...document.querySelectorAll('section[data-moment]')];
+  const navLinks = [...document.querySelectorAll('.moments a')];
+  const wires = [...document.querySelectorAll('#roost [data-wire]')];
+  const dotCanvases = [...document.querySelectorAll('canvas.dots')].filter(
+    (c): c is HTMLCanvasElement => c instanceof HTMLCanvasElement,
+  );
+  const roostSection = sections[2];
+  if (
+    !canvas ||
+    !ctx ||
+    !clock ||
+    !clockEl ||
+    !sky ||
+    !footEl ||
+    !reedsEl ||
+    !chartSvg ||
+    !fieldSvg ||
+    !capEl ||
+    !roostSection ||
+    sections.length < 6 ||
+    wires.length === 0
+  ) {
+    return;
+  }
+
+  const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const mobileQ = window.matchMedia('(max-width: 767px)');
+  const presence: Presence = { hidden: document.hidden, onscreen: true };
+  const layout = createLayout();
+  const flock = createFlock({ ctx, layout, presence, rm, mobileQ, wires, roostSection });
+  const ev = createEvening({
+    root,
+    layout,
+    canvas,
+    clock,
+    clockEl,
+    footEl,
+    sections,
+    navLinks,
+    rm,
+    mobileQ,
+    invalidateWord: flock.invalidateWord,
+  });
+  const night = createNight({ chart: chartSvg, field: fieldSvg, cap: capEl });
+  const moon = createMoon({ sky, layout, presence, rm, horizonFor: ev.horizonFor });
+  const litColor = cssText('--color-lit', '#ffa640');
+  const glow = cssText('--c-bloom', 'rgba(255,166,64,.6)');
+
+  // what is drawn once per layout: the reeds, the numerals, the constellation and the star field
+  const drawStatic = (): void => {
+    drawReeds(reedsEl, layout.W);
+    drawDotMatrix(dotCanvases, litColor, glow);
+    const nightLayout = { width: layout.W, hz4: ev.horizonFor(4), mobile: mobileQ.matches };
+    night.chart(nightLayout);
+    night.field(nightLayout);
+  };
+
+  let prevSy = window.scrollY;
+  function onScroll(): void {
+    // a jump (a nav click, a dragged scrollbar): fast-forward the evening so no bird is caught mid-air over text
+    const jumped = Math.abs(window.scrollY - prevSy) > layout.H * 0.6;
+    prevSy = window.scrollY;
+    ev.evening();
+    if (rm.matches) {
+      flock.stillSoon(() => {
+        moon.place();
+      });
+    } else {
+      if (jumped) flock.settle();
+      flock.wake(5000);
+      moon.wake(300);
+    }
+  }
+  function onResize(): void {
+    ev.measure();
+    ev.evening();
+    drawStatic();
+    if (rm.matches) {
+      flock.still();
+      moon.place();
+    } else {
+      flock.seedIfFresh();
+      flock.wake(3000);
+      moon.wake(300);
+    }
+  }
+
+  // the nav glides to a moment; everything else scrolls instantly so the snap stops are exact
+  for (const a of navLinks) {
+    a.addEventListener('click', (e) => {
+      const href = a.getAttribute('href');
+      if (!href) return;
+      const target = document.querySelector(href);
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: rm.matches ? 'auto' : 'smooth', block: 'start' });
+      history.replaceState(null, '', href);
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onResize, { passive: true });
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      flock.pointer(e.clientX, e.clientY);
+      if (!rm.matches) flock.wake(2500);
+    },
+    { passive: true },
+  );
+  window.addEventListener('pointerleave', () => {
+    flock.pointerLeft();
+  });
+  document.addEventListener('visibilitychange', () => {
+    presence.hidden = document.hidden;
+    if (presence.hidden) {
+      flock.cancel();
+      moon.cancel();
+    } else {
+      flock.wake(2000);
+      moon.wake(300);
+    }
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      presence.onscreen = entry.isIntersecting;
+      if (presence.onscreen) {
+        flock.wake(1500);
+        moon.wake(300);
+      }
+    }).observe(canvas);
+  }
+  // older MediaQueryList objects have no addEventListener; the page then keeps its first motion setting
+  if (typeof rm.addEventListener === 'function') {
+    rm.addEventListener('change', () => {
+      flock.cancel();
+      moon.cancel();
+      onResize();
+    });
+  }
+
+  ev.measure();
+  flock.seedIfFresh();
+  ev.evening();
+  drawStatic();
+  moon.place();
+  if (rm.matches) flock.still();
+  else {
+    flock.draw();
+    flock.wake(6000);
+  }
+  if ('fonts' in document) {
+    // the word is rastered in the display face: once it arrives, re-raster and move the resting E birds onto it
+    document.fonts
+      .load('700 100px "IBM Plex Sans Condensed"')
+      .then(() => {
+        flock.invalidateWord();
+        ev.measure();
+        ev.evening();
+        flock.rasterWord();
+        flock.snapEarly();
+        moon.place();
+        if (rm.matches) flock.still();
+        else flock.wake(1500);
+      })
+      .catch(() => undefined);
+  }
+  window.addEventListener('load', () => {
+    ev.measure();
+    ev.evening();
+    moon.place();
+    if (rm.matches) flock.still();
+  });
+}
+
+/**
+ * The 404's still night: the same sky after dark, with nothing moving. Draws the reeds, the field of
+ * stars and the constellation they keep clear of, puts the moon at rest over the last horizon and
+ * measures the footer, then again on resize. The page itself holds the sun down and the moonrise
+ * horizon in CSS; there is no flock, no clock and no scroll to follow.
+ */
+export function initNight(): void {
+  const root = document.documentElement;
+  const sky = find('.sky', HTMLElement);
+  const footEl = document.querySelector('footer');
+  const reedsEl = find('.reeds', SVGSVGElement);
+  const chartSvg = find('.stars .chart', SVGSVGElement);
+  const fieldSvg = find('.field', SVGSVGElement);
+  const capEl = find('.stars .cap', HTMLElement);
+  if (!sky || !footEl || !reedsEl || !chartSvg || !fieldSvg || !capEl) return;
+
+  const mobileQ = window.matchMedia('(max-width: 767px)');
+  const night = createNight({ chart: chartSvg, field: fieldSvg, cap: capEl });
+  const draw = (): void => {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const mobile = mobileQ.matches;
+    root.style.setProperty('--foot-h', `${footEl.offsetHeight}px`);
+    drawReeds(reedsEl, W);
+    const nightLayout = { width: W, hz4: horizonAt(4, H, mobile), mobile };
+    night.chart(nightLayout);
+    night.field(nightLayout);
+    placeMoon(sky, 1, W, horizonAt(5, H, mobile));
+  };
+  draw();
+  window.addEventListener('resize', draw, { passive: true });
+  window.addEventListener('load', draw);
+}
