@@ -164,6 +164,7 @@ Gate: 7 (7–8), then 8 (7–8) after the shared gaps, on 2026-10-16; below the 
 
 | Date | Surface | Pair verdict (better / same / worse, margin) | Rules passed | Top nudge | Applied? | Screenshot |
 |------|---------|-----------------------------------------------|--------------|-----------|----------|------------|
+| 2026-10-16 | Port: prototype d2 vs built site s2, four pairs (desktop first, fourth and last screens; mobile third) | first screen better (slight: the name's caps clear of the land edge, the E more legible); last screen better (slight: the closing action under the bio); fourth screen and mobile third worse (slight: the rail figures as mono notes read as whisper-weight, the gate critics' own ask); net the same | 4/5 (rule 4 "half fail": no dot-matrix figure visible in the resume screens shown; the panel is on the second screen, which the pair set did not include) | restore display-size dot-matrix figures in the rail; the resume link touches the fold at 1440×900 | nudge 1 declined: five of six gate critics read any display figure in the rail as a second data voice; the notes stay. Nudge 2 applied: the hero's inner rhythm tightened by 8px so the link clears the fold | design/shots/site/s2-desktop-top.png |
 
 ## Media
 

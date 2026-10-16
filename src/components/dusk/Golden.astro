@@ -52,7 +52,7 @@ import { identity } from '@/data/profile';
     z-index: 1;
   }
   #golden .rule {
-    margin-top: 12px;
+    margin-top: 8px;
   }
   /* the role line: one left-aligned mono line on desktop; two hand-set lines on a phone */
   .meta-line {
@@ -64,8 +64,12 @@ import { identity } from '@/data/profile';
     white-space: nowrap;
   }
   #golden .lede {
-    margin-top: 18px;
+    margin-top: 14px;
     max-width: var(--measure-hero);
+  }
+  /* the link's tap box starts at the lede, so its text clears the fold at 1440x900 */
+  #golden .act {
+    margin-top: 0;
   }
   @media (max-width: 767px) {
     .name {

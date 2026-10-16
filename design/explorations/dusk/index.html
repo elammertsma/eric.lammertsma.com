@@ -273,11 +273,12 @@ main { position: relative; z-index: 1; padding-top: var(--horizon-0); }
 .name { font-size: var(--fs-name); line-height: .86; letter-spacing: -.02em; white-space: nowrap; position: relative; z-index: 1; }
 .only-wide { display: inline; }
 .only-narrow { display: none; }
-#golden .rule { margin-top: 12px; }
+#golden .rule { margin-top: 8px; }
 /* the role line: one left-aligned mono line on desktop; two hand-set lines on a phone */
 .meta-line { margin-top: 8px; position: relative; z-index: 2; }
 .meta-line .mono { white-space: nowrap; }
-#golden .lede { margin-top: 18px; max-width: var(--measure-hero); }
+#golden .lede { margin-top: 14px; max-width: var(--measure-hero); }
+#golden .act { margin-top: 0; }   /* the link's tap box starts at the lede, so its text clears the fold at 1440x900 */
 .act { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: 6px; font-family: var(--ff-mono); font-size: var(--fs-mono); color: var(--c-orange); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; white-space: nowrap; }
 .act:hover { color: var(--c-hover); }
 /* the page's one conversion is set in the text voice at body size, with the address beside it in mono */
