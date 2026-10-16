@@ -1,0 +1,35 @@
+---
+import '@/styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Eric Lammertsma',
+  description = 'The personal website, resume and portfolio of Eric Lammertsma.',
+} = Astro.props;
+
+// With `build.format: 'file'` the pathname is the output file (`/about.html`); map it to the clean URL.
+const pathname = Astro.url.pathname.replace(/(?:index)?\.html$/, '').replace(/(.)\/$/, '$1');
+const canonicalUrl = new URL(pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <title>{title}</title>
+  </head>
+  <body class="bg-white text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100">
+    <slot />
+  </body>
+</html>
