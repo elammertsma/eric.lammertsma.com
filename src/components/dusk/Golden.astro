@@ -4,26 +4,26 @@ import { identity } from '@/data/profile';
 ---
 
 <section class="moment" id="golden" data-moment="golden" aria-labelledby="name">
-  <div class="hero-row">
-    <div class="name-wrap">
+  <div class="hero">
+    <div class="ident">
       <h1 class="name" id="name">
         {identity.name}
       </h1>
+      <div class="rule" aria-hidden="true"></div>
+      <div class="meta-line">
+        <p class="mono">
+          {identity.role}
+          <span class="only-wide"> · {identity.place}</span>
+          <br class="only-narrow" />
+          <span class="only-narrow">{identity.place}</span>
+        </p>
+      </div>
     </div>
+    <p class="lede">{identity.summary}</p>
+    <a class="act" href={identity.resume.href} download={identity.resume.filename}>
+      Resume · PDF 2026 →
+    </a>
   </div>
-  <div class="rule" aria-hidden="true"></div>
-  <div class="meta-line">
-    <p class="mono">
-      {identity.role}
-      <span class="only-wide"> · {identity.place}</span>
-      <br class="only-narrow" />
-      <span class="only-narrow">{identity.place}</span>
-    </p>
-  </div>
-  <p class="lede">{identity.summary}</p>
-  <a class="act" href={identity.resume.href} download={identity.resume.filename}>
-    Resume · PDF 2026 →
-  </a>
 </section>
 
 <style is:global>
@@ -36,20 +36,11 @@ import { identity } from '@/data/profile';
     isolation: isolate;
     scroll-snap-align: none;
   }
-  .hero-row {
-    position: relative;
-  }
-  .name-wrap {
-    position: relative;
-    display: inline-block;
-  }
   .name {
     font-size: var(--fs-name);
     line-height: 0.86;
     letter-spacing: -0.02em;
     white-space: nowrap;
-    position: relative;
-    z-index: 1;
   }
   #golden .rule {
     margin-top: 8px;
@@ -57,8 +48,6 @@ import { identity } from '@/data/profile';
   /* the role line: one left-aligned mono line on desktop; two hand-set lines on a phone */
   .meta-line {
     margin-top: 8px;
-    position: relative;
-    z-index: 2;
   }
   .meta-line .mono {
     white-space: nowrap;
@@ -70,6 +59,39 @@ import { identity } from '@/data/profile';
   /* the link's tap box starts at the lede, so its text clears the fold at 1440x900 */
   #golden .act {
     margin-top: 0;
+  }
+  /* The name stays while the first sky shrinks. The hero holds its place under the live horizon as the page scrolls,
+     the whole block first; when the second moment's rule comes up to meet it, the block lets go and the identity (the
+     name, its hairline and the role line) stays pinned alone while the summary and the link slide under it, dimming
+     into the land over the same --base-fade as copy going under the horizon. Only when the rule is --gap-moment under
+     the identity does the name go too. The sky shrinks over 0.9 land heights of scroll before the moment flips, and
+     between the horizon band and the rising rule only the identity fits by then, so the block cannot stay whole for
+     the whole glide; making the section taller would not help, since the glide is keyed to that rule and would move
+     with it. On a phone the first two skies are the same height and nothing shrinks, so the hero scrolls freely. */
+  @media (min-width: 768px) {
+    .hero,
+    .ident {
+      position: sticky;
+      top: calc(var(--horizon) + var(--hero-pad));
+    }
+    /* the lede's 14px sits inside the identity as opaque land, so copy going under it fades clear of the role line */
+    .ident {
+      z-index: 1;
+      background: var(--color-land);
+      padding-bottom: 14px;
+    }
+    #golden .lede {
+      margin-top: 0;
+    }
+    .ident::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: var(--base-fade);
+      background: linear-gradient(to bottom, var(--color-land), transparent);
+    }
   }
   @media (max-width: 767px) {
     .name {
