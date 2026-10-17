@@ -20,7 +20,7 @@ export const identity: Identity = {
   role: 'Head of Product · Product-led growth · AI-native',
   place: 'New York area',
   summary:
-    'Product leader with 15+ years, two acquired startups and teams of up to 18. A biomedical scientist by training, I run product like a lab: sharp hypotheses, hard evidence, fast iteration.',
+    "I'm a product leader with 15+ years of experience, two acquired startups and run teams of up to 18. A scientist by training, I know that the key to a successful product is talking to users early and often and running product like a lab: sharp hypotheses, hard evidence, fast iteration.",
   email: 'e.lammertsma@gmail.com',
   linkedin: 'https://www.linkedin.com/in/ericlammertsma',
   resume: {
