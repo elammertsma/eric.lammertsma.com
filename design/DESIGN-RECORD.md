@@ -228,6 +228,36 @@ A static personal site: no empty, loading or error data states. The states that 
 | Plate: "Build the site as one gigapixel photograph of Kinderdijk read with a loupe: 1x landscape, 10x the inscription on the mill is a conventional two-column CV, 100x the sky resolves into starlings, each a project; three magnification presets; museum specimen-label typography; no scroll, only magnification." | not built | 2026-10-16 | unbuilt | same |
 | Glasraam: "Build a stained-glass lancet window pinned left whose panes are tinted screenshots of his work lit by a drifting sunset, dense rubricated glosses right; at one scroll point the lead gives way and the panes fall with physics into a plain mono-dated resume table." | not built | 2026-10-16 | unbuilt | same |
 
+## Owner review of the built site (2026-10-17)
+
+The owner's judgment on the preview of PR #3, verbatim in substance, and what each became:
+1. Scroll snapping is aggressive and lands mid-list; "The lights are on" cannot be read. → Snapping
+   removed; the horizon now follows scroll continuously instead of stepping per moment.
+2. The birds read as paper planes in a diagonal line, not a murmuration; the owner offers the real
+   starlings sim (starlingsart.com, Three.js with GPU compute, 888 KB page) with its background
+   removed. → The 2D birds get wingbeat silhouettes and depth tiers now; the sim is a decision put to
+   the owner (see the questions below).
+3. Is the flock writing the first name the best use of it? Suggest alternatives. → Put to the owner.
+4. An invisible rectangle top right that birds fly behind. → The clock's draw exclusion is gone; a
+   gentle repulsor stays.
+5. Birds leave to a point top right. They should descend into reeds, the mill's sails, where real
+   starlings roost; the ones that go to the dividers keep doing so. → Landscape roosts: the reed
+   line, the big mill's sails and cap, the small mills.
+6. Transitions should be gradual; snapping gone. → Same as 1.
+7. The birds stop animating after a few seconds. → The loop runs continuously while visible.
+8. The night should arrive gradually: the chart line draws left to right star by star; chart stars
+   vary in size like the others but slightly larger; stars twinkle (about one per two seconds, any
+   number at once). → Field opacity driven by the sun model; the constellation draws in with scroll;
+   seeded star sizes; a twinkle loop.
+9. The stars jump downward at the end of the page. → The night sky was anchored to the top of a sky
+   that shrinks at the last moment; it is anchored to the horizon now.
+10. Make the moon better. → A canvas moon: gibbous, lit from the left, limb darkening, noise maria,
+    a crisp limb, a tighter halo.
+11. The second mill gets lights too. → Both small mills have windows.
+12. Better lighting: a soft warm rim on the mill's left as the sun sets, a thin hard rim on its
+    right that follows the moon. → Two rim layers on the big mill driven by --lit and --luna-up; a
+    warm backlight on the reed tips at golden hour; the lit windows glow faintly on the body.
+
 ## Open questions
 
 Next iteration, from the final round on the built site (three fresh critics, 2026-10-16), in the
