@@ -199,15 +199,16 @@ const STREAM_RATE = 0.16;
 const TAU = Math.PI * 2;
 /**
  * The target the murmuration follows: a point that flies at a constant speed (px/s) and turns at a rate that is itself
- * a slow random walk, bounded (rad/s) and relaxing toward 0 so straight runs happen; near a bound of its range the turn
- * is biased inward (rad/s² at the bound itself), so it arcs away rather than doubling back.
+ * a slow random walk, bounded (rad/s) and relaxing toward 0 so straight runs happen; at a bound of its range it arcs
+ * away along the bound rather than doubling back, turning up to TURN_HARD (tighter on a phone), see steerTarget.
  */
-const TARGET_SP = 70;
-const TARGET_SP_M = 55;
+const TARGET_SP = 122;
+const TARGET_SP_M = 72;
 const TURN_MAX = 0.5;
+const TURN_HARD = 1;
+const TURN_HARD_M = 1.4;
 const TURN_WALK = 0.4;
 const TURN_RELAX = 0.3;
-const TURN_STEER = 1.5;
 /** the murmuration's breath: the separation radius and the cohesion weight swing together by this share, on this period */
 const PULSE_T = 8.5;
 const PULSE_AMP = 0.3;
@@ -223,15 +224,15 @@ const STREAM_K = 0.45;
 const FRINGE_N = 3;
 const CORE_N = 8;
 /** the turning wave: every 2 to 5 s a core bird and its cell veer by this much, px/s, sideways */
-const KICK = 90;
+const KICK = 130;
 /** the falcon: birds flee within FALCON_R; within THREAT_R the flock closes and aligns for a second */
 const FALCON_R = 70;
 const THREAT_R = 140;
 /** a finger's touch is the falcon for this long */
 const TOUCH_S = 1.5;
 /** the roost's flight speed, px/s: a bird flies to its perch however far it is, never faster */
-const ROOST_SP = 170;
-const ROOST_SP_M = 130;
+const ROOST_SP = 340;
+const ROOST_SP_M = 260;
 /** off screen is allowed; past this share of the width outside the viewport a straggler is drawn back, px/s² a px */
 const STRAY_AT = 0.25;
 const STRAY_K = 0.5;
@@ -296,6 +297,9 @@ export function createFlock({
   let atX = 0;
   let atY = 0;
   let atH = Math.PI;
+  let atSide = 0;
+  let atSpun = 0;
+  let atK = 1.3;
   let atTurn = 0;
   let trnd = seededRandom(2718);
   let streamX0 = 0;
@@ -347,70 +351,123 @@ export function createFlock({
     millCx = r && r.width > 0 ? (r.left + r.right) / 2 : layout.W * 0.4;
   }
 
-  // the target, at the seeding: above and to the right of the big mill, heading left into the sky, flying straight
+  // the target, at the seeding: above and to the right of the big mill, heading left and a little down into the sky,
+  // flying straight
   function placeTarget(): void {
     trnd = seededRandom(2718);
     atX = millCx + layout.W * 0.13;
-    atY = layout.hz * 0.4;
-    atH = Math.PI + (trnd() - 0.5) * 0.5;
+    atY = layout.hz * 0.36;
+    atH = Math.PI - 0.1 - trnd() * 0.25;
     atTurn = 0;
+    atSide = 0;
+    atSpun = 0;
   }
 
   // the target flies on: at a constant speed, turning at a rate that random-walks slowly and relaxes toward 0, so it
   // traces long curves, loops and figures across the whole sky and runs straight now and then, never reversing. Its
-  // range is the sky from -10% to 110% of the width (the full width on a phone, where the body is a third of it and
-  // would otherwise be gone for seconds at a time) and from a fifth of the sky's live height (so the body, which
-  // spreads above it, is never wholly over the top) down to 85% of it, the top sinking as the sun sets (to 40% of the
-  // sky by --sun 0.4) so the body gathers low over the reeds before the roost.
-  // Within a margin of a bound the turn is biased inward over a few seconds, a soft steer into a wide arc, not a
-  // bounce; the bounds sum to one inward vector, so a corner never cancels itself.
+  // range is inset from the sides by about the body's half-width (the body spreads some 150 px around it on a desktop
+  // and 120 px on a phone), so the body reaches the edge of the screen and its leading edge may cross it on a turn
+  // and come back, never the whole body; from the top by a quarter of the sky's live height, sinking as the sun sets
+  // (to 45% of the sky by --sun 0.4) so the body gathers low over the reeds before the roost; and from the horizon by
+  // 15% of the sky (12% on a phone).
+  // A bound is met with a look-ahead: from the heading and the distance to it, the turn rate that arcs the target to
+  // run along the bound just before it (an arc of radius sp / rate reaches (1 - |s|) radii further out, s the share
+  // of the heading along the bound). The most pressing bound steers, up to TURN_HARD, toward the side along it the
+  // heading leans to, unless that side has no room for the arc and the other has more; once the heading points
+  // inward the walk has it again.
   function steerTarget(dt: number): void {
     const { W, hz, sun } = layout;
     const m = mobileQ.matches;
-    const sp = m ? TARGET_SP_M : TARGET_SP;
-    const r = sp / TURN_MAX;
-    const xLo = m ? 0 : -0.1 * W;
-    const xHi = m ? W : 1.1 * W;
-    const yLo = hz * clamp((1 - sun) * (0.4 / 0.6), 0.2, 0.4);
-    const yHi = hz * 0.85;
-    const mx = Math.max((xHi - xLo) * 0.2, r * 1.4);
-    const my = Math.max((yHi - yLo) * 0.2, r * 1.4);
+    // it idles while the stream pours in, so the body gathers and swirls where it arrives, then moves off over 8 s
+    const sp =
+      (m ? TARGET_SP_M : TARGET_SP) * (0.3 + 0.7 * Math.min(1, Math.max(0, tNow - tSeed - 3) / 8));
+    const hard = m ? TURN_HARD_M : TURN_HARD;
+    const r = sp / hard;
+    const xLo = W * (m ? 0.15 : 0.09);
+    const xHi = W - xLo;
+    const yLo = hz * clamp((1 - sun) * (0.45 / 0.6), 0.25, 0.45);
+    const yHi = hz * (m ? 0.88 : 0.85);
     atTurn += (trnd() * 2 - 1) * TURN_WALK * Math.sqrt(dt);
     atTurn -= atTurn * TURN_RELAX * dt;
-    let ix = 0;
-    let iy = 0;
-    const bound = (dist: number, margin: number, nx: number, ny: number): void => {
-      if (dist >= margin) return;
-      const d = Math.min(1.5, (margin - dist) / margin);
-      ix += nx * d;
-      iy += ny * d;
-    };
-    bound(atX - xLo, mx, 1, 0);
-    bound(xHi - atX, mx, -1, 0);
-    bound(atY - yLo, my, 0, 1);
-    bound(yHi - atY, my, 0, -1);
-    const il = Math.hypot(ix, iy);
-    if (il > 1e-6) {
-      const hx = Math.cos(atH);
-      const hy = Math.sin(atH);
-      // only while it heads out or along the bound: once it points 17° inside, the walk has it again
-      const out = clamp(0.3 - (hx * ix + hy * iy) / il, 0, 1.5);
-      if (out > 0) {
-        // which way round: the side of the heading the inside is on; head-on, the way it is already turning
-        const side = hx * iy - hy * ix;
-        const dir = side > 0 ? 1 : side < 0 ? -1 : atTurn >= 0 ? 1 : -1;
-        atTurn += dir * Math.min(1.5, il) * out * TURN_STEER * dt;
+    const hx = Math.cos(atH);
+    const hy = Math.sin(atH);
+    // how far the range reaches from the target along a direction
+    const room = (tx: number, ty: number): number =>
+      Math.min(
+        tx > 0 ? (xHi - atX) / tx : tx < 0 ? (atX - xLo) / -tx : Infinity,
+        ty > 0 ? (yHi - atY) / ty : ty < 0 ? (atY - yLo) / -ty : Infinity,
+      );
+    let need = 0;
+    let nd = 0;
+    // a bound at this distance ahead, with this inward normal
+    const bound = (dist: number, nx: number, ny: number): void => {
+      const out = -(hx * nx + hy * ny);
+      if (out <= 0) return;
+      const tx = -ny;
+      const ty = nx;
+      const s = hx * tx + hy * ty;
+      // the two ways round: the arc reaches (1 - s) radii further out when it turns the way the heading leans and
+      // (1 + s) when against it; the turning sense each is; and the room each has along the bound
+      const rateOf = (sgn: number): number => (dist > 1 ? (sp * (1 - s * sgn)) / dist : hard);
+      const senseOf = (sgn: number): number => {
+        const cross = (hx * ty - hy * tx) * sgn;
+        return cross > 0 ? 1 : cross < 0 ? -1 : atTurn >= 0 ? 1 : -1;
+      };
+      let sgn = Math.abs(s) > 0.2 ? Math.sign(s) : 1;
+      const lean = room(tx * sgn, ty * sgn);
+      const other = room(-tx * sgn, -ty * sgn);
+      // the other way when this one is cramped, or when the target has wheeled this way for most of a turn already
+      // and the other way has room for the arc: so it traces figures, not circles
+      if (
+        (lean < r && other > lean) ||
+        (atSpun * senseOf(sgn) > 4 && other > r * 1.2 && rateOf(-sgn) <= hard)
+      ) {
+        sgn = -sgn;
       }
+      const rate = rateOf(sgn);
+      if (rate <= need) return;
+      need = rate;
+      nd = senseOf(sgn);
+    };
+    bound(atX - xLo, 1, 0);
+    bound(xHi - atX, -1, 0);
+    bound(atY - yLo, 0, 1);
+    bound(yHi - atY, 0, -1);
+    // the corners are cut off by a turn's radius, so the target meets a diagonal and arcs round rather than running
+    // into a corner and turning back
+    const c = r * 0.6;
+    const q = Math.SQRT1_2;
+    bound((atX - xLo + (atY - yLo) - c) * q, q, q);
+    bound((xHi - atX + (atY - yLo) - c) * q, -q, q);
+    bound((atX - xLo + (yHi - atY) - c) * q, q, -q);
+    bound((xHi - atX + (yHi - atY) - c) * q, -q, -q);
+    // a steer starts once clearing a bound would take an arc tighter than 3.3 turning radii (2 on a phone, whose
+    // sky is only a few radii across) and keeps its turning sense until an arc of 5.5 radii would do (2.5 on a
+    // phone: the heading points inward or nearly along the bound), so two bounds met at once never pull the target
+    // to and fro and the walk is free in the open
+    if (need > sp / (r * (atSide === 0 ? (m ? 2 : 3.3) : m ? 2.5 : 5.5))) {
+      // each steer turns somewhat harder than it must, by a share drawn when it starts, so no two arcs are alike
+      if (atSide === 0) {
+        atSide = nd;
+        atK = 1.15 + trnd() * 1.1;
+      }
+      const want = atSide * Math.min(hard, need * atK);
+      if (atTurn * atSide < want * atSide) atTurn += (want - atTurn) * Math.min(1, 8 * dt);
+    } else {
+      atSide = 0;
     }
-    atTurn = clamp(atTurn, -TURN_MAX, TURN_MAX);
+    // the walk alone never turns harder than TURN_MAX; a steer may, while it lasts
+    atTurn = clamp(atTurn, -(atSide === 0 ? TURN_MAX : hard), atSide === 0 ? TURN_MAX : hard);
+    // how far it has wheeled one way of late: a turn's worth fades over some 7 s
+    atSpun += atTurn * dt - atSpun * 0.15 * dt;
     atH += atTurn * dt;
     if (atH > TAU) atH -= TAU;
     else if (atH < -TAU) atH += TAU;
     atX += Math.cos(atH) * sp * dt;
     atY += Math.sin(atH) * sp * dt;
-    // a resize can leave it far outside: never more than a margin beyond its range
-    atX = clamp(atX, xLo - mx, xHi + mx);
-    atY = clamp(atY, yLo - my, yHi + my);
+    // a resize can leave it far outside: never more than a turn's radius beyond its range
+    atX = clamp(atX, xLo - r, xHi + r);
+    atY = clamp(atY, yLo - r, yHi + r);
   }
 
   function seed(): void {
@@ -802,8 +859,8 @@ export function createFlock({
     const px = falcon ? ptrX : -1e4;
     const py = falcon ? ptrY : -1e4;
     threat = tNow < threatT ? 1 : Math.max(0, threat - dt * 2);
-    const alignW = 1.8 * (1 + 0.5 * threat);
-    const cohW = 1.4 * (1 + pulse) * (1 + 0.2 * dusk) * (1 + 0.4 * threat);
+    const alignW = 2.6 * (1 + 0.5 * threat);
+    const cohW = 1.0 * (1 + pulse) * (1 + 0.2 * dusk) * (1 + 0.4 * threat);
     // the stream: from the entry back to the live target, so it pours toward wherever the murmuration is
     const ap = tNow - tSeed;
     const sdx = streamX0 - atX;
@@ -815,9 +872,13 @@ export function createFlock({
     const wave = tNow * 0.8;
     // the murmuration's pace, faster while the stream pours in and a little while the falcon is near; the roost's
     // flight speed, however far the perch
-    const maxSp = 110 * (1 + 0.25 * threat);
+    const maxSp = (m ? 125 : 165) * (1 + 0.25 * threat);
     const roostSp = m ? ROOST_SP_M : ROOST_SP;
-    const minSp = 30;
+    const minSp = m ? 35 : 45;
+    // a starling cruises: on the wing the speed is pulled toward this each frame, so the body never stalls or sprints
+    const cruise = m ? 105 : 140;
+    // the target's pull, firmer on a phone, where the body is wider than the sky's turns and would otherwise slosh
+    const attract = m ? ATTRACT * 1.3 : ATTRACT;
     const far = W * STRAY_AT;
     const { x: czx, y: czy, r: czr } = layout.clockZone;
     const czr2 = czr * czr;
@@ -939,14 +1000,33 @@ export function createFlock({
       }
       let fx = 0;
       let fy = 0;
+      // its heading, for the forward-only rules below: a starling joins the birds ahead and beside it, never the ones
+      // behind, so cohesion and the edge pull lose any component pointing backwards along the heading
+      const hsp = Math.hypot(b.vx, b.vy) || 1;
+      const hx = b.vx / hsp;
+      const hy = b.vy / hsp;
       if (n) {
         const coh = cohW * (0.3 + 0.7 * g);
-        fx += sx * 900 + (alx / n - b.vx) * alignW + (cx / n) * coh;
-        fy += sy2 * 900 + (aly / n - b.vy) * alignW + (cy / n) * coh;
+        let gx = (cx / n) * coh;
+        let gy = (cy / n) * coh;
+        const back = gx * hx + gy * hy;
+        if (back < 0) {
+          gx -= back * hx;
+          gy -= back * hy;
+        }
+        fx += sx * 900 + (alx / n - b.vx) * alignW + gx;
+        fy += sy2 * 900 + (aly / n - b.vy) * alignW + gy;
       }
       if (rb === 0 && cnt <= FRINGE_N) {
-        fx += (cenX - b.x) * 0.35;
-        fy += (cenY - b.y) * 0.35;
+        let ex = (cenX - b.x) * 0.2;
+        let ey = (cenY - b.y) * 0.2;
+        const back = ex * hx + ey * hy;
+        if (back < 0) {
+          ex -= back * hx;
+          ey -= back * hy;
+        }
+        fx += ex;
+        fy += ey;
       }
       if (leaving) {
         fx += (dx / dist) * 700;
@@ -959,9 +1039,18 @@ export function createFlock({
         fx += dx * k;
         fy += dy * k;
       } else {
-        const f = (ATTRACT * Math.min(1, dist / ATTRACT_R)) / dist;
-        fx += dx * f;
-        fy += dy * f;
+        const f = (attract * Math.min(1, dist / ATTRACT_R)) / dist;
+        let ax = dx * f;
+        let ay = dy * f;
+        // mostly sideways once the target is behind: a bird ahead of the body slows a little and arcs round rather
+        // than braking and doubling back
+        const back = ax * hx + ay * hy;
+        if (back < 0) {
+          ax -= back * hx * 0.6;
+          ay -= back * hy * 0.6;
+        }
+        fx += ax;
+        fy += ay;
       }
       if (rb > 0 && !leaving && dist < 7 && performance.now() > b.hopT) {
         b.perched = true;
@@ -1036,7 +1125,7 @@ export function createFlock({
         ? roostSp
         : rb > 0
           ? Math.min(roostSp, 60 + dist * 7)
-          : maxSp + 90 * (1 - g);
+          : maxSp + 135 * (1 - g);
       if (sp > cap) {
         b.vx *= cap / sp;
         b.vy *= cap / sp;
@@ -1046,6 +1135,12 @@ export function createFlock({
         b.vx *= minSp / s2;
         b.vy *= minSp / s2;
         sp = sp ? minSp : 0;
+      }
+      if (rb === 0 && sp > 0) {
+        const k = 1 + (cruise / sp - 1) * Math.min(1, 1.5 * dt);
+        b.vx *= k;
+        b.vy *= k;
+        sp *= k;
       }
       // banking: its turn this frame, from the cross product of its last and new headings (sin of the angle, no atan2),
       // narrows the drawn wingspan, so a turning bird shows a thin profile like a banking starling

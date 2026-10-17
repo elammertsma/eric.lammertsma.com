@@ -16,7 +16,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current 
   mono on the right). A real starling murmuration swirls over the mills, flees the pointer like a
   falcon, and at dusk roosts in the reeds, on the mills' sails and on the hairlines of the
   experience ledger; three dot-matrix numerals on the one lit panel; lit windows in the mills for
-  the two ways to work together; NJT Tracker's real weekly visitors as a constellation that draws
+  the two ways to work together; NJT Tracker's real monthly active users as a constellation that draws
   itself in star by star under twinkling stars; a moon that rises to end the evening. Every
   moment has a clock.
 - A 404 page in the same evening, after dark.

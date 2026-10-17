@@ -57,7 +57,7 @@ const DATE_GAP = 8;
 
 /** The night sky: the constellation (NJT Tracker's real monthly active users, one star a day) and the field of stars around it. */
 export function createNight(els: NightElements): Night {
-  const daily = njt.daily;
+  const daily = njt.points;
   // in sky pixels: what the background stars keep clear of
   let geom: { nodes: Node[]; boxes: Box[] } = { nodes: [], boxes: [] };
   // the draw-in: the line's length, the elements that light along it, and how far it is drawn (nothing, until told otherwise)

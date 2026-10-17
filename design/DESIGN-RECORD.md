@@ -292,6 +292,52 @@ Owner review, round 2 (2026-10-17), and what each point became:
 Also: on a phone the chart's stars are smaller so 108 of them read as a line; the nav's corner is
 kept mostly clear of birds like the clock's.
 
+Owner review, round 3 (2026-10-17), and what each point became:
+1. Fewer chart points, so the constellation reads as one: the chart now plots one star per
+   half-month (the 1st and 16th of each month) and the last day, eight stars from Jul 1 to Oct 16,
+   on the same daily series; the labels stay at the month starts and the last point.
+2. The roost is twice as fast: 340 px/s (260 on a phone).
+3. The murmuration moves 50% faster: a cruise of 140 px/s (105 on a phone) that the speed is pulled
+   toward each frame, a cap of 165 and a floor of 45; the target it follows flies at 122 (72).
+4. The body kept collapsing in on itself because cohesion, the edge pull and the target's pull all
+   acted on birds behind a bird, turning it round to join them. All three now lose their backward
+   component along the bird's heading (the target's keeps 40% of it, so a bird that has overrun the
+   body slows and arcs round rather than braking); alignment is stronger (2.6) and cohesion weaker
+   (1.0), so the birds hold a common heading and the body rolls as a whole.
+5. With the faster body the flock then spent seconds off the screen. The target's range is inset by
+   the body's half-width (9% of the width on a desktop, 15% on a phone; a quarter of the sky from
+   the top, 15% from the horizon) and its corners are cut, and a bound is met with a look-ahead:
+   from the heading and the distance the turn rate that arcs the target to run along the bound just
+   before it, up to 1 rad/s (1.4 on a phone), toward the side the heading leans to unless that side
+   has no room; a steer keeps its sense until the heading points inward, turns somewhat harder than
+   it must by a share drawn when it starts, and flips sense after most of a loop when there is room,
+   so the target traces figures rather than circles. The target also idles while the stream pours in
+   and moves off over 8 s. Measured on the built page over 60 s: the painted share of the flock on
+   screen never fell under 35% of its peak on a desktop and did so for 3 s on a phone (before: 19 of
+   45 s on a desktop, with two stretches of an empty sky).
+
+The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; px/s² unless said):
+- Separation: 900 / d² from each of up to 8 neighbours inside the separation radius (about 8 px,
+  breathing ±30% on the 8.5 s pulse; the core keeps a little more room).
+- Alignment: 2.6 × (mean neighbour velocity − own velocity).
+- Cohesion: 1.0 × the mean offset to the neighbours, scaled by the pulse (±30%), the dusk (+20%)
+  and the alarm (+40%), forward-only.
+- Fringe pull: a bird with 3 or fewer in its cell is pulled to the body's centroid at 0.2 × the
+  offset, forward-only.
+- Target pull: 120 toward the target, easing off inside 40 px, mostly forward (40% of any backward
+  component kept). The target: 122 px/s, a turn rate that random-walks (±0.4/√s, relaxing at 0.3/s,
+  at most 0.5 rad/s) with the bound steer above.
+- Kicks: every 2 to 5 s a core bird and its cell veer sideways by 130 px/s.
+- Falcon (the pointer, sky phase): flee inside 70 px; inside 140 px the flock closes and aligns
+  for a second (alignment +50%, cohesion +40%, speed cap +25%).
+- Repulsors: the clock's corner and the nav, (1 − d/r) × 300 / d.
+- Wander: ±30 on each axis every frame.
+- Bounds: a soft floor 14 px above the horizon (9 × the overshoot, 60 × past 4 px); a straggler
+  more than a quarter of the width outside the viewport is drawn back at 0.5 × the overshoot.
+- Speed: pulled toward the cruise of 140 at 1.5/s; capped at 165 (+25% under alarm); floored at 45.
+- The arriving stream, for the first 6 s: a spring of 0.45 to 1.75 per px toward the bird's place
+  in the band, which rides toward the target at up to 135 px/s above the cap.
+
 ## Open questions
 
 Next iteration, from the final round on the built site (three fresh critics, 2026-10-16), in the

@@ -259,6 +259,10 @@ export const njt = {
   ] satisfies Bullet[],
   /** Monthly active users per day, Jul 1 to Oct 16 2026 (108 days), from src/data/njt-mau.json. */
   daily: dailyFrom(series),
+  /** the constellation's stars: the first and the sixteenth of each month, and the last day */
+  points: dailyFrom(series).filter(
+    (p, i, all) => p.date.endsWith('-01') || p.date.endsWith('-16') || i === all.length - 1,
+  ),
 };
 
 export const personal = {
