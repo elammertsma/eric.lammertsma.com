@@ -117,26 +117,30 @@ const BIRD: readonly Point[] = [
 ];
 
 /**
- * A starling on the wing, seen from below at unit length, heading +x: the head at +0.5 and the tail at -0.5 on the
- * axis, and one wing (mirrored for the other) as its wrist, its tip and the trailing edge where it meets the body.
- * Four of them make a wingbeat: wings up (narrow, swept back), level at the top of the downstroke, down (forward),
- * level again on the upstroke.
+ * A starling on the wing, seen from below at unit length, heading +x: a short head and bill forward, a spindle body,
+ * two pointed triangular wings and a short square tail behind. The body is fixed; only the wing tips move through
+ * the four phases of a beat: wings up (short and swept back), level at the top of the downstroke, down (swept
+ * forward), level again on the upstroke. The wings are the dominant shape, as on a real starling.
  */
 interface Wing {
-  wx: number;
-  wy: number;
   tx: number;
   ty: number;
-  ix: number;
-  iy: number;
 }
-const WING_UP: Wing = { wx: 0.12, wy: 0.14, tx: -0.45, ty: 0.46, ix: -0.3, iy: 0.14 };
-const WING_LEVEL: Wing = { wx: 0.1, wy: 0.16, tx: -0.1, ty: 0.72, ix: -0.3, iy: 0.22 };
-const WING_DOWN: Wing = { wx: 0.1, wy: 0.16, tx: 0.1, ty: 0.58, ix: -0.28, iy: 0.2 };
-const WING_BACK: Wing = { wx: 0.1, wy: 0.16, tx: -0.26, ty: 0.68, ix: -0.3, iy: 0.2 };
+const WING_UP: Wing = { tx: -0.08, ty: 0.44 };
+const WING_LEVEL: Wing = { tx: 0.04, ty: 0.82 };
+const WING_DOWN: Wing = { tx: 0.18, ty: 0.7 };
+const WING_BACK: Wing = { tx: -0.06, ty: 0.76 };
 const WING: readonly Wing[] = [WING_UP, WING_LEVEL, WING_DOWN, WING_BACK];
-const HEAD = 0.5;
-const TAIL = -0.5;
+/** the body's fixed points on one side (mirrored for the other), from the bill back to the tail corner */
+const HEAD = 0.42;
+const NECK_X = 0.3;
+const NECK_Y = 0.07;
+const SHOULDER_X = 0.18;
+const SHOULDER_Y = 0.1;
+const ARMPIT_X = -0.12;
+const ARMPIT_Y = 0.12;
+const TAIL_X = -0.52;
+const TAIL_Y = 0.09;
 
 /**
  * A mill's geometry in its 120 by 140 viewBox (see Sky.astro): the hub and the sails' length; the lattice on each
@@ -729,7 +733,8 @@ export function createFlock({
     const sepCore2 = sepR2 * 1.15;
     // the falcon: the pointer, or where a finger was; for a second after it comes within reach the flock closes around
     // the threat and aligns, so a wave of evasion runs through the body and it reforms behind the pointer
-    const falcon = tNow < ptrUntil;
+    // only while the flock is on the wing: a pointer parked over a perch must not keep birds from landing
+    const falcon = tNow < ptrUntil && roost === 0;
     const px = falcon ? ptrX : -1e4;
     const py = falcon ? ptrY : -1e4;
     threat = tNow < threatT ? 1 : Math.max(0, threat - dt * 2);
@@ -1038,14 +1043,18 @@ export function createFlock({
         const pc = c * b.bank;
         const ps = s * b.bank;
         const w = WING[(b.ph * 4) | 0] ?? WING_LEVEL;
+        // one side from the bill to the tail corner, then the other side back up to the bill
         ctx.moveTo(x + HEAD * c, y + HEAD * s);
-        ctx.lineTo(x + w.wx * c - w.wy * ps, y + w.wx * s + w.wy * pc);
+        ctx.lineTo(x + NECK_X * c - NECK_Y * ps, y + NECK_X * s + NECK_Y * pc);
+        ctx.lineTo(x + SHOULDER_X * c - SHOULDER_Y * ps, y + SHOULDER_X * s + SHOULDER_Y * pc);
         ctx.lineTo(x + w.tx * c - w.ty * ps, y + w.tx * s + w.ty * pc);
-        ctx.lineTo(x + w.ix * c - w.iy * ps, y + w.ix * s + w.iy * pc);
-        ctx.lineTo(x + TAIL * c, y + TAIL * s);
-        ctx.lineTo(x + w.ix * c + w.iy * ps, y + w.ix * s - w.iy * pc);
+        ctx.lineTo(x + ARMPIT_X * c - ARMPIT_Y * ps, y + ARMPIT_X * s + ARMPIT_Y * pc);
+        ctx.lineTo(x + TAIL_X * c - TAIL_Y * ps, y + TAIL_X * s + TAIL_Y * pc);
+        ctx.lineTo(x + TAIL_X * c + TAIL_Y * ps, y + TAIL_X * s - TAIL_Y * pc);
+        ctx.lineTo(x + ARMPIT_X * c + ARMPIT_Y * ps, y + ARMPIT_X * s - ARMPIT_Y * pc);
         ctx.lineTo(x + w.tx * c + w.ty * ps, y + w.tx * s - w.ty * pc);
-        ctx.lineTo(x + w.wx * c + w.wy * ps, y + w.wx * s - w.wy * pc);
+        ctx.lineTo(x + SHOULDER_X * c + SHOULDER_Y * ps, y + SHOULDER_X * s - SHOULDER_Y * pc);
+        ctx.lineTo(x + NECK_X * c + NECK_Y * ps, y + NECK_X * s - NECK_Y * pc);
       }
       ctx.fill();
     }
@@ -1151,7 +1160,8 @@ export function createFlock({
       const until = ptrUntil;
       ptrUntil = 0;
       const dt = 1 / 24;
-      for (let i = 0; i < 120; i++) {
+      // seven seconds of flight, so the far end of the arriving stream is in the picture
+      for (let i = 0; i < 170; i++) {
         tNow += dt;
         step(dt, 0, ph.dusk);
       }

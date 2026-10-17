@@ -262,6 +262,10 @@ Owner's decisions on the two questions (2026-10-17): keep the 2D flock and itera
 turns, a dense core with thin edges, a murmuration pulse) rather than embed the Three.js sim; and
 the flock forms nothing: a true murmuration that reacts to the pointer as to a predator, then the
 roost is the signature. The name stays in type. The word-writing machinery is removed.
+Done the same day: the word machinery removed; the murmuration choreography built and verified
+(frame cost 1.9 ms mean at 3,000 birds); the flying silhouette redrawn after the owner noted the
+birds flew backwards (a long point forward): now a short head and bill forward, triangular wings
+as the dominant shape, a short square tail behind. Frames in design/shots/murmur2/ (local).
 
 ## Open questions
 
@@ -310,21 +314,26 @@ a phone), measure 680px, hero lede 860px; IBM Plex Mono 400 at 14px for meta, 13
 and chart labels, 12.5px tracked caps for eyebrows, 11px for the version. Tabular figures. Latin
 subsets self-hosted from @fontsource (5.3.0).
 
-Signature moves (keep, in this order of importance): the murmuration that writes "Eric" over the
-horizon and then roosts onto the resume's hairlines; the horizon that moves per moment with the
-sun setting and the clock advancing; the three dot-matrix numerals on the one lit panel; the
-windows that light in the mill at 04; the constellation of real weekly visitors; the plain moon
-rising to end the page. One orange action per screen.
+Signature moves (keep, in this order of importance): the murmuration that pours in at golden hour,
+swirls as one body over the mills (a dense core, a slow pulse, waves of turning, birds banking,
+the pointer as a falcon it flees and closes around) and at dusk roosts into the reeds, the mills'
+sails and the resume's hairlines; the horizon that follows the scroll with the sun setting and the
+clock advancing; the three dot-matrix numerals on the one lit panel; the windows that light in the
+mills at 04; the constellation of real weekly visitors that draws itself in under twinkling
+stars; the gibbous moon rising to end the page. One orange action per screen. The flock never
+spells anything (the owner's decision after five rounds of the word).
 
 Motion rules: the evening advances only with scroll (`animation-timeline: scroll()` sets `--sun`
-where supported; a passive scroll listener everywhere, and it also drives the clock and the
-moments). Nothing fades up. The flock is a 2D boids system (3,000 birds desktop, 900 mobile) with a
-target field rasterised from the word; it forms the word once, relaxes, and perches; while a
-ledger is read the birds are still except an occasional hop. The horizon eases over 0.9 s, the
-stars over 0.5 s, the lights over 1.4 s. Reduced motion: still states (the word already written at
-02, every bird perched from 03, the sky fixed per moment, the moon up at 06), no loops run, the
-nav glides instantly. Snap stops are `scroll-snap-type: y proximity`, each moment's eyebrow
-stopping `--stop-pad` under its own horizon.
+where supported; a passive scroll listener everywhere, and it also drives the clock, the moments
+and the horizon, which blends between moments' heights over 0.9 of the land's height before each
+moment flips; no snapping). Nothing fades up. The flock is a 2D boids system (3,000 birds desktop,
+900 mobile) that runs every frame while the tab is visible: a wandering attractor, a pulse on
+separation and cohesion (8.5 s), a dense core with a thin fringe, waves of turning, banking, a
+falcon pointer; from the roost phase it perches (hairlines, reeds, sails) and is still except an
+occasional hop. The star field's opacity follows `--sun`; the constellation draws itself in over
+1.8 s when the night arrives; stars twinkle every 1.2–2.5 s. Reduced motion: still states (one
+computed murmuration frame at 01–02, every bird perched from 03, the sky fixed per moment, the
+constellation drawn, no twinkle, the moon up at 06), no loops run, the nav glides instantly.
 
 Never clean up: the reeds are generated with a fixed seed so the line is irregular and identical
 on every load (a tile would repeat); the land's base band is opaque with a 12px fade (a feathered
