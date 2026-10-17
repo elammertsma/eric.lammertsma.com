@@ -1,6 +1,6 @@
-import { clamp, cssNum, pad } from '@/scripts/dusk/util';
+import { clamp, cssNum, pad, smooth } from '@/scripts/dusk/util';
 
-/** The clock's corner as a bird-free zone: its centre and radius for the repulsor, its padded box for the draw cull. */
+/** The clock's corner: its centre and radius for the flock's gentle repulsor, its padded box for seeding clear of it. */
 export interface ClockZone {
   x: number;
   y: number;
@@ -13,8 +13,8 @@ export interface ClockZone {
 
 /**
  * The page's live metrics: written by `measure()` and the evening, read by the flock and the moon.
- * hz0/landH0: the fixed horizon the document is laid out on. hz/landH: the live horizon of the
- * active moment.
+ * hz0/landH0: the fixed horizon the document is laid out on. hz/landH: the live horizon, which
+ * follows the scroll continuously (stepped per moment under reduced motion).
  */
 export interface Layout {
   W: number;
@@ -67,7 +67,7 @@ export interface EveningElements {
   canvas: HTMLCanvasElement;
   /** `#clock`: the time */
   clock: HTMLElement;
-  /** `.clock`: the corner the birds keep clear of */
+  /** `.clock`: the corner the birds keep mostly clear of */
   clockEl: Element;
   footEl: HTMLElement;
   /** `section[data-moment]`, in order */
@@ -80,7 +80,7 @@ export interface EveningDeps extends EveningElements {
   layout: Layout;
   rm: MediaQueryList;
   mobileQ: MediaQueryList;
-  /** the word is rastered for the live horizon: called when that moves or the page is re-measured */
+  /** the word is rastered for the page's size: called when the page is re-measured */
   invalidateWord: () => void;
 }
 
@@ -101,19 +101,44 @@ export function horizonAt(m: number, H: number, mobile: boolean): number {
   return Math.round((H * v) / 100);
 }
 
+/** A moment flips when the scroll reaches this far below the fixed horizon of its rule. */
+const FLIP = 0.45;
+/** The horizon glides from one moment's to the next over this much land height of scroll, ending at the flip. */
+const GLIDE = 0.9;
+
 export function createEvening(deps: EveningDeps): Evening {
   const { root, canvas, clock, clockEl, footEl, sections, navLinks, layout: L, rm, mobileQ } = deps;
 
   const horizonFor = (m: number): number => horizonAt(m, L.H, mobileQ.matches);
 
-  function setHorizon(m: number, force: boolean): void {
-    root.style.setProperty('--horizon', `var(--hz-${m})`);
-    const next = horizonFor(m);
-    if (next !== L.hz || force) {
-      L.hz = next;
-      L.landH = L.H - L.hz;
-      deps.invalidateWord();
+  // the moment for a scroll position: the last one whose flip the scroll has passed
+  function momentAt(sy: number): number {
+    let moment = 0;
+    L.tops.forEach((top, i) => {
+      if (sy >= top - L.landH0 * FLIP) moment = i;
+    });
+    return moment;
+  }
+
+  // the live horizon: a continuous value, blended between consecutive moments' horizons with a smoothstep over the
+  // 0.9 land heights of scroll before each flip, so the sky glides rather than steps. Reduced motion keeps the step.
+  function horizonAtScroll(sy: number, moment: number): number {
+    if (rm.matches) return horizonFor(moment);
+    let hz = horizonFor(0);
+    for (let i = 1; i < L.tops.length; i++) {
+      const flip = (L.tops[i] ?? 0) - L.landH0 * FLIP;
+      const t = smooth(sy, flip - L.landH0 * GLIDE, flip);
+      if (t <= 0) break;
+      hz += (horizonFor(i) - hz) * t;
     }
+    return Math.round(hz);
+  }
+
+  function setHorizon(px: number): void {
+    if (px === L.hz) return;
+    L.hz = px;
+    L.landH = L.H - px;
+    root.style.setProperty('--horizon', `${px}px`);
   }
 
   function measure(): void {
@@ -121,7 +146,6 @@ export function createEvening(deps: EveningDeps): Evening {
     L.H = window.innerHeight;
     L.hz0 = horizonFor(0);
     L.landH0 = L.H - L.hz0;
-    setHorizon(L.moment, true);
     L.dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(L.W * L.dpr);
     canvas.height = Math.round(L.H * L.dpr);
@@ -136,8 +160,12 @@ export function createEvening(deps: EveningDeps): Evening {
     L.docEnd = Math.max(1, root.scrollHeight - L.H);
     L.nightTop = Math.max(1, L.tops[4] ?? 0);
     root.style.setProperty('--night-y', `${L.nightTop}px`);
+    L.sy = sy0;
+    L.moment = momentAt(sy0);
+    L.hz = -1;
+    setHorizon(horizonAtScroll(sy0, L.moment));
     L.perchLift = cssNum('--perch-lift', 2);
-    // the clock's corner is a bird-free zone: its box plus a margin, as a repulsor like the pointer
+    // the clock's corner: its box plus a margin, a gentle repulsor like the pointer
     const cr = clockEl.getBoundingClientRect();
     const zone = cssNum('--clock-zone', 24);
     L.clockZone = {
@@ -154,10 +182,7 @@ export function createEvening(deps: EveningDeps): Evening {
 
   function evening(): void {
     L.sy = window.scrollY;
-    let moment = 0;
-    L.tops.forEach((top, i) => {
-      if (L.sy >= top - L.landH0 * 0.45) moment = i;
-    });
+    const moment = momentAt(L.sy);
     L.moment = moment;
     const sun = rm.matches ? (STILL_SUN[moment] ?? 0) : clamp(1 - L.sy / L.nightTop, 0, 1);
     L.sun = sun;
@@ -178,8 +203,8 @@ export function createEvening(deps: EveningDeps): Evening {
         if (i === moment) a.setAttribute('aria-current', 'true');
         else a.removeAttribute('aria-current');
       });
-      setHorizon(moment, false);
     }
+    setHorizon(horizonAtScroll(L.sy, moment));
   }
 
   return { horizonFor, measure, evening };

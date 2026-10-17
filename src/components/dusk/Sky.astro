@@ -107,7 +107,6 @@
     z-index: 3;
     overflow: hidden;
     pointer-events: none;
-    transition: height var(--dur-horizon) var(--ease);
     background: var(--sky-bg);
   }
   /* the sky's top edge darkens a little so the mono corners read on the bright sky; part of the sky, not a bar */
@@ -223,7 +222,6 @@
     z-index: 2;
     pointer-events: none;
     background: var(--base-bg);
-    transition: top var(--dur-horizon) var(--ease);
   }
   .base::after {
     content: '';
@@ -387,6 +385,5 @@
     bottom: 0;
     z-index: 0;
     background: var(--color-land);
-    transition: top var(--dur-horizon) var(--ease);
   }
 </style>

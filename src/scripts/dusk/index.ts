@@ -1,6 +1,6 @@
 import { drawDotMatrix } from '@/scripts/dusk/dots';
 import { createEvening, createLayout, horizonAt, type Presence } from '@/scripts/dusk/evening';
-import { createFlock } from '@/scripts/dusk/flock';
+import { createFlock, type RoostMill } from '@/scripts/dusk/flock';
 import { createMoon, placeMoon } from '@/scripts/dusk/moon';
 import { createNight } from '@/scripts/dusk/night';
 import { drawReeds } from '@/scripts/dusk/reeds';
@@ -13,9 +13,9 @@ function find<T extends Element>(selector: string, type: new () => T): T | null 
 }
 
 /**
- * Wires the whole evening: the sun and clock, the horizon per moment, the flock, the dot numerals,
- * the reeds, the night sky and the moon. Queries the DOM once and does nothing when a piece of the
- * page is missing.
+ * Wires the whole evening: the sun and clock, the horizon that glides with the scroll, the flock,
+ * the dot numerals, the reeds, the night sky and the moon. Queries the DOM once and does nothing
+ * when a piece of the page is missing.
  */
 export function initDusk(): void {
   const root = document.documentElement;
@@ -35,6 +35,16 @@ export function initDusk(): void {
   const dotCanvases = [...document.querySelectorAll('canvas.dots')].filter(
     (c): c is HTMLCanvasElement => c instanceof HTMLCanvasElement,
   );
+  // the mills the flock roosts on, the big one first; their sails' rotations are the ones in Sky.astro
+  const mills: RoostMill[] = [];
+  for (const [selector, big, rot] of [
+    ['.mill-big', true, 22],
+    ['.mill-s1', false, -15],
+    ['.mill-s2', false, 40],
+  ] as const) {
+    const el = document.querySelector(selector);
+    if (el) mills.push({ el, big, rot });
+  }
   const roostSection = sections[2];
   if (
     !canvas ||
@@ -58,7 +68,7 @@ export function initDusk(): void {
   const mobileQ = window.matchMedia('(max-width: 767px)');
   const presence: Presence = { hidden: document.hidden, onscreen: true };
   const layout = createLayout();
-  const flock = createFlock({ ctx, layout, presence, rm, mobileQ, wires, roostSection });
+  const flock = createFlock({ ctx, layout, presence, rm, mobileQ, wires, roostSection, mills });
   const ev = createEvening({
     root,
     layout,
@@ -98,7 +108,6 @@ export function initDusk(): void {
       });
     } else {
       if (jumped) flock.settle();
-      flock.wake(5000);
       moon.wake(300);
     }
   }
@@ -111,12 +120,12 @@ export function initDusk(): void {
       moon.place();
     } else {
       flock.seedIfFresh();
-      flock.wake(3000);
+      flock.run();
       moon.wake(300);
     }
   }
 
-  // the nav glides to a moment; everything else scrolls instantly so the snap stops are exact
+  // the nav glides to a moment; the page itself scrolls freely
   for (const a of navLinks) {
     a.addEventListener('click', (e) => {
       const href = a.getAttribute('href');
@@ -134,7 +143,6 @@ export function initDusk(): void {
     'pointermove',
     (e) => {
       flock.pointer(e.clientX, e.clientY);
-      if (!rm.matches) flock.wake(2500);
     },
     { passive: true },
   );
@@ -147,7 +155,7 @@ export function initDusk(): void {
       flock.cancel();
       moon.cancel();
     } else {
-      flock.wake(2000);
+      flock.run();
       moon.wake(300);
     }
   });
@@ -157,7 +165,7 @@ export function initDusk(): void {
       if (!entry) return;
       presence.onscreen = entry.isIntersecting;
       if (presence.onscreen) {
-        flock.wake(1500);
+        flock.run();
         moon.wake(300);
       }
     }).observe(canvas);
@@ -179,7 +187,7 @@ export function initDusk(): void {
   if (rm.matches) flock.still();
   else {
     flock.draw();
-    flock.wake(6000);
+    flock.run();
   }
   if ('fonts' in document) {
     // the word is rastered in the display face: once it arrives, re-raster and move the resting E birds onto it
@@ -193,7 +201,6 @@ export function initDusk(): void {
         flock.snapEarly();
         moon.place();
         if (rm.matches) flock.still();
-        else flock.wake(1500);
       })
       .catch(() => undefined);
   }
