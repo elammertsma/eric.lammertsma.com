@@ -1,10 +1,11 @@
 import { drawDotMatrix } from '@/scripts/dusk/dots';
 import { createEvening, createLayout, horizonAt, type Presence } from '@/scripts/dusk/evening';
 import { createFlock } from '@/scripts/dusk/flock';
-import { createMoon, placeMoon } from '@/scripts/dusk/moon';
+import { createMoon, drawMoon, placeMoon } from '@/scripts/dusk/moon';
 import { createNight } from '@/scripts/dusk/night';
 import { drawReeds } from '@/scripts/dusk/reeds';
-import { cssText } from '@/scripts/dusk/util';
+import { createTwinkle } from '@/scripts/dusk/twinkle';
+import { cssText, smooth } from '@/scripts/dusk/util';
 
 /** The first element matching `selector` when it is a `type`, else null. */
 function find<T extends Element>(selector: string, type: new () => T): T | null {
@@ -77,13 +78,56 @@ export function initDusk(): void {
   const litColor = cssText('--color-lit', '#ffa640');
   const glow = cssText('--c-bloom', 'rgba(255,166,64,.6)');
 
-  // what is drawn once per layout: the reeds, the numerals, the constellation and the star field
+  // the constellation draws in as the night arrives: once the moment turns and the chart fades in, the line draws from
+  // the first week to the last over DRAW_MS and each star lights as the line reaches it. Scrolling back before the night
+  // clears it, so it draws again on the way down. (Not scroll-driven: the night's stop sits so close to where the moment
+  // turns, 82px at 1440x900 and 37px on a phone, that a scroll-driven draw would be over before the chart was visible.)
+  // Reduced motion: drawn whole from the night on.
+  const DRAW_MS = 1800;
+  let drawRaf = 0;
+  let drawStart = 0;
+  let drawn = false;
+  function drawFrame(now: number): void {
+    drawRaf = 0;
+    const p = smooth(now - drawStart, 0, DRAW_MS);
+    night.drawTo(p);
+    if (p < 1) drawRaf = requestAnimationFrame(drawFrame);
+  }
+  function drawNight(): void {
+    if (layout.moment >= 4) {
+      if (drawn) return;
+      drawn = true;
+      if (rm.matches) {
+        night.drawTo(1);
+        return;
+      }
+      drawStart = performance.now();
+      if (!drawRaf) drawRaf = requestAnimationFrame(drawFrame);
+    } else if (drawn) {
+      drawn = false;
+      if (drawRaf) {
+        cancelAnimationFrame(drawRaf);
+        drawRaf = 0;
+      }
+      night.drawTo(0);
+    }
+  }
+
+  // the twinkle runs while the stars are out (the windows moment on), the tab is visible and motion is allowed
+  const twinkle = createTwinkle(fieldSvg, chartSvg);
+  function syncTwinkle(): void {
+    if (layout.moment >= 3 && !presence.hidden && !rm.matches) twinkle.start();
+    else twinkle.stop();
+  }
+
+  // what is drawn once per layout: the reeds, the numerals, the constellation, the star field and the moon's disc
   const drawStatic = (): void => {
     drawReeds(reedsEl, layout.W);
     drawDotMatrix(dotCanvases, litColor, glow);
     const nightLayout = { width: layout.W, hz4: ev.horizonFor(4), mobile: mobileQ.matches };
     night.chart(nightLayout);
     night.field(nightLayout);
+    drawMoon(sky);
   };
 
   let prevSy = window.scrollY;
@@ -92,6 +136,8 @@ export function initDusk(): void {
     const jumped = Math.abs(window.scrollY - prevSy) > layout.H * 0.6;
     prevSy = window.scrollY;
     ev.evening();
+    drawNight();
+    syncTwinkle();
     if (rm.matches) {
       flock.stillSoon(() => {
         moon.place();
@@ -106,6 +152,8 @@ export function initDusk(): void {
     ev.measure();
     ev.evening();
     drawStatic();
+    drawNight();
+    syncTwinkle();
     if (rm.matches) {
       flock.still();
       moon.place();
@@ -150,6 +198,7 @@ export function initDusk(): void {
       flock.wake(2000);
       moon.wake(300);
     }
+    syncTwinkle();
   });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((entries) => {
@@ -176,6 +225,8 @@ export function initDusk(): void {
   ev.evening();
   drawStatic();
   moon.place();
+  drawNight();
+  syncTwinkle();
   if (rm.matches) flock.still();
   else {
     flock.draw();
@@ -232,7 +283,9 @@ export function initNight(): void {
     const nightLayout = { width: W, hz4: horizonAt(4, H, mobile), mobile };
     night.chart(nightLayout);
     night.field(nightLayout);
+    night.drawTo(1);
     placeMoon(sky, 1, W, horizonAt(5, H, mobile));
+    drawMoon(sky);
   };
   draw();
   window.addEventListener('resize', draw, { passive: true });

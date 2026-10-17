@@ -24,8 +24,10 @@
       <b>95 → 2,964</b>
     </p>
   </div>
-  <!-- the moon, under the mills and reeds so it rises from behind the land; placed by script -->
+  <!-- the moon, under the mills and reeds so it rises from behind the land; placed by script, its disc drawn by script on a canvas -->
   <div class="luna"></div>
+  <!-- the last light on the reed tips at golden hour: one faint warm strip behind the reeds -->
+  <div class="backlight"></div>
   <!-- the big mill: a tapered body, cap, tail pole and hub; one latticed sail used four times on thin spars -->
   <svg class="mill mill-big" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -37,6 +39,33 @@
           <feMergeNode in="SourceGraphic"></feMergeNode>
         </feMerge>
       </filter>
+      <!-- the rim lights on the body: a soft blur for the sun's, and two masks that fade across the body's centre line so each light wraps the cap instead of stopping at it -->
+      <filter id="rim-blur" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="1.2"></feGaussianBlur>
+      </filter>
+      <linearGradient id="rim-sun-g" gradientUnits="userSpaceOnUse" x1="50" y1="0" x2="70" y2="0">
+        <stop offset="0" stop-color="#fff"></stop>
+        <stop offset="1" stop-color="#000"></stop>
+      </linearGradient>
+      <linearGradient id="rim-moon-g" gradientUnits="userSpaceOnUse" x1="52" y1="0" x2="68" y2="0">
+        <stop offset="0" stop-color="#000"></stop>
+        <stop offset="1" stop-color="#fff"></stop>
+      </linearGradient>
+      <mask id="rim-sun-m" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="140">
+        <rect x="0" y="0" width="120" height="140" fill="url(#rim-sun-g)"></rect>
+      </mask>
+      <mask id="rim-moon-m" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="140">
+        <rect x="0" y="0" width="120" height="140" fill="url(#rim-moon-g)"></rect>
+      </mask>
+      <!-- the lit windows' glow on the body, kept to the body -->
+      <clipPath id="mill-body-clip">
+        <use href="#mill-trunk"></use>
+        <use href="#mill-cap"></use>
+      </clipPath>
+      <radialGradient id="window-glow" gradientUnits="userSpaceOnUse" cx="60" cy="108" r="30">
+        <stop offset="0" stop-color="#ffa640"></stop>
+        <stop offset="1" stop-color="#ffa640" stop-opacity="0"></stop>
+      </radialGradient>
       <g id="sail">
         <rect x="-1" y="-64" width="2" height="64"></rect>
         <rect x="1" y="-61" width="2" height="43"></rect>
@@ -51,8 +80,22 @@
         <polygon points="1,-16 10,-16 8.4,-54 1,-54"></polygon>
       </g>
     </defs>
-    <polygon points="45,140 75,140 68,80 52,80"></polygon>
-    <path d="M49.5 81 C50 67 70 67 70.5 81 Z"></path>
+    <g id="mill-body">
+      <polygon id="mill-trunk" points="45,140 75,140 68,80 52,80"></polygon>
+      <path id="mill-cap" d="M49.5 81 C50 67 70 67 70.5 81 Z"></path>
+    </g>
+    <!-- on the body, under the pole, the sails and the lights: the windows' glow at night, the sun's soft warm rim on the left as it sets, the moon's thin hard rim on the right as it rises -->
+    <rect
+      class="glow"
+      x="40"
+      y="78"
+      width="40"
+      height="62"
+      fill="url(#window-glow)"
+      clip-path="url(#mill-body-clip)"
+    ></rect>
+    <use class="rim rim-sun" href="#mill-body" mask="url(#rim-sun-m)" filter="url(#rim-blur)"></use>
+    <use class="rim rim-moon" href="#mill-body" mask="url(#rim-moon-m)"></use>
     <path d="M66 79 L93 136" stroke-width="1.6" stroke-linecap="round"></path>
     <path d="M26 140 Q60 131 94 140 Z"></path>
     <g transform="translate(60 73) rotate(22)">
@@ -80,6 +123,10 @@
       <use href="#sail-s" transform="rotate(270)"></use>
     </g>
     <circle cx="60" cy="75" r="3"></circle>
+    <g class="lights" filter="url(#led)">
+      <rect x="54.4" y="100" width="3.8" height="5.6"></rect>
+      <rect x="61.8" y="100" width="3.8" height="5.6"></rect>
+    </g>
   </svg>
   <svg class="mill mill-s2" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
     <polygon points="46,140 74,140 68,82 52,82"></polygon>
@@ -93,6 +140,9 @@
       <use href="#sail-s" transform="rotate(270)"></use>
     </g>
     <circle cx="60" cy="75" r="3"></circle>
+    <g class="lights" filter="url(#led)">
+      <rect x="58.1" y="100" width="3.8" height="5.6"></rect>
+    </g>
   </svg>
   <svg class="reeds" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"></svg>
   <div class="caustic"></div>
@@ -193,6 +243,33 @@
   html:is([data-moment='3'], [data-moment='4'], [data-moment='5']) .lights {
     opacity: 1;
   }
+  /* the lit windows cast a faint warm glow on the body, on the same cue as the lights */
+  .mill .glow {
+    opacity: 0;
+    transition: opacity var(--dur-lights) var(--ease);
+  }
+  html:is([data-moment='3'], [data-moment='4'], [data-moment='5']) .mill .glow {
+    opacity: 0.08;
+  }
+  /* the body's edge lights: a soft warm rim on the left while the sun is up, a thin hard pale rim on the right once the moon is */
+  .mill .rim {
+    fill: none;
+  }
+  .mill .rim-sun {
+    stroke: var(--c-gh-h);
+    stroke-width: 3;
+    opacity: calc(var(--lit) * 0.9);
+  }
+  .mill .rim-moon {
+    stroke: var(--color-hover);
+    stroke-width: 1;
+    opacity: var(--luna-up);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mill .glow {
+      transition: none;
+    }
+  }
   /* the reeds: one irregular silhouette the full viewport wide, drawn by script at load, never a repeating tile */
   .reeds {
     position: absolute;
@@ -203,6 +280,17 @@
     z-index: 4;
     fill: var(--color-sil);
     display: block;
+  }
+  /* at golden hour the reed tips catch the last light: a 6px warm strip behind them (the reeds stay silhouettes), gone with the sun */
+  .backlight {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--reeds-h) * 0.4);
+    height: 6px;
+    z-index: 1;
+    opacity: calc(var(--lit) * 0.5);
+    background: linear-gradient(to top, transparent, var(--color-hover) 50%, transparent);
   }
   @media (max-width: 767px) {
     /* the night sky on a phone belongs to the data; the mill returns, windows lit, for the moon */
@@ -235,16 +323,18 @@
     background: linear-gradient(to bottom, var(--color-land), transparent);
   }
 
-  /* the night sky: a field of background stars across the whole sky, and the constellation (the chart).
-     The field dims within --luna-dim-w of the moon's rim (the mask follows the moon). */
+  /* the night sky: a field of background stars across the whole sky, and the constellation (the chart). Both are anchored
+     to the horizon, not the sky's top, so when the last sky settles lower the stars ride up with the land instead of sinking
+     behind it; the field keeps the night sky's full height and the sky's overflow clips its top. The field comes out with
+     the sun model: the first stars late in the dusk (--sun under 0.4), all of them at night. It dims within --luna-dim-w of
+     the moon's rim (the mask follows the moon). */
   .field {
     position: absolute;
-    inset: 0;
+    inset: auto 0 0 0;
     z-index: 1;
     width: 100%;
-    height: 100%;
-    opacity: 0;
-    transition: opacity var(--dur-stars) var(--ease);
+    height: var(--hz-4);
+    opacity: clamp(0, calc((0.4 - var(--sun)) / 0.4), 1);
     -webkit-mask-image: var(--moon-mask);
     mask-image: var(--moon-mask);
   }
@@ -254,19 +344,13 @@
   .field circle.warm {
     fill: var(--color-star-2);
   }
-  /* the first stars come out while the windows are lit */
-  html[data-moment='3'] .field {
-    opacity: 0.45;
-  }
-  html:is([data-moment='4'], [data-moment='5']) .field {
-    opacity: 1;
-  }
   /* the chart box is sized for the night horizon and does not follow the sky's height, so the constellation never rescales */
   .stars {
     position: absolute;
     left: var(--chart-side);
     right: var(--chart-side);
-    top: var(--chart-top);
+    top: auto;
+    bottom: var(--chart-bottom);
     height: calc(var(--hz-4) - var(--chart-top) - var(--chart-bottom));
     z-index: 1;
     opacity: 0;
@@ -321,8 +405,9 @@
     }
   }
 
-  /* the moon: a plain pale disc at three quarters, a soft radial halo around it, anchored to the live horizon so it rises from
-     behind the land (the sky clips it) and rides with the horizon as the last sky settles. Under the mills and reeds. */
+  /* the moon: a waxing gibbous lit from the left, drawn once by script on a canvas, with a soft radial halo around it,
+     anchored to the live horizon so it rises from behind the land (the sky clips it) and rides with the horizon as the last
+     sky settles. Under the mills and reeds. */
   .luna {
     position: absolute;
     left: 0;
@@ -346,24 +431,15 @@
       transparent 68%
     );
   }
-  /* a lit body, not a sticker: limb darkening toward the edge, a soft terminator on the left, three crisp faint maria */
-  .luna::after {
-    content: '';
+  /* the disc itself (limb darkening, soft maria, a crisp left limb, the terminator on the right) is painted by src/scripts/dusk/moon.ts */
+  .luna canvas {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
     border-radius: 50%;
     opacity: var(--luna-a);
-    background:
-      radial-gradient(ellipse 15% 13% at 60% 34%, rgb(2 6 24 / 0.1) 0 72%, transparent 100%),
-      radial-gradient(ellipse 11% 10% at 41% 62%, rgb(2 6 24 / 0.08) 0 70%, transparent 100%),
-      radial-gradient(ellipse 8% 7% at 67% 61%, rgb(2 6 24 / 0.07) 0 70%, transparent 100%),
-      radial-gradient(circle at 18% 50%, var(--luna-shade), transparent 58%),
-      radial-gradient(
-        circle at 44% 42%,
-        var(--color-hover) 0%,
-        var(--color-hover) 46%,
-        var(--c-luna-limb) 100%
-      );
   }
   /* its light on the land: one faint wash on the reed line under the moon */
   .caustic {
