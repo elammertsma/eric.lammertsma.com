@@ -80,8 +80,6 @@ export interface EveningDeps extends EveningElements {
   layout: Layout;
   rm: MediaQueryList;
   mobileQ: MediaQueryList;
-  /** the word is rastered for the page's size: called when the page is re-measured */
-  invalidateWord: () => void;
 }
 
 export interface Evening {
@@ -177,7 +175,6 @@ export function createEvening(deps: EveningDeps): Evening {
       rgt: cr.right + zone,
       b: cr.bottom + zone,
     };
-    deps.invalidateWord();
   }
 
   function evening(): void {
