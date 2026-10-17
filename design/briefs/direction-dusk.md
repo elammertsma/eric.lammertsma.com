@@ -58,10 +58,13 @@ top-right corner ("17:42 · Kinderdijk") advances with scroll. Moments, in order
 1. Golden hour: the name, the role line (Head of Product · Product-led growth · AI-native) as a
    mono string right-aligned on the name's baseline like the resume header, and the summary
    sentence; the sun is half-set, left of center on the horizon.
-2. Dusk: the murmuration arrives from the top right and condenses into the word "Eric" over the
-   horizon, then relaxes; on the land, three numbers set as dot-matrix numerals (15+ years · 15M+
-   monthly users · 2 acquired startups) with mono captions, the birds' dots and the numerals' dots
-   the same particles.
+2. Dusk: the murmuration, which arrived from the right at golden hour, swirls over the mills as a
+   true murmuration (a dense core with thin edges, a slow pulse of contraction and expansion, waves
+   of turning that run through the body, banking birds; the pointer or a finger is a predator it
+   flees and closes around) and sinks lower as the light goes; it forms no word (decided by the
+   owner 2026-10-17: the name stays in type, the roost is the signature). On the land, three
+   numbers set as dot-matrix numerals (15+ years · 15M+ monthly users · 2 acquired startups) with
+   mono captions.
 3. Roost: the experience ledger (Independent, Tilig, Pixplicity, CrimsonBase, from
    content-brief.md), bird-free text; the flock settles onto the hairlines between entries and
    perches there as recognisable starling silhouettes, 10–14px, each its own size and facing,
@@ -122,13 +125,15 @@ Signature moves (visible in the first screenshot):
 1. A hard horizon line at 62% with the sun half-set on it, left of center, and the name standing on
    the land directly under the reeds (the long shadow was dropped in Deliver: on flat slate land
    it was invisible, dead code).
-2. The murmuration mid-arrival in the sky, pouring in from the top right, with a few lit orange
-   birds among the dark ones.
+2. The murmuration mid-arrival in the sky, pouring in from the right in undulating lobes, with a
+   few lit orange birds among the dark ones; it never spells anything.
 3. The resume header rhythm on screen: the mono role line right-aligned on the name's baseline,
    an orange mono eyebrow on a hairline beneath, and the mono time stamp in the sky's corner.
 
 Never: a purple-to-blue CSS gradient as a brand backdrop; gradient text; any glass or blur panel;
-birds that swirl over text someone is reading; a flock that spells more than one word.
+birds that swirl over text someone is reading; a flock that spells anything (the word was tried
+through five rounds and dropped by the owner); scroll snapping (dropped by the owner: it landed
+mid-list and made a section unreadable; the horizon follows scroll continuously instead).
 
 Build prompt (for the implementer):
 "Build the Dusk homepage for eric.lammertsma.com as one standalone HTML file. One evening at

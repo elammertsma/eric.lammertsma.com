@@ -258,6 +258,11 @@ The owner's judgment on the preview of PR #3, verbatim in substance, and what ea
     right that follows the moon. → Two rim layers on the big mill driven by --lit and --luna-up; a
     warm backlight on the reed tips at golden hour; the lit windows glow faintly on the body.
 
+Owner's decisions on the two questions (2026-10-17): keep the 2D flock and iterate on it (banking
+turns, a dense core with thin edges, a murmuration pulse) rather than embed the Three.js sim; and
+the flock forms nothing: a true murmuration that reacts to the pointer as to a predator, then the
+roost is the signature. The name stays in type. The word-writing machinery is removed.
+
 ## Open questions
 
 Next iteration, from the final round on the built site (three fresh critics, 2026-10-16), in the
