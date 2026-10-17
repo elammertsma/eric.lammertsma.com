@@ -821,6 +821,8 @@ export function createFlock({
     const far = W * STRAY_AT;
     const { x: czx, y: czy, r: czr } = layout.clockZone;
     const czr2 = czr * czr;
+    const { x: nzx, y: nzy, r: nzr } = layout.navZone;
+    const nzr2 = nzr * nzr;
     const since = tNow - roostT0;
     if (roost === 0 && tNow >= kickT) kick();
     let gx = 0;
@@ -993,6 +995,15 @@ export function createFlock({
         const f = ((1 - Math.sqrt(kd2) / czr) * 300) / Math.sqrt(kd2 + 1);
         fx += kx * f;
         fy += ky * f;
+      }
+      // and the nav's corner, the same way
+      const nx = b.x - nzx;
+      const ny = b.y - nzy;
+      const nd2 = nx * nx + ny * ny;
+      if (nd2 < nzr2) {
+        const f = ((1 - Math.sqrt(nd2) / nzr) * 300) / Math.sqrt(nd2 + 1);
+        fx += nx * f;
+        fy += ny * f;
       }
       // wander
       if (!landing) {

@@ -24,6 +24,7 @@ export function initDusk(): void {
   const ctx = canvas?.getContext('2d', { alpha: true });
   const clock = document.getElementById('clock');
   const clockEl = document.querySelector('.clock');
+  const navEl = document.querySelector('.moments');
   const sky = find('.sky', HTMLElement);
   const footEl = document.querySelector('footer');
   const reedsEl = find('.reeds', SVGSVGElement);
@@ -51,6 +52,7 @@ export function initDusk(): void {
     !ctx ||
     !clock ||
     !clockEl ||
+    !navEl ||
     !sky ||
     !footEl ||
     !reedsEl ||
@@ -74,6 +76,7 @@ export function initDusk(): void {
     canvas,
     clock,
     clockEl,
+    navEl,
     footEl,
     sections,
     navLinks,

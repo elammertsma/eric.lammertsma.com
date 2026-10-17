@@ -100,8 +100,9 @@ export function createNight(els: NightElements): Night {
     // the stars are sized like stars, in a band above the field's (0.6 to 1.5px), seeded so the sky is the same on every
     // load and loosely ordered by value so the big days still read larger; their brightness varies a little too
     const rnd = seededRandom(9021);
-    const rLo = m ? 2.4 : 2.2;
-    const rHi = m ? 3.4 : 3.6;
+    // on a phone 108 stars sit 2.8px apart, so they stay small there (still above the field's 0.6 to 1.5)
+    const rLo = m ? 1.5 : 2.2;
+    const rHi = m ? 2.3 : 3.6;
     const nodes = daily.map((p, i) => ({
       x: (i / (n - 1)) * w,
       y: axisY - 30 - ((p.value - lo) / rise) * span,

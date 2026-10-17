@@ -30,6 +30,8 @@ export interface Layout {
   docEnd: number;
   perchLift: number;
   clockZone: ClockZone;
+  /** the nav's corner, kept mostly clear the same way */
+  navZone: ClockZone;
   sy: number;
   sun: number;
   moment: number;
@@ -55,6 +57,7 @@ export function createLayout(): Layout {
     docEnd: 1,
     perchLift: 2,
     clockZone: { x: -1e4, y: -1e4, r: 0, l: 0, t: 0, rgt: 0, b: 0 },
+    navZone: { x: -1e4, y: -1e4, r: 0, l: 0, t: 0, rgt: 0, b: 0 },
     sy: 0,
     sun: 1,
     moment: 0,
@@ -69,6 +72,8 @@ export interface EveningElements {
   clock: HTMLElement;
   /** `.clock`: the corner the birds keep mostly clear of */
   clockEl: Element;
+  /** `.moments`: the nav, the other corner they keep mostly clear of */
+  navEl: Element;
   footEl: HTMLElement;
   /** `section[data-moment]`, in order */
   sections: Element[];
@@ -105,7 +110,19 @@ const FLIP = 0.45;
 const GLIDE = 0.9;
 
 export function createEvening(deps: EveningDeps): Evening {
-  const { root, canvas, clock, clockEl, footEl, sections, navLinks, layout: L, rm, mobileQ } = deps;
+  const {
+    root,
+    canvas,
+    clock,
+    clockEl,
+    navEl,
+    footEl,
+    sections,
+    navLinks,
+    layout: L,
+    rm,
+    mobileQ,
+  } = deps;
 
   const horizonFor = (m: number): number => horizonAt(m, L.H, mobileQ.matches);
 
@@ -164,17 +181,21 @@ export function createEvening(deps: EveningDeps): Evening {
     setHorizon(horizonAtScroll(sy0, L.moment));
     L.perchLift = cssNum('--perch-lift', 2);
     // the clock's corner: its box plus a margin, a gentle repulsor like the pointer
-    const cr = clockEl.getBoundingClientRect();
     const zone = cssNum('--clock-zone', 24);
-    L.clockZone = {
-      x: (cr.left + cr.right) / 2,
-      y: (cr.top + cr.bottom) / 2,
-      r: Math.hypot(cr.width, cr.height) / 2 + zone,
-      l: cr.left - zone,
-      t: cr.top - zone,
-      rgt: cr.right + zone,
-      b: cr.bottom + zone,
+    const zoneOf = (el: Element): ClockZone => {
+      const cr = el.getBoundingClientRect();
+      return {
+        x: (cr.left + cr.right) / 2,
+        y: (cr.top + cr.bottom) / 2,
+        r: Math.hypot(cr.width, cr.height) / 2 + zone,
+        l: cr.left - zone,
+        t: cr.top - zone,
+        rgt: cr.right + zone,
+        b: cr.bottom + zone,
+      };
     };
+    L.clockZone = zoneOf(clockEl);
+    L.navZone = zoneOf(navEl);
   }
 
   function evening(): void {
