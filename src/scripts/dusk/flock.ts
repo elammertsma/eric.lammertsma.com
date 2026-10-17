@@ -198,25 +198,21 @@ const STREAM_AMP = 0.06;
 const STREAM_RATE = 0.16;
 const TAU = Math.PI * 2;
 /**
- * The attractor's wander: three sines in x and three in y, each a period in seconds (incommensurate, so the path never
- * repeats), an amplitude as a share of the viewport's width or the sky's height, and a phase.
+ * The target the murmuration follows: a point that flies at a constant speed (px/s) and turns at a rate that is itself
+ * a slow random walk, bounded (rad/s) and relaxing toward 0 so straight runs happen; near a bound of its range the turn
+ * is biased inward (rad/s² at the bound itself), so it arcs away rather than doubling back.
  */
-type Sine = readonly [period: number, amp: number, phase: number];
-const WANDER_X: readonly Sine[] = [
-  [13.7, 0.1, 0],
-  [21.3, 0.06, 1.7],
-  [9.1, 0.03, 4.1],
-];
-const WANDER_Y: readonly Sine[] = [
-  [11.3, 0.05, 0.8],
-  [17.9, 0.03, 2.9],
-  [23, 0.015, 5.3],
-];
+const TARGET_SP = 70;
+const TARGET_SP_M = 55;
+const TURN_MAX = 0.5;
+const TURN_WALK = 0.4;
+const TURN_RELAX = 0.3;
+const TURN_STEER = 1.5;
 /** the murmuration's breath: the separation radius and the cohesion weight swing together by this share, on this period */
 const PULSE_T = 8.5;
 const PULSE_AMP = 0.3;
 /**
- * the attractor's pull, px/s²: level beyond ATTRACT_R, so a body circling it at full speed keeps a tight orbit, and
+ * the target's pull, px/s²: level beyond ATTRACT_R, so a body circling it at full speed keeps a tight orbit, and
  * easing off inside; about what the arriving band's place pulls with
  */
 const ATTRACT = 120;
@@ -228,11 +224,19 @@ const FRINGE_N = 3;
 const CORE_N = 8;
 /** the turning wave: every 2 to 5 s a core bird and its cell veer by this much, px/s, sideways */
 const KICK = 90;
-/** the falcon: birds flee hard within FALCON_R; within THREAT_R the flock closes and aligns for a second */
-const FALCON_R = 150;
-const THREAT_R = 300;
+/** the falcon: birds flee within FALCON_R; within THREAT_R the flock closes and aligns for a second */
+const FALCON_R = 70;
+const THREAT_R = 140;
 /** a finger's touch is the falcon for this long */
 const TOUCH_S = 1.5;
+/** the roost's flight speed, px/s: a bird flies to its perch however far it is, never faster */
+const ROOST_SP = 170;
+const ROOST_SP_M = 130;
+/** off screen is allowed; past this share of the width outside the viewport a straggler is drawn back, px/s² a px */
+const STRAY_AT = 0.25;
+const STRAY_K = 0.5;
+/** the neighbour grid reaches this share of the width beyond the viewport at the sides and above */
+const GRID_MAR = 0.3;
 
 /**
  * The boids: a stream that pours in from the right and flies as a murmuration over the sky until, at the roost, it
@@ -286,10 +290,14 @@ export function createFlock({
     });
   }
 
-  // the murmuration: the attractor it drifts after, where the stream enters, the stream's normal (the band's slow wave
-  // runs across it), the body's centre last frame, when the flock was seeded, and the next turning wave
+  // the murmuration: the target it follows (its place, heading and turn rate, and the seeded random its turn walks
+  // on), where the stream enters, the stream's normal (the band's slow wave runs across it), the body's centre last
+  // frame, when the flock was seeded, and the next turning wave
   let atX = 0;
   let atY = 0;
+  let atH = Math.PI;
+  let atTurn = 0;
+  let trnd = seededRandom(2718);
   let streamX0 = 0;
   let streamY0 = 0;
   let snx = 0;
@@ -339,17 +347,70 @@ export function createFlock({
     millCx = r && r.width > 0 ? (r.left + r.right) / 2 : layout.W * 0.4;
   }
 
-  // the attractor: a point that wanders the sky on slow sines, its mean above and to the right of the big mill and
-  // sinking toward the horizon as the sun sets (from 40% of the sky's height at golden hour to 65% by --sun 0.4),
-  // kept in the sky's upper 70% and the middle 80% of the width
-  function attract(): void {
+  // the target, at the seeding: above and to the right of the big mill, heading left into the sky, flying straight
+  function placeTarget(): void {
+    trnd = seededRandom(2718);
+    atX = millCx + layout.W * 0.13;
+    atY = layout.hz * 0.4;
+    atH = Math.PI + (trnd() - 0.5) * 0.5;
+    atTurn = 0;
+  }
+
+  // the target flies on: at a constant speed, turning at a rate that random-walks slowly and relaxes toward 0, so it
+  // traces long curves, loops and figures across the whole sky and runs straight now and then, never reversing. Its
+  // range is the sky from -10% to 110% of the width (the full width on a phone, where the body is a third of it and
+  // would otherwise be gone for seconds at a time) and from a fifth of the sky's live height (so the body, which
+  // spreads above it, is never wholly over the top) down to 85% of it, the top sinking as the sun sets (to 40% of the
+  // sky by --sun 0.4) so the body gathers low over the reeds before the roost.
+  // Within a margin of a bound the turn is biased inward over a few seconds, a soft steer into a wide arc, not a
+  // bounce; the bounds sum to one inward vector, so a corner never cancels itself.
+  function steerTarget(dt: number): void {
     const { W, hz, sun } = layout;
-    let x = millCx + W * 0.13;
-    let y = hz * clamp(0.4 + (1 - sun) * (0.25 / 0.6), 0.4, 0.65);
-    for (const [p, a, ph] of WANDER_X) x += W * a * Math.sin((tNow * TAU) / p + ph);
-    for (const [p, a, ph] of WANDER_Y) y += hz * a * Math.sin((tNow * TAU) / p + ph);
-    atX = clamp(x, W * 0.1, W * 0.9);
-    atY = clamp(y, hz * 0.3, hz * 0.7);
+    const m = mobileQ.matches;
+    const sp = m ? TARGET_SP_M : TARGET_SP;
+    const r = sp / TURN_MAX;
+    const xLo = m ? 0 : -0.1 * W;
+    const xHi = m ? W : 1.1 * W;
+    const yLo = hz * clamp((1 - sun) * (0.4 / 0.6), 0.2, 0.4);
+    const yHi = hz * 0.85;
+    const mx = Math.max((xHi - xLo) * 0.2, r * 1.4);
+    const my = Math.max((yHi - yLo) * 0.2, r * 1.4);
+    atTurn += (trnd() * 2 - 1) * TURN_WALK * Math.sqrt(dt);
+    atTurn -= atTurn * TURN_RELAX * dt;
+    let ix = 0;
+    let iy = 0;
+    const bound = (dist: number, margin: number, nx: number, ny: number): void => {
+      if (dist >= margin) return;
+      const d = Math.min(1.5, (margin - dist) / margin);
+      ix += nx * d;
+      iy += ny * d;
+    };
+    bound(atX - xLo, mx, 1, 0);
+    bound(xHi - atX, mx, -1, 0);
+    bound(atY - yLo, my, 0, 1);
+    bound(yHi - atY, my, 0, -1);
+    const il = Math.hypot(ix, iy);
+    if (il > 1e-6) {
+      const hx = Math.cos(atH);
+      const hy = Math.sin(atH);
+      // only while it heads out or along the bound: once it points 17° inside, the walk has it again
+      const out = clamp(0.3 - (hx * ix + hy * iy) / il, 0, 1.5);
+      if (out > 0) {
+        // which way round: the side of the heading the inside is on; head-on, the way it is already turning
+        const side = hx * iy - hy * ix;
+        const dir = side > 0 ? 1 : side < 0 ? -1 : atTurn >= 0 ? 1 : -1;
+        atTurn += dir * Math.min(1.5, il) * out * TURN_STEER * dt;
+      }
+    }
+    atTurn = clamp(atTurn, -TURN_MAX, TURN_MAX);
+    atH += atTurn * dt;
+    if (atH > TAU) atH -= TAU;
+    else if (atH < -TAU) atH += TAU;
+    atX += Math.cos(atH) * sp * dt;
+    atY += Math.sin(atH) * sp * dt;
+    // a resize can leave it far outside: never more than a margin beyond its range
+    atX = clamp(atX, xLo - mx, xHi + mx);
+    atY = clamp(atY, yLo - my, yHi + my);
   }
 
   function seed(): void {
@@ -371,10 +432,10 @@ export function createFlock({
     const { W, hz } = layout;
     const zone = layout.clockZone;
     millCentre();
-    attract();
+    placeTarget();
     cenX = atX;
     cenY = atY;
-    // the stream: it enters from the right, high in the sky, and runs to the attractor, where the murmuration gathers.
+    // the stream: it enters from the right, high in the sky, and runs to the target, where the murmuration gathers.
     // A third of it is already in the sky; the rest pours in over the first five seconds.
     streamX0 = W * 1.3;
     streamY0 = hz * 0.2;
@@ -495,7 +556,7 @@ export function createFlock({
   // the landscape's perches, from the live page: the reed bed along the full width, feet 2 to 6px above the horizon,
   // in dense clumps where the bed is thick and thinner between; the mills' sails and caps, from their boxes. Seeded,
   // so a resize re-lays the same bed. Heights are kept above the horizon, so the slots ride with the sky. The big
-  // mill's centre is re-measured here too, for the attractor.
+  // mill's centre is re-measured here too, for the target's seeding.
   function layoutRoosts(): void {
     const { W } = layout;
     const rnd = seededRandom(1717);
@@ -572,16 +633,19 @@ export function createFlock({
     }
   }
 
+  // the grid reaches GRID_MAR of the width beyond the viewport at the sides and above, where birds may fly; anything
+  // farther out is clamped into the edge cells
   function buildGrid(): void {
     const { W, H } = layout;
-    const cols = Math.ceil(W / CELL) + 2;
-    const rows = Math.ceil((H + CELL * 2) / CELL) + 2;
+    const mar = Math.ceil((W * GRID_MAR) / CELL) * CELL;
+    const cols = Math.ceil((W + 2 * mar) / CELL) + 2;
+    const rows = Math.ceil((H + mar + CELL * 2) / CELL) + 2;
     const nc = cols * rows;
     if (cellStart.length !== nc + 1) cellStart = new Int32Array(nc + 1);
     else cellStart.fill(0);
     for (const b of birds) {
-      const cx = clamp(((b.x + CELL) / CELL) | 0, 0, cols - 1);
-      const cy = clamp(((b.y + CELL) / CELL) | 0, 0, rows - 1);
+      const cx = clamp(((b.x + mar + CELL) / CELL) | 0, 0, cols - 1);
+      const cy = clamp(((b.y + mar + CELL) / CELL) | 0, 0, rows - 1);
       const c = cy * cols + cx;
       b.cell = c;
       cellStart[c + 1] = (cellStart[c + 1] ?? 0) + 1;
@@ -721,7 +785,7 @@ export function createFlock({
 
   function step(dt: number, roost: number, dusk: number): void {
     buildGrid();
-    attract();
+    steerTarget(dt);
     const { W, H, hz, perchLift } = layout;
     const m = mobileQ.matches;
     // the murmuration's breath: separation and cohesion swing together, the body contracting into a dense core and
@@ -738,9 +802,9 @@ export function createFlock({
     const px = falcon ? ptrX : -1e4;
     const py = falcon ? ptrY : -1e4;
     threat = tNow < threatT ? 1 : Math.max(0, threat - dt * 2);
-    const alignW = 1.8 * (1 + threat);
-    const cohW = 1.4 * (1 + pulse) * (1 + 0.2 * dusk) * (1 + 0.8 * threat);
-    // the stream: from the entry back to the live attractor, so it pours toward wherever the murmuration is
+    const alignW = 1.8 * (1 + 0.5 * threat);
+    const cohW = 1.4 * (1 + pulse) * (1 + 0.2 * dusk) * (1 + 0.4 * threat);
+    // the stream: from the entry back to the live target, so it pours toward wherever the murmuration is
     const ap = tNow - tSeed;
     const sdx = streamX0 - atX;
     const sdy = streamY0 - atY;
@@ -749,9 +813,12 @@ export function createFlock({
     sny = sdx / slen;
     const amp = H * STREAM_AMP;
     const wave = tNow * 0.8;
-    // the murmuration's pace, faster while the stream pours in and while the falcon is near, and the roost's dive
-    const maxSp = 110 * (1 + 0.6 * threat) + roost * 290;
+    // the murmuration's pace, faster while the stream pours in and a little while the falcon is near; the roost's
+    // flight speed, however far the perch
+    const maxSp = 110 * (1 + 0.25 * threat);
+    const roostSp = m ? ROOST_SP_M : ROOST_SP;
     const minSp = 30;
+    const far = W * STRAY_AT;
     const { x: czx, y: czy, r: czr } = layout.clockZone;
     const czr2 = czr * czr;
     const since = tNow - roostT0;
@@ -828,7 +895,7 @@ export function createFlock({
         ty = atY + sdy * back + sny * off;
         k = STREAM_K + 1.3 * back;
       } else {
-        // the attractor: a weak pull, so the body drifts and rolls as a whole without ever lining up
+        // the target: a weak pull, so the body drifts and rolls as a whole without ever lining up
         tx = atX;
         ty = atY;
         k = 0;
@@ -903,7 +970,8 @@ export function createFlock({
         if (!b.stay) layerAdd(b);
         continue;
       }
-      // the falcon: within reach it flees hard; within sight it edges away and the flock takes alarm
+      // the falcon: within reach it flees; within sight it edges away and the flock takes alarm. Gentle enough that
+      // the body opens a modest hole around the pointer and flows around it rather than scattering
       const mx = b.x - px;
       const my = b.y - py;
       const md2 = mx * mx + my * my;
@@ -912,8 +980,8 @@ export function createFlock({
         const d = Math.sqrt(md2 + 1);
         const f =
           md2 < FALCON_R * FALCON_R
-            ? ((1 - d / FALCON_R) * 2400 + 160) / d
-            : ((1 - d / THREAT_R) * 320) / d;
+            ? ((1 - d / FALCON_R) * 800 + 53) / d
+            : ((1 - d / THREAT_R) * 107) / d;
         fx += mx * f;
         fy += my * f;
       }
@@ -931,14 +999,15 @@ export function createFlock({
         fx += (Math.random() - 0.5) * 60;
         fy += (Math.random() - 0.5) * 60;
       }
-      // keep the flock in the sky before it roosts: a soft bound above the horizon and firmer walls at the edges, so
-      // even a bird fleeing the falcon stays in view and off the land
+      // keep the flock off the land before it roosts: a soft bound above the horizon. The sides and the top are
+      // open, a bird may fly off the screen and come back; only a straggler more than a quarter of the width out is
+      // drawn back, very softly
       if (rb === 0) {
         if (b.y > hz - 14) fy -= (b.y - (hz - 14)) * 9;
         if (b.y > hz - 4) fy -= (b.y - (hz - 4)) * 60;
-        if (b.y < 24) fy += (24 - b.y) * 60;
-        if (b.x < 24) fx += (24 - b.x) * 60;
-        if (b.x > W - 24 && g >= 1) fx -= (b.x - (W - 24)) * 60;
+        if (b.x < -far) fx += (-far - b.x) * STRAY_K;
+        else if (b.x > W + far) fx -= (b.x - W - far) * STRAY_K;
+        if (b.y < -far) fy += (-far - b.y) * STRAY_K;
       }
       const ovx = b.vx;
       const ovy = b.vy;
@@ -951,10 +1020,11 @@ export function createFlock({
         b.vy += dy * 2.2;
       }
       let sp = Math.hypot(b.vx, b.vy);
+      // on the wing, the murmuration's pace; in the roost, flight speed straight to the perch, easing in to land
       const cap = leaving
-        ? 380
+        ? roostSp
         : rb > 0
-          ? Math.min(maxSp + Math.min(4200, Math.max(0, dist - 40) * 8), 60 + dist * 7)
+          ? Math.min(roostSp, 60 + dist * 7)
           : maxSp + 90 * (1 - g);
       if (sp > cap) {
         b.vx *= cap / sp;
@@ -973,22 +1043,10 @@ export function createFlock({
       b.bank = 0.55 + 0.45 * (1 - Math.min(1, turn / 0.12));
       b.x += b.vx * dt;
       b.y += b.vy * dt;
-      // and the sky's edges themselves, which a bird bounces off rather than crossing: never over the nav or the land
-      if (rb === 0) {
-        if (b.y < 2) {
-          b.y = 2;
-          if (b.vy < 0) b.vy *= -0.5;
-        } else if (b.y > hz - 2) {
-          b.y = hz - 2;
-          if (b.vy > 0) b.vy *= -0.5;
-        }
-        if (b.x < 2) {
-          b.x = 2;
-          if (b.vx < 0) b.vx *= -0.5;
-        } else if (b.x > W - 2 && g >= 1) {
-          b.x = W - 2;
-          if (b.vx > 0) b.vx *= -0.5;
-        }
+      // and the horizon itself, which a bird bounces off rather than crossing: never over the land on the wing
+      if (rb === 0 && b.y > hz - 2) {
+        b.y = hz - 2;
+        if (b.vy > 0) b.vy *= -0.5;
       }
       gx += b.x;
       gy += b.y;
