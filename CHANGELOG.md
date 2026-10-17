@@ -11,12 +11,14 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current 
 ### Added
 
 - The real homepage, "Dusk": one evening at Kinderdijk. Scrolling sets the sun; the sky above a
-  horizon that moves with the evening goes from golden hour to night while the matte land below
+  horizon that follows the scroll goes from golden hour to night while the matte land below
   carries the resume in the printed resume's grammar (orange mono eyebrows on hairlines, dates in
-  mono on the right). A real starling murmuration writes "Eric" in the sky, then roosts on the
-  hairlines of the experience ledger; three dot-matrix numerals on the one lit panel; lit windows
-  in the mill for the two ways to work together; NJT Tracker's real weekly visitors as a
-  constellation; a moon that rises to end the evening. Every moment has a clock and a stop.
+  mono on the right). A real starling murmuration swirls over the mills, flees the pointer like a
+  falcon, and at dusk roosts in the reeds, on the mills' sails and on the hairlines of the
+  experience ledger; three dot-matrix numerals on the one lit panel; lit windows in the mills for
+  the two ways to work together; NJT Tracker's real weekly visitors as a constellation that draws
+  itself in star by star under twinkling stars; a moon that rises to end the evening. Every
+  moment has a clock.
 - A 404 page in the same evening, after dark.
 - Self-hosted IBM Plex Sans, Sans Condensed and Mono (latin subsets), the design tokens in
   Tailwind's theme, a typed content file for everything the page says, the resume PDF and a share
