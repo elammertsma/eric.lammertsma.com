@@ -267,6 +267,31 @@ Done the same day: the word machinery removed; the murmuration choreography buil
 birds flew backwards (a long point forward): now a short head and bill forward, triangular wings
 as the dominant shape, a short square tail behind. Frames in design/shots/murmur2/ (local).
 
+Owner review, round 2 (2026-10-17), and what each point became:
+1. The chart runs Jul 1 to Oct 16 on monthly active users per day (the owner's PostHog export,
+   108 points), labelled at each month's first day and the last point; the same series comes
+   back identically from PostHog's query API (`$pageview`, `monthly_active`, test accounts
+   filtered), so `scripts/fetch-mau.mjs` refreshes `src/data/njt-mau.json` before every build when
+   the `POSTHOG_API_KEY` secret is set and keeps the snapshot otherwise.
+2. A clearer title ("NJT Tracker · monthly active users", 600 weight, white, 17px) with the date
+   range and growth in a mono subtitle under it.
+3. Twinkles are plus sprites on a canvas behind the stars, mills, moon and birds: random start
+   rotation, 50% to 100% size and 0 to 70% opacity and back while spinning a quarter turn
+   clockwise over two seconds; they run whenever the stars are more than half visible, so also at
+   moonrise.
+4. Stars dim at random by up to half over one second, four times as often as twinkles.
+5. The flock follows a target with a constant speed and a smoothly random turn rate that never
+   reverses, across the whole width (full width on a phone, where it used to orbit a point); birds
+   may fly off the sides and the top and come back.
+6. The falcon is weaker and shorter (70 px flee, 140 px alarm, a third of the force).
+7. Roosting birds fly to their perches at 170 px/s (130 on a phone), no longer teleporting.
+8. The clouds are four lit SVG banks (a vertical gradient from a violet-grey body to a lit
+   underside that is yellow-orange at golden hour and a darker peach as the sun goes, plus a thin
+   rim); they part toward the sides and fade with the scroll as the stars come out.
+9. The summary copy is the owner's new wording.
+Also: on a phone the chart's stars are smaller so 108 of them read as a line; the nav's corner is
+kept mostly clear of birds like the clock's.
+
 ## Open questions
 
 Next iteration, from the final round on the built site (three fresh critics, 2026-10-16), in the
@@ -327,11 +352,14 @@ Motion rules: the evening advances only with scroll (`animation-timeline: scroll
 where supported; a passive scroll listener everywhere, and it also drives the clock, the moments
 and the horizon, which blends between moments' heights over 0.9 of the land's height before each
 moment flips; no snapping). Nothing fades up. The flock is a 2D boids system (3,000 birds desktop,
-900 mobile) that runs every frame while the tab is visible: a wandering attractor, a pulse on
-separation and cohesion (8.5 s), a dense core with a thin fringe, waves of turning, banking, a
-falcon pointer; from the roost phase it perches (hairlines, reeds, sails) and is still except an
-occasional hop. The star field's opacity follows `--sun`; the constellation draws itself in over
-1.8 s when the night arrives; stars twinkle every 1.2–2.5 s. Reduced motion: still states (one
+900 mobile) that runs every frame while the tab is visible: a steering target at constant speed
+with a smoothly random turn rate across the whole width, a pulse on separation and cohesion
+(8.5 s), a dense core with a thin fringe, waves of turning, banking, a gentle falcon pointer, birds
+free to leave the sides and the top; from the roost phase it flies to its perches at 170 px/s
+(hairlines, reeds, sails) and is still except an occasional hop. The star field's opacity follows
+`--sun`; the constellation draws itself in over 1.8 s when the night arrives; plus-shaped twinkles
+every 1.2–2.5 s and random dims four times as often while the stars are more than half visible;
+the clouds part and fade with `--sun`. Reduced motion: still states (one
 computed murmuration frame at 01–02, every bird perched from 03, the sky fixed per moment, the
 constellation drawn, no twinkle, the moon up at 06), no loops run, the nav glides instantly.
 
