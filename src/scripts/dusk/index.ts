@@ -120,10 +120,16 @@ export function initDusk(): void {
     }
   }
 
-  // the twinkle runs while the stars are out (the windows moment on), the tab is visible and motion is allowed
-  const twinkle = createTwinkle(fieldSvg, chartSvg);
+  // the twinkles and the dimming run while the stars are more than half out (the field's opacity follows --sun; the
+  // moonrise counts too), the tab is visible and motion is allowed: polled on scroll, resize and visibility, not per frame
+  const twinkleCanvas = find('.sky canvas.twinkles', HTMLCanvasElement);
+  const twinkle = twinkleCanvas
+    ? createTwinkle({ field: fieldSvg, chart: chartSvg, canvas: twinkleCanvas, mobileQ })
+    : null;
+  const starsOut = (): boolean => parseFloat(getComputedStyle(fieldSvg).opacity) > 0.5;
   function syncTwinkle(): void {
-    if (layout.moment >= 3 && !presence.hidden && !rm.matches) twinkle.start();
+    if (!twinkle) return;
+    if ((layout.moment === 5 || starsOut()) && !presence.hidden && !rm.matches) twinkle.start();
     else twinkle.stop();
   }
 

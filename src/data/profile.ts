@@ -4,6 +4,8 @@
  * 2026 resume and the NJT Tracker data pack (see design/references/content-brief.md).
  */
 
+import mau from '@/data/njt-mau.json';
+
 export interface Identity {
   name: string;
   role: string;
@@ -170,21 +172,73 @@ export const ways: Way[] = [
   },
 ];
 
-/** NJT Tracker: the night's constellation is its real weekly visitors. */
-export interface WeeklyPoint {
-  date: string;
-  visitors: number;
+/**
+ * NJT Tracker's monthly active users, one value per day, as exported from PostHog (unique visitors
+ * over a rolling 30 days). `from` and `to` are ISO dates; `values[i]` is the day `i` days after `from`.
+ */
+export interface MauSeries {
+  metric: string;
+  unit: string;
+  source: string;
+  from: string;
+  to: string;
+  fetched: string;
+  values: number[];
 }
 
+const series: MauSeries = mau;
+
+/** One day of the constellation: the ISO date, its short label ("Jul 1") and the users that day. */
+export interface DailyPoint {
+  date: string;
+  label: string;
+  value: number;
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const daysIn = (year: number, month: number): number => {
+  if (month === 2) return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 29 : 28;
+  return [4, 6, 9, 11].includes(month) ? 30 : 31;
+};
+
+/**
+ * The series as one point per day, counted from `from` with a month table, so the dates never pass
+ * through a Date and its time zone.
+ */
+function dailyFrom({ from, values }: MauSeries): DailyPoint[] {
+  const [y, m, d] = from.split('-').map((part) => parseInt(part, 10));
+  let year = y ?? 2026;
+  let month = m ?? 1;
+  let day = d ?? 1;
+  const out: DailyPoint[] = [];
+  for (const value of values) {
+    const mm = String(month).padStart(2, '0');
+    const dd = String(day).padStart(2, '0');
+    out.push({ date: `${year}-${mm}-${dd}`, label: `${MONTHS[month - 1] ?? ''} ${day}`, value });
+    day += 1;
+    if (day > daysIn(year, month)) {
+      day = 1;
+      month += 1;
+      if (month > 12) {
+        month = 1;
+        year += 1;
+      }
+    }
+  }
+  return out;
+}
+
+/** NJT Tracker: the night's constellation is its real monthly active users, one star per day. */
 export const njt = {
   name: 'NJT Tracker',
   role: 'Founder & Creator',
   dates: 'May 2026 – Present',
   url: 'https://njttracker.com',
   host: 'njttracker.com',
-  meta: '31x weekly visitors in 11 weeks',
+  meta: '0 → 11,384 monthly active users',
   summary:
-    'Solo-built: product, design, data science and engineering. A free real-time app for NJ Transit riders with live tracks, gates and an ML track predictor, in English and Spanish. Built to fix my own commute. The stars above are its real weekly visitors, 95 on Jun 29 to 2,964 on Sep 14.',
+    'Solo-built: product, design, data science and engineering. A free real-time app for NJ Transit riders with live tracks, gates and an ML track predictor, in English and Spanish. Built to fix my own commute. The stars above are its real monthly active users, from launch on Jul 1 to 11,384 on Oct 16.',
   bullets: [
     {
       lead: 'Growth & SEO.',
@@ -203,21 +257,8 @@ export const njt = {
       text: 'Shipped ~590 releases in 3.5 months, about 6 a day, as a one-person team building with AI coding agents, on a system that costs under $0.01 a day to run.',
     },
   ] satisfies Bullet[],
-  /** Weekly visitors, Jun 29 to Sep 14 2026 (twelve weeks). */
-  weekly: [
-    { date: 'Jun 29', visitors: 95 },
-    { date: 'Jul 6', visitors: 121 },
-    { date: 'Jul 13', visitors: 240 },
-    { date: 'Jul 20', visitors: 312 },
-    { date: 'Jul 27', visitors: 375 },
-    { date: 'Aug 3', visitors: 499 },
-    { date: 'Aug 10', visitors: 623 },
-    { date: 'Aug 17', visitors: 968 },
-    { date: 'Aug 24', visitors: 1374 },
-    { date: 'Aug 31', visitors: 1469 },
-    { date: 'Sep 7', visitors: 2599 },
-    { date: 'Sep 14', visitors: 2964 },
-  ] satisfies WeeklyPoint[],
+  /** Monthly active users per day, Jul 1 to Oct 16 2026 (108 days), from src/data/njt-mau.json. */
+  daily: dailyFrom(series),
 };
 
 export const personal = {
