@@ -5,6 +5,7 @@
  * by script), the moon, the three mills and the reeds (drawn by script). Everything here is
  * decorative; the data the constellation shows is also in the page's text.
  */
+import Finale from './Finale.astro';
 ---
 
 <div class="land" aria-hidden="true"></div>
@@ -80,8 +81,10 @@
       </p>
     </div>
   </div>
-  <!-- the moon, under the mills and reeds so it rises from behind the land; placed by script, its disc drawn by script on a canvas -->
-  <div class="luna"></div>
+  <!-- the moon, under the mills and reeds so it rises from behind the land; placed by script, its disc drawn by script on a canvas; the finale's figures ride in its box -->
+  <div class="luna">
+    <Finale />
+  </div>
   <!-- the last light on the reed tips at golden hour: one faint warm strip behind the reeds -->
   <div class="backlight"></div>
   <!-- the big mill: a tapered body, cap, tail pole and hub; one latticed sail used four times on thin spars -->

@@ -1,5 +1,6 @@
 import { drawDotMatrix } from '@/scripts/dusk/dots';
 import { createEvening, createLayout, horizonAt, type Presence } from '@/scripts/dusk/evening';
+import { createFinale, landFinale } from '@/scripts/dusk/finale';
 import { createFlock, type RoostMill } from '@/scripts/dusk/flock';
 import { createMoon, drawMoon, placeMoon } from '@/scripts/dusk/moon';
 import { createNight } from '@/scripts/dusk/night';
@@ -85,6 +86,8 @@ export function initDusk(): void {
   });
   const night = createNight({ chart: chartSvg, field: fieldSvg, cap: capEl });
   const moon = createMoon({ sky, layout, presence, rm, horizonFor: ev.horizonFor });
+  // the rocket and the astronaut over the moon: cued once the moon is up, held while the moment is out of view
+  const finale = createFinale({ sky, layout, presence, rm, moon });
   const litColor = cssText('--color-lit', '#ffa640');
   const glow = cssText('--c-bloom', 'rgba(255,166,64,.6)');
 
@@ -160,8 +163,11 @@ export function initDusk(): void {
       });
     } else {
       if (jumped) flock.settle();
+      // placed now as well, so the finale reads the moon where this scroll put it
+      moon.place();
       moon.wake(300);
     }
+    finale?.sync();
   }
   function onResize(): void {
     ev.measure();
@@ -175,8 +181,10 @@ export function initDusk(): void {
     } else {
       flock.seedIfFresh();
       flock.run();
+      moon.place();
       moon.wake(300);
     }
+    finale?.sync();
   }
 
   // the nav glides to a moment; the page itself scrolls freely
@@ -224,6 +232,7 @@ export function initDusk(): void {
       moon.wake(300);
     }
     syncTwinkle();
+    finale?.sync();
   });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((entries) => {
@@ -234,6 +243,7 @@ export function initDusk(): void {
         flock.run();
         moon.wake(300);
       }
+      finale?.sync();
     }).observe(canvas);
   }
   // older MediaQueryList objects have no addEventListener; the page then keeps its first motion setting
@@ -252,6 +262,7 @@ export function initDusk(): void {
   moon.place();
   drawNight();
   syncTwinkle();
+  finale?.sync();
   if (rm.matches) flock.still();
   else {
     flock.draw();
@@ -279,9 +290,9 @@ export function initDusk(): void {
 
 /**
  * The 404's still night: the same sky after dark, with nothing moving. Draws the reeds, the field of
- * stars and the constellation they keep clear of, puts the moon at rest over the last horizon and
- * measures the footer, then again on resize. The page itself holds the sun down and the moonrise
- * horizon in CSS; there is no flock, no clock and no scroll to follow.
+ * stars and the constellation they keep clear of, puts the moon at rest over the last horizon with
+ * the rocket landed on it, and measures the footer, then again on resize. The page itself holds
+ * the sun down and the moonrise horizon in CSS; there is no flock, no clock and no scroll to follow.
  */
 export function initNight(): void {
   const root = document.documentElement;
@@ -294,6 +305,7 @@ export function initNight(): void {
   if (!sky || !footEl || !reedsEl || !chartSvg || !fieldSvg || !capEl) return;
 
   const mobileQ = window.matchMedia('(max-width: 767px)');
+  const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const night = createNight({ chart: chartSvg, field: fieldSvg, cap: capEl });
   const draw = (): void => {
     const W = window.innerWidth;
@@ -309,6 +321,8 @@ export function initNight(): void {
     drawMoon(sky);
   };
   draw();
+  // the rocket is already on the moon after dark, the astronaut out
+  landFinale(sky, rm);
   window.addEventListener('resize', draw, { passive: true });
   window.addEventListener('load', draw);
 }
