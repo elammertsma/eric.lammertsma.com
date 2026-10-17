@@ -289,7 +289,7 @@ export const moments: Moment[] = [
   { id: 'golden', number: '01', word: 'Golden hour', holds: 'Eric Lammertsma' },
   { id: 'dusk', number: '02', word: 'Dusk', holds: 'in numbers' },
   { id: 'roost', number: '03', word: 'Roost', holds: 'experience' },
-  { id: 'windows', number: '04', word: 'Windows', holds: 'work with me' },
+  { id: 'lights', number: '04', word: 'Lights', holds: 'work with me' },
   { id: 'night', number: '05', word: 'Night', holds: 'NJT Tracker' },
   { id: 'moonrise', number: '06', word: 'Moonrise', holds: 'about' },
 ];

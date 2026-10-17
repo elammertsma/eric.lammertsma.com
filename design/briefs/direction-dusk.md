@@ -72,7 +72,7 @@ top-right corner ("17:42 · Kinderdijk") advances with scroll. Moments, in order
    orange (revised after the Deliver gate: 7px triangles read as glyph ticks). One figure per role
    sits under its date in the right rail, 26px white display type with a mono caption; on a phone it
    closes the entry after the bullets, so the title always outranks it.
-4. Windows: the two ways to work with him (product leadership for companies; coaching and advisory
+4. Lights (named Windows until the fourth owner review): the two ways to work with him (product leadership for companies; coaching and advisory
    for founders, startups and PMs) as two ruled text blocks on the shared margin (revised after
    r1: filled orange window cards read as ad units and broke the matte system); the "lights" are
    in the landscape: tiny #ffa640 windows light up in the mill silhouette at this moment, and the
