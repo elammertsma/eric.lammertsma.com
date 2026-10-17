@@ -108,9 +108,6 @@
     --chart-side: 72px;
     --chart-bottom: calc(var(--mill-h) + 6px);
     --grain-a: 0.08;
-    --cloud-a: 0.26;
-    --cloud-top: 4%;
-    --cloud-h: 34%;
     --night-y: 300vh;
 
     /* the moon: a plain pale disc that rises behind the land at the right third and settles a third of the way up the last sky */
@@ -150,6 +147,12 @@
     --p1: clamp(0, calc((var(--sun) - 0.4) / 0.6), 1);
     --p2: clamp(0, calc(var(--sun) / 0.4), 1);
     --lit: clamp(0, calc((var(--sun) - 0.5) / 0.5), 1);
+    /* the clouds: a violet-grey body toned toward the sky of the moment, a lit underside that follows the sun (yellow-orange
+       at golden hour, a darker peach as it goes), and a drift that parts them toward the sides and fades them out as the
+       stars come out (0 until the sun is at 0.55, 1 by 0.15) */
+    --cloud-body: color-mix(in oklab, var(--c-dk-m) 70%, var(--sky-m));
+    --cloud-lit: color-mix(in oklab, #ffd27a calc(var(--lit) * 100%), #d98a74);
+    --cloud-drift: clamp(0, calc((0.55 - var(--sun)) / 0.4), 1);
     --sky-h: color-mix(
       in oklab,
       var(--c-gh-h) calc(var(--p1) * 100%),
