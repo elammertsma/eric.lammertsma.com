@@ -46,7 +46,6 @@ export function initDusk(): void {
     const el = document.querySelector(selector);
     if (el) mills.push({ el, big, rot });
   }
-  const roostSection = sections[2];
   if (
     !canvas ||
     !ctx ||
@@ -58,7 +57,6 @@ export function initDusk(): void {
     !chartSvg ||
     !fieldSvg ||
     !capEl ||
-    !roostSection ||
     sections.length < 6 ||
     wires.length === 0
   ) {
@@ -69,7 +67,7 @@ export function initDusk(): void {
   const mobileQ = window.matchMedia('(max-width: 767px)');
   const presence: Presence = { hidden: document.hidden, onscreen: true };
   const layout = createLayout();
-  const flock = createFlock({ ctx, layout, presence, rm, mobileQ, wires, roostSection, mills });
+  const flock = createFlock({ ctx, layout, presence, rm, mobileQ, wires, mills });
   const ev = createEvening({
     root,
     layout,
@@ -81,7 +79,6 @@ export function initDusk(): void {
     navLinks,
     rm,
     mobileQ,
-    invalidateWord: flock.invalidateWord,
   });
   const night = createNight({ chart: chartSvg, field: fieldSvg, cap: capEl });
   const moon = createMoon({ sky, layout, presence, rm, horizonFor: ev.horizonFor });
@@ -187,15 +184,26 @@ export function initDusk(): void {
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onResize, { passive: true });
+  // the falcon: the pointer wherever it is; a finger where it taps or drags, for a moment. The canvas takes no events,
+  // so the window is listened to, passively, and scrolling is left alone. A touch ending leaves the page too, so only
+  // a mouse leaving takes the falcon away.
   window.addEventListener(
     'pointermove',
     (e) => {
-      flock.pointer(e.clientX, e.clientY);
+      if (e.pointerType === 'touch') flock.tap(e.clientX, e.clientY);
+      else flock.pointer(e.clientX, e.clientY);
     },
     { passive: true },
   );
-  window.addEventListener('pointerleave', () => {
-    flock.pointerLeft();
+  window.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.pointerType === 'touch') flock.tap(e.clientX, e.clientY);
+    },
+    { passive: true },
+  );
+  document.documentElement.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'touch') flock.pointerLeft();
   });
   document.addEventListener('visibilitychange', () => {
     presence.hidden = document.hidden;
@@ -241,15 +249,12 @@ export function initDusk(): void {
     flock.run();
   }
   if ('fonts' in document) {
-    // the word is rastered in the display face: once it arrives, re-raster and move the resting E birds onto it
+    // the display face reflows the page when it arrives: re-measure, so the moments' rules are where the text now is
     document.fonts
       .load('700 100px "IBM Plex Sans Condensed"')
       .then(() => {
-        flock.invalidateWord();
         ev.measure();
         ev.evening();
-        flock.rasterWord();
-        flock.snapEarly();
         moon.place();
         if (rm.matches) flock.still();
       })

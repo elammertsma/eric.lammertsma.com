@@ -18,22 +18,18 @@ export interface FlockDeps {
   mobileQ: MediaQueryList;
   /** `#roost [data-wire]`, in order: the ledger's hairlines the birds roost on */
   wires: Element[];
-  /** the roost section: its title rising from the fold releases the word */
-  roostSection: Element;
-  /** the mills in the sky, the big one first: the rest of the flock roosts on their sails and caps */
+  /**
+   * the mills in the sky, the big one first: the murmuration gathers above and to the right of the big one, and the
+   * rest of the flock roosts on their sails and caps
+   */
   mills: RoostMill[];
 }
 
 export interface Flock {
-  /** seeds every bird: its keys, its place in the stream or the E, the lit ones and the roost plan */
+  /** seeds every bird: its wingbeat and size, its place in the arriving stream, the lit ones and the roost plan */
   seed(): void;
   /** seeds once; a later resize keeps the flock where it is and re-lays the landscape roosts */
   seedIfFresh(): void;
-  /** the word must be re-rastered before the next frame: the page was re-measured, or the real font arrived */
-  invalidateWord(): void;
-  rasterWord(): void;
-  /** the resting E birds move straight to their (re-rastered) points: used when the real font arrives */
-  snapEarly(): void;
   /** a jump (a nav click, a dragged scrollbar): fast-forward the evening so no bird is caught mid-air over text */
   settle(): void;
   /** reduced motion: the still state for this scroll position, drawn once */
@@ -45,33 +41,21 @@ export interface Flock {
   run(): void;
   /** drops a pending frame (the tab hid, or the motion preference changed) */
   cancel(): void;
+  /** the falcon: the pointer, wherever it is, until it leaves */
   pointer(x: number, y: number): void;
   pointerLeft(): void;
-}
-
-/** A point of the rastered word, with the outward normal at the glyph's edge (zero inside). */
-interface WordPoint {
-  x: number;
-  y: number;
-  nx: number;
-  ny: number;
+  /** the falcon for a moment: where a finger tapped or dragged, for 1.5 s */
+  tap(x: number, y: number): void;
 }
 
 interface Bird {
-  /** its index: a stray's drift phase */
-  i: number;
   x: number;
   y: number;
   vx: number;
   vy: number;
-  /** arrival target */
-  ax: number;
-  ay: number;
-  /** its place along the arriving stream, 0 at the far end and 1 near the word: its phase in the band's slow wave */
+  /** its place in the arriving stream: how far along it (0 at the far end, 1 at the murmuration) and how far across */
   sf: number;
-  /** its point in the word, and the key that picks it */
-  pt: WordPoint | null;
-  wKey: number;
+  lat: number;
   /** perch slot: which hairline, and where along it */
   wireI: number;
   wireF: number;
@@ -87,8 +71,6 @@ interface Bird {
   stay: boolean;
   /** seconds after the roost begins before it peels off toward its roost */
   delay: number;
-  /** already condensed into the E at the top of the page */
-  early: boolean;
   /** a perched bird's height and the way it faces (most face the text) */
   bsz: number;
   bfc: number;
@@ -97,22 +79,18 @@ interface Bird {
   ph: number;
   rate: number;
   glide: number;
-  /** the word is a flock, not a stamp: the offset from its glyph point, its kind (0 core, 1 fringe, 2 stray) and the keys that set them */
-  jx: number;
-  jy: number;
-  kind: 0 | 1 | 2;
-  jKey: number;
-  jKey2: number;
-  jKey3: number;
+  /** its wings' drawn span as a share of the full span: narrow while it banks; and its speed after the last step, for the turn rate */
+  bank: number;
+  spd: number;
   /** its grid cell this frame */
   cell: number;
 }
 
 interface Phases {
-  arrive: number;
-  wordW: number;
+  /** the ledger's first hairline rising into the land: the roost */
   roost: number;
-  hold: number;
+  /** the scroll's approach to dusk, 1 from the second moment's flip on */
+  dusk: number;
 }
 
 interface Point {
@@ -212,8 +190,50 @@ const REED_SHARE = 0.55;
 const BIG_SHARE = 0.3;
 /** the arriving band's slow wave, as a share of the viewport height */
 const STREAM_AMP = 0.06;
+/** how far along the stream the flock advances a second: the far end of the band arrives after 1 / STREAM_RATE s */
+const STREAM_RATE = 0.16;
+const TAU = Math.PI * 2;
+/**
+ * The attractor's wander: three sines in x and three in y, each a period in seconds (incommensurate, so the path never
+ * repeats), an amplitude as a share of the viewport's width or the sky's height, and a phase.
+ */
+type Sine = readonly [period: number, amp: number, phase: number];
+const WANDER_X: readonly Sine[] = [
+  [13.7, 0.1, 0],
+  [21.3, 0.06, 1.7],
+  [9.1, 0.03, 4.1],
+];
+const WANDER_Y: readonly Sine[] = [
+  [11.3, 0.05, 0.8],
+  [17.9, 0.03, 2.9],
+  [23, 0.015, 5.3],
+];
+/** the murmuration's breath: the separation radius and the cohesion weight swing together by this share, on this period */
+const PULSE_T = 8.5;
+const PULSE_AMP = 0.3;
+/**
+ * the attractor's pull, px/s²: level beyond ATTRACT_R, so a body circling it at full speed keeps a tight orbit, and
+ * easing off inside; about what the arriving band's place pulls with
+ */
+const ATTRACT = 120;
+const ATTRACT_R = 40;
+/** the arriving band's pull on a bird's place in it: a spring, px/s² a px, strongest at the far end */
+const STREAM_K = 0.45;
+/** a bird with this few in its cell is on the fringe and drawn into the body; with this many it is in the core */
+const FRINGE_N = 3;
+const CORE_N = 8;
+/** the turning wave: every 2 to 5 s a core bird and its cell veer by this much, px/s, sideways */
+const KICK = 90;
+/** the falcon: birds flee hard within FALCON_R; within THREAT_R the flock closes and aligns for a second */
+const FALCON_R = 150;
+const THREAT_R = 300;
+/** a finger's touch is the falcon for this long */
+const TOUCH_S = 1.5;
 
-/** The boids: a stream that writes "Eric" over the sky, then roosts on the ledger's hairlines and in the landscape. */
+/**
+ * The boids: a stream that pours in from the right and flies as a murmuration over the sky until, at the roost, it
+ * settles on the ledger's hairlines and in the landscape.
+ */
 export function createFlock({
   ctx,
   layout,
@@ -221,7 +241,6 @@ export function createFlock({
   rm,
   mobileQ,
   wires,
-  roostSection,
   mills,
 }: FlockDeps): Flock {
   const COL_DARK = cssText('--color-sil', '#0b0a14'); // a bird against the sky
@@ -229,24 +248,18 @@ export function createFlock({
   const COL_LIT = cssText('--color-lit', '#ffa640'); // the few lit ones
   const ROOST_H = cssNum('--roost-h', 12);
   const BIRD_H = cssNum('--bird-h', 7);
-  const EARLY = cssNum('--early', 0.25); // the share of the flock already condensed into the E at the top of the page
-  const STRAY = cssNum('--stray', 0.04); // the share of the word's birds that drift as strays near their letter
   const N = mobileQ.matches ? 900 : 3000;
   const SZ = mobileQ.matches ? 0.75 : 1;
 
   const birds: Bird[] = [];
   for (let i = 0; i < N; i++) {
     birds.push({
-      i,
       x: 0,
       y: 0,
       vx: 0,
       vy: 0,
-      ax: 0,
-      ay: 0,
       sf: 0,
-      pt: null,
-      wKey: 0,
+      lat: 0,
       wireI: 0,
       wireF: 0,
       rI: -1,
@@ -257,43 +270,36 @@ export function createFlock({
       hopT: 0,
       stay: false,
       delay: 0,
-      early: false,
       bsz: 0,
       bfc: 1,
       u: BIRD_H * SZ,
       ph: 0,
       rate: 11,
       glide: 0,
-      jx: 0,
-      jy: 0,
-      kind: 0,
-      jKey: 0,
-      jKey2: 0,
-      jKey3: 0,
+      bank: 1,
+      spd: 0,
       cell: 0,
     });
   }
 
-  // word points: all of them, those in the E, and those in "ric"
-  let wordPts: WordPoint[] = [];
-  let eIdx: WordPoint[] = [];
-  let oIdx: WordPoint[] = [];
-  let wordDirty = true;
-  // the word is rastered once for the fixed horizon; these map a raster point to the live horizon's word, which
-  // sits on the same baseline and takes the same share of the sky, so no scroll re-rasters it
-  let rS = 1;
-  let rB = 0;
-  let rCx = 0;
-  let wordWFrac = 0.4;
-  let wordDy = 0;
-  let wsc = 1;
-  let wx0 = 0;
-  let wy0 = 0;
-  // the arriving stream's normal: the band's slow wave runs across it
+  // the murmuration: the attractor it drifts after, where the stream enters, the stream's normal (the band's slow wave
+  // runs across it), the body's centre last frame, when the flock was seeded, and the next turning wave
+  let atX = 0;
+  let atY = 0;
+  let streamX0 = 0;
+  let streamY0 = 0;
   let snx = 0;
   let sny = 1;
-  let mouseX = -1e4;
-  let mouseY = -1e4;
+  let cenX = 0;
+  let cenY = 0;
+  let tSeed = 0;
+  let kickT = 0;
+  // the falcon: where the pointer or the last touch is, and until when; the flock's alarm, which fades over half a second
+  let ptrX = -1e4;
+  let ptrY = -1e4;
+  let ptrUntil = 0;
+  let threatT = 0;
+  let threat = 0;
   let tNow = 0;
   let rafId = 0;
   let last = 0;
@@ -316,59 +322,69 @@ export function createFlock({
   const bigMill = mills.find((m) => m.big);
   const nBig = bigMill ? slotsOf(BIG_GEOM) : 0;
   const nSmall = mills.filter((m) => !m.big).length * slotsOf(SMALL_GEOM);
+  // the big mill's centre, which the murmuration keeps above and to the right of
+  let millCx = 0;
 
   // the neighbour grid: birds sorted into cells by counting sort, rebuilt every step
   let cellStart = new Int32Array(1);
   const cellItems: Bird[] = birds.slice();
 
-  // the word's size and baseline for a sky `hz` tall (see rasterWord), and the map from the raster to the live word
-  const wordSize = (hz: number): number => Math.min(layout.W * wordWFrac, hz * 0.78);
-  const wordBase = (hz: number): number => hz - Math.max(22, hz * 0.09) - wordDy;
-  function wordFit(): void {
-    wsc = wordSize(layout.hz) / Math.max(1, rS);
-    wx0 = rCx * (1 - wsc);
-    wy0 = wordBase(layout.hz) - rB * wsc;
+  // the big mill's centre, from its box; without a mill, a little left of the middle
+  function millCentre(): void {
+    const r = bigMill?.el.getBoundingClientRect();
+    millCx = r && r.width > 0 ? (r.left + r.right) / 2 : layout.W * 0.4;
+  }
+
+  // the attractor: a point that wanders the sky on slow sines, its mean above and to the right of the big mill and
+  // sinking toward the horizon as the sun sets (from 40% of the sky's height at golden hour to 65% by --sun 0.4),
+  // kept in the sky's upper 70% and the middle 80% of the width
+  function attract(): void {
+    const { W, hz, sun } = layout;
+    let x = millCx + W * 0.13;
+    let y = hz * clamp(0.4 + (1 - sun) * (0.25 / 0.6), 0.4, 0.65);
+    for (const [p, a, ph] of WANDER_X) x += W * a * Math.sin((tNow * TAU) / p + ph);
+    for (const [p, a, ph] of WANDER_Y) y += hz * a * Math.sin((tNow * TAU) / p + ph);
+    atX = clamp(x, W * 0.1, W * 0.9);
+    atY = clamp(y, hz * 0.3, hz * 0.7);
   }
 
   function seed(): void {
     const m = mobileQ.matches;
+    tSeed = performance.now() / 1000;
+    tNow = tSeed;
+    kickT = tSeed + 3;
     for (const b of birds) {
-      b.early = Math.random() < EARLY;
-      b.wKey = Math.random();
-      b.jKey = Math.random();
-      b.jKey2 = Math.random();
-      b.jKey3 = Math.random();
       // its wingbeat, 9 to 13 a second from its own phase, and its size: most small, a few large, so the flock has depth
       b.rate = 9 + Math.random() * 4;
       b.ph = Math.random();
       b.glide = 0;
+      b.bank = 1;
       const tier = Math.random();
       b.u = BIRD_H * SZ * (tier < 0.6 ? 0.8 : tier < 0.9 ? 1 : 1.25);
       // when the roost begins it peels off with one of five groups, over 2.5 s
       b.delay = Math.min(2.5, ((Math.random() * 5) | 0) * 0.55 + Math.random() * 0.35);
     }
-    if (wordDirty) rasterWord();
-    else {
-      wordFit();
-      assignWord();
-    }
-    const { W, H, hz } = layout;
+    const { W, hz } = layout;
     const zone = layout.clockZone;
-    // the stream enters top right, under the clock's corner; a quarter of the flock has already condensed into the E
-    const x0 = W * 1.04;
-    const y0 = m ? H * 0.12 : H * 0.06;
-    // it ends over "ri", clear of the E
-    const x1 = W * 0.6;
-    const y1 = m ? hz * 0.5 : hz * 0.45;
-    const dx = x1 - x0;
-    const dy = y1 - y0;
+    millCentre();
+    attract();
+    cenX = atX;
+    cenY = atY;
+    // the stream: it enters from the right, high in the sky, and runs to the attractor, where the murmuration gathers.
+    // A third of it is already in the sky; the rest pours in over the first five seconds.
+    streamX0 = W * 1.3;
+    streamY0 = hz * 0.2;
+    const dx = atX - streamX0;
+    const dy = atY - streamY0;
     const len = Math.hypot(dx, dy) || 1;
     const ux = dx / len;
     const uy = dy / len;
     snx = -uy;
     sny = ux;
-    const lat0 = H * (m ? 0.1 : 0.17);
-    const lat1 = H * (m ? 0.065 : 0.11);
+    const heading = Math.atan2(uy, ux);
+    // across the stream: wide where the band fans out of the distance, narrower as it arrives
+    const lat0 = hz * (m ? 0.26 : 0.22);
+    const lat1 = hz * 0.12;
     for (const b of birds) {
       b.perched = false;
       b.stay = false;
@@ -376,31 +392,21 @@ export function createFlock({
       b.lit = Math.random() < 0.025;
       b.bsz = ROOST_H * (0.85 + Math.random() * 0.35);
       b.bfc = Math.random() < 0.7 ? -1 : 1;
-      if (b.early && b.pt) {
-        b.x = b.ax + (Math.random() - 0.5) * 2;
-        b.y = b.ay + (Math.random() - 0.5) * 2;
-        b.vx = Math.random() - 0.5;
-        b.vy = (Math.random() - 0.5) * 0.4;
-        continue;
-      }
-      // a band of starlings, not a line: three overlapping lobes along the stream, each a soft clump, spread wider
-      // across it toward the far end where the band fans out of the distance
+      // a band of starlings, not a line: three overlapping lobes along the stream, each a soft clump
       const lr = Math.random();
-      const centre = lr < 0.3 ? 0.18 : lr < 0.65 ? 0.5 : 0.82;
-      const f = clamp(centre + (Math.random() + Math.random() - 1) * 0.36, 0, 1);
+      const centre = lr < 0.3 ? 0.15 : lr < 0.65 ? 0.45 : 0.75;
+      const f = clamp(centre + (Math.random() + Math.random() - 1) * 0.26, 0, 1);
       const lat = (Math.random() + Math.random() - 1) * (lat0 + (lat1 - lat0) * f);
       b.sf = f;
-      b.x = x0 + dx * f + snx * lat;
-      b.y = y0 + dy * f + sny * lat;
+      b.lat = lat;
+      b.x = streamX0 + dx * f + snx * lat;
+      b.y = Math.max(8, streamY0 + dy * f + sny * lat);
       if (b.y < zone.b && b.x > zone.l) b.y = zone.b + Math.random() * 30;
-      const sp = 70 + Math.random() * 50;
-      const ang = Math.atan2(uy, ux) + (Math.random() - 0.5) * 0.5;
+      const sp = 150 + Math.random() * 70;
+      const ang = heading + (Math.random() - 0.5) * 0.5;
       b.vx = Math.cos(ang) * sp;
       b.vy = Math.sin(ang) * sp;
-      // where it settles once arrived: the same band, a little further along and lower, drawn slightly tighter
-      const g = clamp(f + 0.06 + (Math.random() - 0.5) * 0.1, 0, 1);
-      b.ax = x0 - W * 0.02 + dx * g + snx * lat * 0.85;
-      b.ay = y0 + H * 0.04 + dy * g + sny * lat * 0.85;
+      b.spd = sp;
     }
     // the roost: one or two uneven clusters per hairline, densest under "Experience" and thinning role by role until the
     // last rule holds one or two birds; sitting in the right half of the rule, toward the row's figure; one lit bird in
@@ -484,7 +490,8 @@ export function createFlock({
 
   // the landscape's perches, from the live page: the reed bed along the full width, feet 2 to 6px above the horizon,
   // in dense clumps where the bed is thick and thinner between; the mills' sails and caps, from their boxes. Seeded,
-  // so a resize re-lays the same bed. Heights are kept above the horizon, so the slots ride with the sky.
+  // so a resize re-lays the same bed. Heights are kept above the horizon, so the slots ride with the sky. The big
+  // mill's centre is re-measured here too, for the attractor.
   function layoutRoosts(): void {
     const { W } = layout;
     const rnd = seededRandom(1717);
@@ -507,6 +514,7 @@ export function createFlock({
       put(clamp(x, 6, W - 6), 2 + rnd() * 4, REED_SCALE);
     }
     const bigH = bigMill ? bigMill.el.getBoundingClientRect().height : cssNum('--mill-h', 124);
+    millCentre();
     if (bigMill) millSlots(bigMill, bigH, put);
     for (const mill of mills) if (!mill.big) millSlots(mill, bigH, put);
     nRoost = n;
@@ -560,133 +568,6 @@ export function createFlock({
     }
   }
 
-  // the word, rastered for the fixed horizon: its size is a share of that sky, its baseline a little above the reeds
-  function rasterWord(): void {
-    const W = Math.max(1, layout.W);
-    const hz = Math.max(1, layout.hz0);
-    wordWFrac = cssNum('--word-w', 0.4);
-    wordDy = cssNum('--word-dy', 0);
-    const c = document.createElement('canvas');
-    c.width = W;
-    c.height = hz;
-    const g = c.getContext('2d');
-    if (!g) {
-      wordDirty = false;
-      return;
-    }
-    const size = wordSize(hz);
-    g.font = `700 ${size}px "IBM Plex Sans Condensed", "Arial Narrow", sans-serif`;
-    g.textAlign = 'center';
-    g.textBaseline = 'alphabetic';
-    g.fillStyle = '#fff';
-    // the word sits up and to the right of center so the big mill clears the E
-    const dx = cssNum('--word-dx', 0);
-    const cx = W * 0.5 + dx;
-    const base = wordBase(hz);
-    g.fillText('Eric', cx, base);
-    const eMax = cx - g.measureText('Eric').width / 2 + g.measureText('E').width + 2; // the E's right edge
-    const d = g.getImageData(0, 0, W, hz).data;
-    const step = W > 800 ? 3 : 2;
-    const al = (x: number, y: number): number =>
-      x < 0 || y < 0 || x >= W || y >= hz ? 0 : (d[(y * W + x) * 4 + 3] ?? 0);
-    const pts: WordPoint[] = [];
-    const inE: WordPoint[] = [];
-    const inRest: WordPoint[] = [];
-    for (let y = 0; y < hz; y += step) {
-      for (let x = 0; x < W; x += step) {
-        if (al(x, y) <= 120) continue;
-        // the outward normal where the glyph ends within 5px, so a fringe bird knows which way is out
-        let nx = (al(x + 5, y) <= 120 ? 1 : 0) - (al(x - 5, y) <= 120 ? 1 : 0);
-        let ny = (al(x, y + 5) <= 120 ? 1 : 0) - (al(x, y - 5) <= 120 ? 1 : 0);
-        const nl = Math.hypot(nx, ny);
-        if (nl) {
-          nx /= nl;
-          ny /= nl;
-        }
-        const p: WordPoint = { x, y, nx, ny };
-        pts.push(p);
-        (x < eMax ? inE : inRest).push(p);
-      }
-    }
-    wordPts = pts;
-    eIdx = inE;
-    oIdx = inRest;
-    rS = size;
-    rB = base;
-    rCx = cx;
-    wordFit();
-    assignWord();
-    wordDirty = false;
-  }
-
-  // the early birds take points in the E; the rest fill the word so its density stays even. Each bird's key picks
-  // its point, so a re-raster keeps it in the same place. An early bird's arrival target is its point, so it holds
-  // the E from the first frame. Then the flock's looseness: every bird sits a little off its point; at the glyph's edge
-  // most birds scatter outward 4 to 10px, thinning with distance, so the edge is soft while the core stays crisp; a few
-  // percent are strays that drift within 40px of their letter.
-  function assignWord(): void {
-    const n = wordPts.length;
-    if (!n) {
-      for (const b of birds) b.pt = null;
-      return;
-    }
-    const sE = eIdx.length / n;
-    const pE = eIdx.length ? clamp((sE - EARLY) / (1 - EARLY), 0, 1) : 0;
-    const at = (arr: WordPoint[], k: number): WordPoint | undefined =>
-      arr[Math.min(arr.length - 1, (k * arr.length) | 0)];
-    const lo = cssNum('--fringe-lo', 4);
-    const hi = cssNum('--fringe-hi', 10);
-    const fp = cssNum('--fringe-p', 0.6);
-    const sr = cssNum('--stray-r', 40);
-    const jit = cssNum('--jitter', 1.2);
-    for (const b of birds) {
-      const k = b.wKey;
-      let p: WordPoint | undefined;
-      if (b.early && eIdx.length) p = at(eIdx, k);
-      else if (!oIdx.length || k < pE) p = at(eIdx, eIdx.length ? (k / Math.max(pE, 1e-6)) % 1 : 0);
-      else p = at(oIdx, (k - pE) / (1 - pE));
-      b.pt = p ?? null;
-      if (!p) continue;
-      const r1 = b.jKey;
-      const r2 = b.jKey2;
-      const r3 = b.jKey3;
-      let ox = (r2 - 0.5) * 2 * jit;
-      let oy = (r3 - 0.5) * 2 * jit;
-      b.kind = 0;
-      if (r1 < STRAY) {
-        const a = r2 * 6.2832;
-        const dd = sr * (0.35 + 0.65 * r3);
-        ox = Math.cos(a) * dd;
-        oy = Math.sin(a) * dd;
-        b.kind = 2;
-      } else if ((p.nx || p.ny) && r1 < STRAY + fp) {
-        const dd = lo + (hi - lo) * r2 ** 1.6;
-        const tw = (r3 - 0.5) * 4;
-        ox = p.nx * dd - p.ny * tw;
-        oy = p.ny * dd + p.nx * tw;
-        b.kind = 1;
-      }
-      b.jx = ox;
-      b.jy = oy;
-      if (b.early) {
-        b.ax = p.x * wsc + wx0 + ox;
-        b.ay = p.y * wsc + wy0 + oy;
-      }
-    }
-  }
-
-  function snapEarly(): void {
-    if (!wordPts.length || phases().arrive <= 0) return;
-    for (const b of birds) {
-      if (b.early && !b.perched) {
-        b.x = b.ax;
-        b.y = b.ay;
-        b.vx = 0;
-        b.vy = 0;
-      }
-    }
-  }
-
   function buildGrid(): void {
     const { W, H } = layout;
     const cols = Math.ceil(W / CELL) + 2;
@@ -707,6 +588,30 @@ export function createFlock({
       const at = fill[b.cell] ?? 0;
       cellItems[at] = b;
       fill[b.cell] = at + 1;
+    }
+  }
+
+  // the turning wave: every 2 to 5 s one bird in the core, and the birds in its cell, veer together; alignment
+  // carries the turn on through their neighbours as a wave. Small enough that the body never scatters.
+  function kick(): void {
+    kickT = tNow + 2 + Math.random() * 3;
+    for (let tries = 0; tries < 8; tries++) {
+      const b = birds[(Math.random() * N) | 0];
+      if (!b || b.perched) continue;
+      const s = cellStart[b.cell] ?? 0;
+      const e = cellStart[b.cell + 1] ?? 0;
+      if (e - s < CORE_N - 2) continue;
+      const side = Math.random() < 0.5 ? -KICK : KICK;
+      for (let q = s; q < e && q < s + 9; q++) {
+        const o = cellItems[q];
+        if (!o || o.perched) continue;
+        const sp = Math.hypot(o.vx, o.vy) || 1;
+        const px = (-o.vy / sp) * side;
+        const py = (o.vx / sp) * side;
+        o.vx += px;
+        o.vy += py;
+      }
+      return;
     }
   }
 
@@ -810,21 +715,45 @@ export function createFlock({
     lctx.restore();
   }
 
-  function step(dt: number, wordW: number, roost: number, arrive: number, hold: number): void {
+  function step(dt: number, roost: number, dusk: number): void {
     buildGrid();
-    wordFit();
+    attract();
     const { W, H, hz, perchLift } = layout;
     const m = mobileQ.matches;
-    const sepBase = m ? 5 : 9;
-    const sepR = sepBase - (sepBase - (m ? 3.2 : 4.5)) * wordW;
+    // the murmuration's breath: separation and cohesion swing together, the body contracting into a dense core and
+    // relaxing again; a fifth deeper at dusk, so the flock gathers low over the reeds before the roost takes it down
+    const pulse = Math.sin((tNow * TAU) / PULSE_T) * PULSE_AMP * (1 + 0.2 * dusk);
+    const sepR = (m ? 5 : 8) * (1 - pulse);
     const sepR2 = sepR * sepR;
-    const maxSp = arrive > 0 ? 125 : 120 + wordW * 320 + roost * 240;
-    const minSp = 24;
-    const { x: czx, y: czy, r: czr } = layout.clockZone;
-    const czr2 = czr * czr;
+    // a bird in the core spreads a little more, so the heart stays solid rather than a clot
+    const sepCore2 = sepR2 * 1.15;
+    // the falcon: the pointer, or where a finger was; for a second after it comes within reach the flock closes around
+    // the threat and aligns, so a wave of evasion runs through the body and it reforms behind the pointer
+    const falcon = tNow < ptrUntil;
+    const px = falcon ? ptrX : -1e4;
+    const py = falcon ? ptrY : -1e4;
+    threat = tNow < threatT ? 1 : Math.max(0, threat - dt * 2);
+    const alignW = 1.8 * (1 + threat);
+    const cohW = 1.4 * (1 + pulse) * (1 + 0.2 * dusk) * (1 + 0.8 * threat);
+    // the stream: from the entry back to the live attractor, so it pours toward wherever the murmuration is
+    const ap = tNow - tSeed;
+    const sdx = streamX0 - atX;
+    const sdy = streamY0 - atY;
+    const slen = Math.hypot(sdx, sdy) || 1;
+    snx = -sdy / slen;
+    sny = sdx / slen;
     const amp = H * STREAM_AMP;
     const wave = tNow * 0.8;
+    // the murmuration's pace, faster while the stream pours in and while the falcon is near, and the roost's dive
+    const maxSp = 110 * (1 + 0.6 * threat) + roost * 290;
+    const minSp = 30;
+    const { x: czx, y: czy, r: czr } = layout.clockZone;
+    const czr2 = czr * czr;
     const since = tNow - roostT0;
+    if (roost === 0 && tNow >= kickT) kick();
+    let gx = 0;
+    let gy = 0;
+    let gn = 0;
     for (const b of birds) {
       if (b.perched) {
         perchPos(b, tmp);
@@ -850,8 +779,8 @@ export function createFlock({
       }
       // its own roost phase: it peels off after its delay, so the flock leaves the sky in groups
       const rb = roost > 0 && since >= b.delay ? roost : 0;
-      // targets; an early bird holds its point in the E until the word is released
-      const wW = b.early ? Math.max(wordW, hold * 0.9) : wordW;
+      // how far along the stream it is: its own place plus the flock's progress, 1 once it is in the murmuration
+      const g = Math.min(1, b.sf + ap * STREAM_RATE);
       let tx: number;
       let ty: number;
       let k: number;
@@ -886,30 +815,24 @@ export function createFlock({
           ty = tmp.y;
           k = 2.6 * rb + 1.2 * (1 - rb);
         }
-      } else if (wW > 0 && b.pt) {
-        tx = b.pt.x * wsc + wx0 + b.jx;
-        ty = b.pt.y * wsc + wy0 + b.jy;
-        k = 0.5 + wW * 6;
-        if (b.kind === 2) {
-          // a stray drifts, never quite settling
-          k *= 0.35;
-          tx += Math.cos(tNow * 0.6 + b.i) * 6;
-          ty += Math.sin(tNow * 0.5 + b.i * 1.3) * 5;
-        }
+      } else if (g < 1) {
+        // its place in the band, which pours toward the attractor as one slow wave, narrowing as it arrives
+        const back = 1 - g;
+        const off = (amp * Math.sin(wave + b.sf * 4.5) + b.lat * (1 - 0.6 * g)) * back;
+        tx = atX + sdx * back + snx * off;
+        ty = atY + sdy * back + sny * off;
+        k = STREAM_K + 1.3 * back;
       } else {
-        // its place in the band, which undulates as one slow wave across the stream
-        const off = amp * Math.sin(wave + b.sf * 4.5);
-        tx = b.ax + snx * off;
-        ty = b.ay + sny * off;
-        k = 0.35 + arrive * 1.3;
+        // the attractor: a weak pull, so the body drifts and rolls as a whole without ever lining up
+        tx = atX;
+        ty = atY;
+        k = 0;
       }
       const dx = tx - b.x;
       const dy = ty - b.y;
       const dist = Math.hypot(dx, dy) + 0.001;
       // final approach: no flocking, no wander, just settle
-      const landing =
-        (rb > 0 && !leaving && dist < 48) ||
-        (wW > 0.5 && rb === 0 && b.kind !== 2 && dist < (b.early ? 30 : 14));
+      const landing = rb > 0 && !leaving && dist < 48;
       let sx = 0;
       let sy2 = 0;
       let alx = 0;
@@ -919,14 +842,18 @@ export function createFlock({
       let n = 0;
       const c = b.cell;
       const s = cellStart[c] ?? 0;
-      const e = landing ? 0 : Math.min(cellStart[c + 1] ?? 0, s + 9);
+      const e0 = cellStart[c + 1] ?? 0;
+      // how crowded its cell is: the core keeps a little more room, the fringe is drawn back into the body
+      const cnt = e0 - s;
+      const sep2 = cnt >= CORE_N ? sepCore2 : sepR2;
+      const e = landing ? 0 : Math.min(e0, s + 9);
       for (let q = s; q < e; q++) {
         const o = cellItems[q];
         if (!o || o === b || o.perched) continue;
         const ox = o.x - b.x;
         const oy = o.y - b.y;
         const d2 = ox * ox + oy * oy + 0.01;
-        if (d2 < sepR2) {
+        if (d2 < sep2) {
           sx -= ox / d2;
           sy2 -= oy / d2;
         }
@@ -939,9 +866,13 @@ export function createFlock({
       let fx = 0;
       let fy = 0;
       if (n) {
-        const coh = 1.2 * (1 - arrive * 0.8);
-        fx += sx * 900 + (alx / n - b.vx) * 1.4 + (cx / n) * coh;
-        fy += sy2 * 900 + (aly / n - b.vy) * 1.4 + (cy / n) * coh;
+        const coh = cohW * (0.3 + 0.7 * g);
+        fx += sx * 900 + (alx / n - b.vx) * alignW + (cx / n) * coh;
+        fy += sy2 * 900 + (aly / n - b.vy) * alignW + (cy / n) * coh;
+      }
+      if (rb === 0 && cnt <= FRINGE_N) {
+        fx += (cenX - b.x) * 0.35;
+        fy += (cenY - b.y) * 0.35;
       }
       if (leaving) {
         fx += (dx / dist) * 700;
@@ -950,9 +881,13 @@ export function createFlock({
         const kk = Math.min(9000, 1800 + dist * 6);
         fx += (dx / dist) * kk;
         fy += (dy / dist) * kk;
-      } else {
+      } else if (k > 0) {
         fx += dx * k;
         fy += dy * k;
+      } else {
+        const f = (ATTRACT * Math.min(1, dist / ATTRACT_R)) / dist;
+        fx += dx * f;
+        fy += dy * f;
       }
       if (rb > 0 && !leaving && dist < 7 && performance.now() > b.hopT) {
         b.perched = true;
@@ -963,16 +898,21 @@ export function createFlock({
         if (!b.stay) layerAdd(b);
         continue;
       }
-      // cursor: a gentle repulsor
-      const mx = b.x - mouseX;
-      const my = b.y - mouseY;
+      // the falcon: within reach it flees hard; within sight it edges away and the flock takes alarm
+      const mx = b.x - px;
+      const my = b.y - py;
       const md2 = mx * mx + my * my;
-      if (md2 < 110 * 110) {
-        const f = ((1 - Math.sqrt(md2) / 110) * 520) / Math.sqrt(md2 + 1);
+      if (md2 < THREAT_R * THREAT_R) {
+        threatT = tNow + 1;
+        const d = Math.sqrt(md2 + 1);
+        const f =
+          md2 < FALCON_R * FALCON_R
+            ? ((1 - d / FALCON_R) * 2400 + 160) / d
+            : ((1 - d / THREAT_R) * 320) / d;
         fx += mx * f;
         fy += my * f;
       }
-      // the clock's corner: a gentler one, so the time stays mostly readable without a hole in the flock
+      // the clock's corner: a gentle repulsor, so the time stays mostly readable without a hole in the flock
       const kx = b.x - czx;
       const ky = b.y - czy;
       const kd2 = kx * kx + ky * ky;
@@ -986,43 +926,72 @@ export function createFlock({
         fx += (Math.random() - 0.5) * 60;
         fy += (Math.random() - 0.5) * 60;
       }
-      // keep the flock in the sky before it roosts
+      // keep the flock in the sky before it roosts: a soft bound above the horizon and firmer walls at the edges, so
+      // even a bird fleeing the falcon stays in view and off the land
       if (rb === 0) {
         if (b.y > hz - 14) fy -= (b.y - (hz - 14)) * 9;
-        if (b.y < 8) fy += (8 - b.y) * 6;
-        if (b.x < 6) fx += 40;
-        if (b.x > W - 6 && arrive === 0) fx -= 40;
+        if (b.y > hz - 4) fy -= (b.y - (hz - 4)) * 60;
+        if (b.y < 24) fy += (24 - b.y) * 60;
+        if (b.x < 24) fx += (24 - b.x) * 60;
+        if (b.x > W - 24 && g >= 1) fx -= (b.x - (W - 24)) * 60;
       }
+      const ovx = b.vx;
+      const ovy = b.vy;
       b.vx += fx * dt;
       b.vy += fy * dt;
-      // damping as the word forms, so it condenses instead of orbiting
-      if (wW > 0 && rb === 0) {
-        const damp = 1 - wW * Math.min(1, 40 / dist) * 0.12;
-        b.vx *= damp;
-        b.vy *= damp;
-      }
       if (landing) {
         b.vx *= 0.7;
         b.vy *= 0.7;
         b.vx += dx * 2.2;
         b.vy += dy * 2.2;
       }
-      const sp = Math.hypot(b.vx, b.vy);
+      let sp = Math.hypot(b.vx, b.vy);
       const cap = leaving
         ? 380
         : rb > 0
           ? Math.min(maxSp + Math.min(4200, Math.max(0, dist - 40) * 8), 60 + dist * 7)
-          : maxSp;
+          : maxSp + 90 * (1 - g);
       if (sp > cap) {
         b.vx *= cap / sp;
         b.vy *= cap / sp;
-      } else if (sp < minSp && !(wW > 0.6 && dist < 12) && !landing) {
+        sp = cap;
+      } else if (sp < minSp && !landing) {
         const s2 = sp || 1;
         b.vx *= minSp / s2;
         b.vy *= minSp / s2;
+        sp = sp ? minSp : 0;
       }
+      // banking: its turn this frame, from the cross product of its last and new headings (sin of the angle, no atan2),
+      // narrows the drawn wingspan, so a turning bird shows a thin profile like a banking starling
+      const turn = Math.abs(ovx * b.vy - ovy * b.vx) / (b.spd * sp + 1);
+      b.spd = sp;
+      b.bank = 0.55 + 0.45 * (1 - Math.min(1, turn / 0.12));
       b.x += b.vx * dt;
       b.y += b.vy * dt;
+      // and the sky's edges themselves, which a bird bounces off rather than crossing: never over the nav or the land
+      if (rb === 0) {
+        if (b.y < 2) {
+          b.y = 2;
+          if (b.vy < 0) b.vy *= -0.5;
+        } else if (b.y > hz - 2) {
+          b.y = hz - 2;
+          if (b.vy > 0) b.vy *= -0.5;
+        }
+        if (b.x < 2) {
+          b.x = 2;
+          if (b.vx < 0) b.vx *= -0.5;
+        } else if (b.x > W - 2 && g >= 1) {
+          b.x = W - 2;
+          if (b.vx > 0) b.vx *= -0.5;
+        }
+      }
+      gx += b.x;
+      gy += b.y;
+      gn++;
+    }
+    if (gn) {
+      cenX = gx / gn;
+      cenY = gy / gn;
     }
   }
 
@@ -1054,7 +1023,7 @@ export function createFlock({
         }
         if (x < -10 || x > W + 10 || y < -10 || y > H + 10) continue;
         if (pass !== (b.lit ? 2 : y < hz ? 0 : 1)) continue;
-        // on the wing: the heading from its velocity, the wings from its beat
+        // on the wing: the heading from its velocity, the wings from its beat, their span from its bank
         const u = b.u;
         let c = b.vx;
         let s = b.vy;
@@ -1066,33 +1035,32 @@ export function createFlock({
           c = u;
           s = 0;
         }
+        const pc = c * b.bank;
+        const ps = s * b.bank;
         const w = WING[(b.ph * 4) | 0] ?? WING_LEVEL;
         ctx.moveTo(x + HEAD * c, y + HEAD * s);
-        ctx.lineTo(x + w.wx * c - w.wy * s, y + w.wx * s + w.wy * c);
-        ctx.lineTo(x + w.tx * c - w.ty * s, y + w.tx * s + w.ty * c);
-        ctx.lineTo(x + w.ix * c - w.iy * s, y + w.ix * s + w.iy * c);
+        ctx.lineTo(x + w.wx * c - w.wy * ps, y + w.wx * s + w.wy * pc);
+        ctx.lineTo(x + w.tx * c - w.ty * ps, y + w.tx * s + w.ty * pc);
+        ctx.lineTo(x + w.ix * c - w.iy * ps, y + w.ix * s + w.iy * pc);
         ctx.lineTo(x + TAIL * c, y + TAIL * s);
-        ctx.lineTo(x + w.ix * c + w.iy * s, y + w.ix * s - w.iy * c);
-        ctx.lineTo(x + w.tx * c + w.ty * s, y + w.tx * s - w.ty * c);
-        ctx.lineTo(x + w.wx * c + w.wy * s, y + w.wx * s - w.wy * c);
+        ctx.lineTo(x + w.ix * c + w.iy * ps, y + w.ix * s - w.iy * pc);
+        ctx.lineTo(x + w.tx * c + w.ty * ps, y + w.tx * s - w.ty * pc);
+        ctx.lineTo(x + w.wx * c + w.wy * ps, y + w.wx * s - w.wy * pc);
       }
       ctx.fill();
     }
   }
 
   function phases(): Phases {
-    const { H, landH0, sy, moment } = layout;
+    const { H, landH0, sy } = layout;
     const t2 = layout.tops[1] ?? 0;
-    const arrive = 1 - smooth(sy, t2 - landH0 * 1.3, t2 - landH0 * 0.9);
-    const wordUp = smooth(sy, t2 - landH0 * 1.1, t2 - landH0 * 0.05);
-    const sec3 = roostSection.getBoundingClientRect().top;
+    // the scroll's approach to the second moment, complete at its flip
+    const dusk = smooth(sy, t2 - landH0 * 1.1, t2 - landH0 * 0.45);
     wireRects = wires.map((w) => w.getBoundingClientRect());
     const firstWire = wireRects[0];
-    // the ledger's title rising from the fold, or the sky closing for the roost
-    const release = moment >= 2 ? 1 : smooth(H - sec3, H * 0.2, H * 0.5);
-    // its first hairline rising into the (now wide) land
+    // the ledger's first hairline rising into the (now wide) land
     const roost = firstWire ? smooth(H - firstWire.top, H * 0.1, H * 0.42) : 0;
-    return { arrive, wordW: wordUp * (1 - release), roost, hold: 1 - release };
+    return { roost, dusk };
   }
 
   function allPerched(): boolean {
@@ -1109,10 +1077,6 @@ export function createFlock({
     const dt = Math.min(0.045, last ? (now - last) / 1000 : 0.016);
     last = now;
     tNow = now / 1000;
-    if (wordDirty) {
-      rasterWord();
-      redraw = true;
-    }
     const ph = phases();
     if (ph.roost > 0) {
       if (!roosting) {
@@ -1137,7 +1101,7 @@ export function createFlock({
     lastHz = layout.hz;
     redraw = false;
     if (still && ph.roost > 0 && allPerched()) return;
-    step(dt, ph.wordW, ph.roost, ph.arrive, ph.hold);
+    step(dt, ph.roost, ph.dusk);
     draw();
   }
 
@@ -1169,31 +1133,31 @@ export function createFlock({
     layerDirty = true;
   }
 
-  // reduced motion: still states, redrawn only as the page scrolls
+  // reduced motion: still states, redrawn only as the page scrolls. Before the roost, one murmuration frame: the
+  // lobes seeded and flown for five seconds with no falcon, computed once for each horizon the sky steps to
+  let stillHz = -1;
   function still(): void {
-    if (wordDirty) rasterWord();
-    wordFit();
     const ph = phases();
     clear();
     if (ph.roost > 0) {
+      stillHz = -1;
       roostAll();
       draw();
       return;
     }
-    for (const b of birds) b.perched = false;
-    if (ph.wordW > 0.5 && wordPts.length) {
-      for (const b of birds) {
-        if (!b.pt) continue;
-        b.x = b.pt.x * wsc + wx0 + b.jx + (Math.random() - 0.5) * 2;
-        b.y = b.pt.y * wsc + wy0 + b.jy + (Math.random() - 0.5) * 2;
-        b.vx = Math.random() - 0.5;
-        b.vy = (Math.random() - 0.5) * 0.4;
-      }
-      draw();
-    } else if (ph.arrive > 0 || ph.wordW > 0) {
+    if (stillHz !== layout.hz) {
+      stillHz = layout.hz;
       seed();
-      draw();
+      const until = ptrUntil;
+      ptrUntil = 0;
+      const dt = 1 / 24;
+      for (let i = 0; i < 120; i++) {
+        tNow += dt;
+        step(dt, 0, ph.dusk);
+      }
+      ptrUntil = until;
     }
+    draw();
   }
 
   function stillSoon(after: () => void): void {
@@ -1206,13 +1170,12 @@ export function createFlock({
   }
 
   function settle(): void {
-    if (wordDirty) rasterWord();
     const ph = phases();
     if (ph.roost > 0) {
       roostAll();
       return;
     }
-    for (let i = 0; i < 50; i++) step(0.04, ph.wordW, ph.roost, ph.arrive, ph.hold);
+    for (let i = 0; i < 50; i++) step(0.04, ph.roost, ph.dusk);
   }
 
   return {
@@ -1223,12 +1186,6 @@ export function createFlock({
         seeded = true;
       } else layoutRoosts();
     },
-    invalidateWord(): void {
-      wordDirty = true;
-      redraw = true;
-    },
-    rasterWord,
-    snapEarly,
     settle,
     still,
     stillSoon,
@@ -1236,12 +1193,17 @@ export function createFlock({
     run,
     cancel,
     pointer(x: number, y: number): void {
-      mouseX = x;
-      mouseY = y;
+      ptrX = x;
+      ptrY = y;
+      ptrUntil = Infinity;
     },
     pointerLeft(): void {
-      mouseX = -1e4;
-      mouseY = -1e4;
+      ptrUntil = 0;
+    },
+    tap(x: number, y: number): void {
+      ptrX = x;
+      ptrY = y;
+      ptrUntil = performance.now() / 1000 + TOUCH_S;
     },
   };
 }
