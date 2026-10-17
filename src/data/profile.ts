@@ -269,9 +269,9 @@ export const personal = {
   place: 'Kinderdijk, Zuid-Holland',
   starlings: 'https://starlingsart.com',
   before:
-    'I grew up in the Netherlands, and the mills at Kinderdijk are home. Out of homesickness I built a simulation of the starlings that roost there, a murmuration of up to 260,000 birds flapping over the windmills, at ',
+    "I'm a Dutch-American and lived in the Netherlands for 20 years, so windmills and starlings feel cozy and familiar. Out of nostalgia I built a simulation of the starlings I used to watch from my dorm window, a murmuration of up to 260,000 birds flapping over the windmills of Kinderdijk, at ",
   after:
-    '. The flock on this page is a small cousin of it. Off hours: cooperative board games, apps for myself and friends, and fishing.',
+    '. The flock on this page is a very simplified cousin of it. In my off hours: cooperative board games, fishing and creating smaller apps for myself and friends.',
 };
 
 /**
