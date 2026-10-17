@@ -195,24 +195,35 @@ export function initDusk(): void {
   window.addEventListener('resize', onResize, { passive: true });
   // the falcon: the pointer wherever it is; a finger where it taps or drags, for a moment. The canvas takes no events,
   // so the window is listened to, passively, and scrolling is left alone. A touch ending leaves the page too, so only
-  // a mouse leaving takes the falcon away.
+  // a mouse leaving takes the falcon away. The same events reach the constellation while the night is up: a pointer
+  // near a star shows its labels, a tap shows them for a moment.
   window.addEventListener(
     'pointermove',
     (e) => {
       if (e.pointerType === 'touch') flock.tap(e.clientX, e.clientY);
-      else flock.pointer(e.clientX, e.clientY);
+      else {
+        flock.pointer(e.clientX, e.clientY);
+        if (layout.moment === 4) night.hover(e.clientX, e.clientY);
+        else night.leave();
+      }
     },
     { passive: true },
   );
   window.addEventListener(
     'pointerdown',
     (e) => {
-      if (e.pointerType === 'touch') flock.tap(e.clientX, e.clientY);
+      if (e.pointerType === 'touch') {
+        flock.tap(e.clientX, e.clientY);
+        if (layout.moment === 4) night.tap(e.clientX, e.clientY);
+      }
     },
     { passive: true },
   );
   document.documentElement.addEventListener('pointerleave', (e) => {
-    if (e.pointerType !== 'touch') flock.pointerLeft();
+    if (e.pointerType !== 'touch') {
+      flock.pointerLeft();
+      night.leave();
+    }
   });
   document.addEventListener('visibilitychange', () => {
     presence.hidden = document.hidden;

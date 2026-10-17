@@ -490,6 +490,15 @@
   .stars text.date {
     font-size: var(--fs-chart-date);
   }
+  /* the labels of the stars that carry none: one group per star, shown by script while the pointer is near it (a tap
+     shows one for 2 s), with a short fade; placed like the standing labels. Reduced motion drops the fade (Evening.astro). */
+  .stars .hov {
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease);
+  }
+  .stars .hov.show {
+    opacity: 1;
+  }
   /* the chart's title and subtitle, one block at the top left of the chart box: the title in the text face, white; the
      subtitle in the mono with the figures in the warm star colour. The chart's top padding grows by the title's measured
      height (the whole block's on a phone; night.ts), so the highest star keeps its distance from the text. */
