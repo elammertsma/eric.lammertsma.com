@@ -231,7 +231,7 @@ function dailyFrom({ from, values }: MauSeries): DailyPoint[] {
 
 /** NJT Tracker: the night's constellation is its real monthly active users, one star per day. */
 export const njt = {
-  name: 'NJT Tracker',
+  name: 'Personal Project: NJT Tracker',
   role: 'Founder & Creator',
   dates: 'May 2026 – Present',
   url: 'https://njttracker.com',
