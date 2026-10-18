@@ -439,22 +439,23 @@ Field-guide plates (2026-10-18), round 6's recommendation for the margin, built 
 preview:
 - One plate per moment in the land's right margin from 1700 px wide, so the 16-inch MacBook Pro's
   1728 and the 15-inch Air's 1710 get them; 1440 and phones never show or fetch them. The bird is
-  the starling of starlingsart.com: its shipped mesh (L5, 76 triangles) copied verbatim from the
-  sim's page and posed by a line-by-line port of its vertex shader's wing rig
+  the starling of starlingsart.com: its shipped mesh (L5, 76 triangles) copied from the sim's page
+  (reformatted only) and posed by a line-by-line port of its vertex shader's wing rig
   (scripts/plates/starling.mjs). scripts/plates/build.mjs draws each pose into a static SVG:
   orthographic, back faces culled, painted far to near, each facet flat-shaded by a key light from
   its moment's side of the sky (the setting sun's upper left; the moon's upper right for the last)
   with a faint fill from below, between a shadow a step above the land and a lit grey at about two
   thirds of the body text's value that takes its moment's sky hue without brightening, edged with a
-  hairline a little lighter than the facet so it reads as an engraving. 3 to 16 KB each, lazy,
-  aria-hidden.
-- The six: Pl. 1 Glide beside the name; Pl. 2 One wingbeat, a five-frame chronophotograph on the
-  dusk panel, as tall as the numerals' glyphs and captioned as they are; Pl. 3 Flare, braking for
-  the roost; Pl. 4 Point and wing, a pair in fast glide in echelon, beside "Flying point or on your
-  wing"; Pl. 5 Climb, seen from behind, under the users' curve; Pl. 6 Banked turn, heading home.
-  Single birds share one scale (44 px per model unit, a starling about 220 px across); the pair is
-  drawn at 32, as a guide draws a flock smaller. The captions quote figures measured on the posed
-  model and sit a step under the copy: the label in the body grey, the note in --plate-ink.
+  hairline a little lighter than the facet so it reads as an engraving. 3 to 16 KB each, lazy; the
+  drawings are decorative (an empty alt), the captions read as margin notes.
+- The six: Glide beside the name; One wingbeat, a five-frame chronophotograph on the dusk panel,
+  as tall as the numerals' glyphs, its caption on their grey caption line; Flare, braking for the
+  roost; Point and wing, a pair in fast glide in echelon, beside "Flying point or on your wing";
+  Climb, seen from behind, under the users' curve; Banked turn, heading home. Single birds share
+  one scale (44 px per model unit, a starling about 220 px across); the pair is drawn at 32, as a
+  guide draws a flock smaller. Each caption reads name · note ("Glide · Sturnus vulgaris, after my
+  starlingsart.com model: …", the model's name a link), quotes figures measured on the posed model
+  and sits a step under the copy: the name in the body grey, the note in --plate-ink.
 - Placement: a 400 px column centred in the margin, at least 64 px past the text's right edge. Each
   plate stops where its moment's rule stops and rides along under the horizon while the moment's
   text scrolls past, so the roost's ledger keeps its flare in view all the way down; on a short
@@ -470,6 +471,13 @@ preview:
   by the darker, sky-hued lit tone, the smaller scale, a shorter banked turn (coming on rather than
   across), the captions a step under the copy and the dusk caption in the plates' voice on the
   numerals' lines.
+- Owner review of the preview (2026-10-18): the plate numbers ("Pl. 1" to "Pl. 6") are gone; they
+  meant nothing to a reader and doubled the moments' own numbers ("02 · Dusk" beside "Pl. 2").
+  Every caption now reads name · note, and the glide's says "my starlingsart.com model" with the
+  name linked. A link cannot sit inside aria-hidden, so the plates are no longer hidden from
+  assistive tech (the drawings keep an empty alt); the plate still lets the pointer through to the
+  land's birds, all but its link. The dusk caption is one line, on the numerals' grey caption
+  line.
 
 The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; px/s² unless said):
 - Separation: 900 / d² from each of up to 8 neighbours inside the separation radius (about 8 px,

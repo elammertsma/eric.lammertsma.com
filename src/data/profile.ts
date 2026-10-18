@@ -275,10 +275,14 @@ export const personal = {
     '. The flock on this page is a very simplified cousin of it. In my off hours: cooperative board games, fishing and creating smaller apps for myself and friends.',
 };
 
-/** A field-guide plate's caption: its number and name, set white, and a note on the pose. */
+/**
+ * A field-guide plate's caption: the pose's name, then a note on it, read as "Glide · Sturnus vulgaris, …". A note
+ * may carry one link, on the words `link.text`.
+ */
 export interface PlateCaption {
-  label: string;
+  name: string;
   note: string;
+  link?: { text: string; href: string };
 }
 
 /**
@@ -288,24 +292,25 @@ export interface PlateCaption {
  */
 export const plates = {
   glide: {
-    label: 'Pl. 1 · Glide',
-    note: 'Sturnus vulgaris, after the starlingsart.com model: full span, the short square tail closed.',
+    name: 'Glide',
+    note: 'Sturnus vulgaris, after my starlingsart.com model: full span, the short square tail closed.',
+    link: { text: 'starlingsart.com', href: personal.starlings },
   },
-  wingbeat: { label: 'Pl. 2 · One wingbeat', note: 'read right to left' },
+  wingbeat: { name: 'One wingbeat', note: 'read right to left' },
   flare: {
-    label: 'Pl. 3 · Flare',
+    name: 'Flare',
     note: 'Braking for the roost: wrists thrown forward, the body pitched up, the tail fanned wide.',
   },
   pair: {
-    label: 'Pl. 4 · Point and wing',
+    name: 'Point and wing',
     note: "A pair in fast glide, one off the other's wingtip, the hands swept 27° back.",
   },
   climb: {
-    label: 'Pl. 5 · Climb',
+    name: 'Climb',
     note: 'Pitched up and beating hard: the tip whips up past the arm as the downstroke begins.',
   },
   turn: {
-    label: 'Pl. 6 · Banked turn',
+    name: 'Banked turn',
     note: 'Heading home, rolled 30°: the inner hand tucked back, the outer wing reaching forward.',
   },
 } satisfies Record<string, PlateCaption>;

@@ -2,11 +2,12 @@
 /**
  * A field-guide plate in the land's right margin, on screens wide enough to leave one empty beside the text: the
  * starling of starlingsart.com in a pose of its own wing rig, drawn by scripts/plates/build.mjs, captioned in the
- * margin notes' voice. It rides along under the horizon while its moment's text scrolls past. Decorative, so hidden
- * from assistive tech, and lazy, so a screen that never shows it never fetches it.
+ * margin notes' voice: the pose's name, then a note. It rides along under the horizon while its moment's text scrolls
+ * past. The drawing is decorative (an empty alt); the caption reads like any margin note and may carry a link. Lazy,
+ * so a screen that never shows it never fetches it.
  */
 import { Image } from 'astro:assets';
-import { plates, type PlateArt } from '@/data/profile';
+import { plates, type PlateArt, type PlateCaption } from '@/data/profile';
 import climb from '@/assets/plates/climb.svg';
 import flare from '@/assets/plates/flare.svg';
 import glide from '@/assets/plates/glide.svg';
@@ -20,14 +21,27 @@ interface Props {
 
 const { art } = Astro.props;
 const drawings = { climb, flare, glide, pair, turn, wingbeat };
-const { label, note } = plates[art];
+const { name, note, link }: PlateCaption = plates[art];
+// the note around its link, when it has one
+const at = link ? note.indexOf(link.text) : -1;
 ---
 
-<aside class="plate" aria-hidden="true">
+<aside class="plate">
   <figure>
     <Image src={drawings[art]} alt="" />
     <figcaption class="mono">
-      <b>{label}</b> {note}
+      <b>{name}</b> ·{' '}
+      {link && at >= 0 ? (
+        <>
+          {note.slice(0, at)}
+          <a href={link.href} rel="noopener">
+            {link.text}
+          </a>
+          {note.slice(at + link.text.length)}
+        </>
+      ) : (
+        note
+      )}
     </figcaption>
   </figure>
 </aside>
@@ -77,6 +91,10 @@ const { label, note } = plates[art];
       font-weight: 400;
       color: var(--color-body);
     }
+    /* the plate lets the pointer through to the land's birds, all but its caption's link */
+    .plate a {
+      pointer-events: auto;
+    }
     #golden {
       --plate-top: var(--hero-pad);
       --plate-stop: var(--hero-pad);
@@ -100,8 +118,8 @@ const { label, note } = plates[art];
       --plate-at: calc(var(--hz-5) + var(--stop-pad));
     }
     /* at dusk the plate is a fourth figure on the lit panel: the wingbeat's strip as tall as the numerals' glyphs and
-       level with them, its caption in the plates' voice on the numerals' caption lines (the label's line, then the
-       note's), so the two rows line up from the panel's bottom */
+       level with them, its one-line caption on the line of their grey captions, so the two rows line up from the
+       panel's bottom */
     #dusk .plate {
       top: auto;
       bottom: calc(var(--gap-moment) + var(--panel-pad));
@@ -113,12 +131,9 @@ const { label, note } = plates[art];
       max-height: calc(var(--dot-pitch) * 6 + var(--dot));
     }
     #dusk .plate figcaption {
-      margin-top: var(--num-gap);
+      margin-top: calc(var(--num-gap) + var(--fs-numlabel) * 1.5);
       line-height: calc(var(--fs-mono) * 1.5);
-    }
-    #dusk .plate figcaption b {
-      display: block;
-      line-height: calc(var(--fs-numlabel) * 1.5);
+      white-space: nowrap;
     }
   }
   @media (min-width: 1700px) and (min-height: 900px) {
