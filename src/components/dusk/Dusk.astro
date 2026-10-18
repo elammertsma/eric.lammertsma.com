@@ -32,6 +32,10 @@ import Rule from './Rule.astro';
     padding: var(--panel-pad-top) var(--margin) var(--panel-pad);
     background: var(--color-band);
     border-top: 1px solid var(--hair);
+    /* the numerals keep to the content's block, but the lit band runs on past it to the land's right edge, one strip
+       across the land as the horizon band is: the band and its hairline drawn again as a border image set out past the
+       box, which paints without widening the page */
+    border-image: linear-gradient(var(--hair) 1px, var(--color-band) 1px) fill 0 / 0 / 0 100vw 0 0;
   }
   .num figure {
     margin: 0;
