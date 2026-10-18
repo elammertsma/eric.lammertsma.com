@@ -1,12 +1,13 @@
 ---
 /**
- * The finale over the moon: a small rocket that lifts off from behind the reeds, arcs over and
- * lands upright on the top of the moon's disc, and a tiny astronaut that climbs out and walks
- * around the limb, stopping now and then to wave. Rendered inside .luna so everything rides with
- * the moon, and sized by --luna-d. The cue comes from src/scripts/dusk/finale.ts, which sets
- * data-finale on .luna ("go" runs the launch, "landed" starts with the rocket already there) and
- * writes the flight path; the rest is CSS keyframes on transforms and opacity. With reduced motion
- * the stylesheet shows the still: the rocket landed and the astronaut standing beside it.
+ * The finale over the moon: a small rocket that flies in from past the screen's right edge, arcs
+ * over and lands upright on the top of the moon's disc, and a tiny astronaut that climbs out and
+ * wanders the limb, now one way, now the other, stopping to stand a while or to wave. Rendered
+ * inside .luna so everything rides with the moon, and sized by --luna-d. The cue comes from
+ * src/scripts/dusk/finale.ts, which sets data-finale on .luna ("go" runs the flight, "landed"
+ * starts with the rocket already there), writes the flight path and drives the walks; the flight
+ * is CSS keyframes on transforms and opacity. With reduced motion the stylesheet shows the still:
+ * the rocket landed and the astronaut standing beside it.
  */
 ---
 
@@ -16,25 +17,6 @@
     <path class="t-far" pathLength="100"></path>
     <path class="t-near" pathLength="100"></path>
   </svg>
-  <!-- the astronaut stands on a box the moon's size that turns about its centre, so the figure walks the limb with its feet on the rim and its head out; it passes behind the rocket -->
-  <div class="walker">
-    <svg class="astro" viewBox="0 0 8 12" xmlns="http://www.w3.org/2000/svg">
-      <rect class="pack" x="1.3" y="4.7" width="1.4" height="3" rx="0.4"></rect>
-      <g class="legs legs-s">
-        <path d="M3.1 8.1v3.9"></path>
-        <path d="M4.9 8.1v3.9"></path>
-      </g>
-      <g class="legs legs-w">
-        <path class="leg" d="M3.4 8.1v3.9"></path>
-        <path class="leg" d="M4.6 8.1v3.9"></path>
-      </g>
-      <rect class="torso" x="2.4" y="4.2" width="3.2" height="4.1" rx="0.9"></rect>
-      <path class="arm arm-s" d="M5.4 4.9l0.7 2.9"></path>
-      <path class="arm arm-w" d="M5.4 4.9l1.3-3.2"></path>
-      <circle class="helmet" cx="4" cy="2.3" r="2"></circle>
-      <ellipse class="visor" cx="4.9" cy="2.3" rx="0.9" ry="1.1"></ellipse>
-    </svg>
-  </div>
   <!-- the rocket: the one from the owner's unleashing.tech badge (design/references/unleashing-tech-rocket-logo.svg), in its
        own units moved to a box starting at 0 0 (a view box with a negative origin puts a percentage transform origin in the
        wrong place): a rounded hull with a lighter stripe, two swept fins, a nozzle, the peach port with its purple pane, and
@@ -56,6 +38,25 @@
   </svg>
   <!-- the puff of dust at touchdown -->
   <span class="puff"></span>
+  <!-- the astronaut stands on a box the moon's size that turns about its centre, so the figure walks the limb with its feet on the rim and its head out; last, so he passes in front of the rocket -->
+  <div class="walker">
+    <svg class="astro" viewBox="0 0 8 12" xmlns="http://www.w3.org/2000/svg">
+      <rect class="pack" x="1.3" y="4.7" width="1.4" height="3" rx="0.4"></rect>
+      <g class="legs legs-s">
+        <path d="M3.1 8.1v3.9"></path>
+        <path d="M4.9 8.1v3.9"></path>
+      </g>
+      <g class="legs legs-w">
+        <path class="leg" d="M3.4 8.1v3.9"></path>
+        <path class="leg" d="M4.6 8.1v3.9"></path>
+      </g>
+      <rect class="torso" x="2.4" y="4.2" width="3.2" height="4.1" rx="0.9"></rect>
+      <path class="arm arm-s" d="M5.4 4.9l0.7 2.9"></path>
+      <path class="arm arm-w" d="M5.4 4.9l1.3-3.2"></path>
+      <circle class="helmet" cx="4" cy="2.3" r="2"></circle>
+      <ellipse class="visor" cx="4.9" cy="2.3" rx="0.9" ry="1.1"></ellipse>
+    </svg>
+  </div>
 </div>
 
 <style is:global>
@@ -125,7 +126,7 @@
   }
 
   /* the trail: the path in the moon's box's pixels, normalised to 100 so the dashes are shares of it; each dash ends 3 behind
-     the rocket's centre and is 34 (the faint one) or 9 (the bright one) long, drawn by sliding the dash offset in step
+     the rocket's centre and is 34 (the faint one) or 9 (the bright one) long, both starting past the screen's edge, drawn by sliding the dash offset in step
      with the flight (literal offsets per dash: a calc() of a custom property would not interpolate here). The gap is
      longer than the path, so the pattern's next dash never shows at the far end. */
   .trail {
@@ -167,8 +168,9 @@
   }
 
   /* the astronaut: feet on the rim at the top of the walker, which rests 16 degrees round from the rocket; pale suit, a
-     dark visor, a darker pack behind (the figure faces right and walks clockwise). The walking legs and the waving arm
-     swap in for the standing legs and the hanging arm on the walk's own timeline. */
+     dark visor, a darker pack behind. The figure faces right, the way a clockwise walk takes him; walking the other way
+     he is mirrored. The script turns the walker and sets the classes that swap the striding legs and the waving arm in
+     for the standing legs and the hanging arm. */
   .walker {
     position: absolute;
     inset: 0;
@@ -206,7 +208,7 @@
     transform-box: fill-box;
     transform-origin: 50% 0;
   }
-  /* the waving arm is drawn raised and turned down to hang; the wave swings it up, twice to and fro, and down again */
+  /* the waving arm is drawn raised and turned down to hang; a wave swings it up, twice to and fro, and down again */
   .astro .arm-w {
     transform-box: fill-box;
     transform-origin: 0 100%;
@@ -217,15 +219,10 @@
     opacity: 0;
   }
 
-  /* the launch: the flame lights 0.5 s after the cue and the rocket lifts at 0.9 s, 5 s on the path, the hull turning over at
-     the top of the arc; the trail follows and fades after touchdown, the puff rises at 5.85 s and the astronaut climbs out
-     at 6.4 s, when the walk begins. "landed" skips to the walk. */
-  .luna[data-finale='go'] {
-    --t0: 6.4s;
-  }
-  .luna[data-finale='landed'] {
-    --t0: 0s;
-  }
+  /* the flight: the rocket's centre starts 100px past the screen's right edge, already burning, and flies in 0.2 s after the
+     cue, 5.5 s on the path, entering fast and slowing to a soft touchdown; the hull turns over above the moon (the arc tops
+     out there 2.5 to 2.9 s into the flight, whatever the width). The trail follows and fades after touchdown, the puff
+     rises at 5.65 s and the astronaut climbs out at 6.2 s, when the script starts his walks. "landed" skips to the walks. */
   /* the flight needs a motion path; without one (Safari before 16, Firefox before 72) these rules stay out, the rocket keeps
      its landed spot and the script cues "landed" instead of "go" */
   @supports (offset-path: path('M0 0')) {
@@ -233,56 +230,59 @@
       left: 0;
       top: 0;
       translate: none;
-      animation: finale-fly 5s cubic-bezier(0.5, 0, 0.3, 1) 0.9s both;
+      animation: finale-fly 5.5s cubic-bezier(0.3, 0.5, 0.4, 1) 0.2s both;
     }
     .luna[data-finale='go'] .hull {
-      animation: finale-turn 0.9s ease-in-out 3.5s both;
+      animation: finale-turn 0.9s ease-in-out 2.45s both;
     }
     .luna[data-finale='go'] .flame {
-      animation: finale-burn 5.4s linear 0.5s both;
+      animation: finale-burn 5.5s linear 0.2s both;
     }
     .luna[data-finale='go'] .fl-in {
-      animation: finale-flicker 0.14s ease-in-out 0.5s 38 alternate;
+      animation: finale-flicker 0.14s ease-in-out 0.2s 39 alternate;
     }
     .luna[data-finale='go'] .trail .t-far {
       animation:
-        finale-trail-far 5s cubic-bezier(0.5, 0, 0.3, 1) 0.9s both,
-        finale-fade 6.6s linear 0.9s both;
+        finale-trail-far 5.5s cubic-bezier(0.3, 0.5, 0.4, 1) 0.2s both,
+        finale-fade 7s linear 0.2s both;
     }
     .luna[data-finale='go'] .trail .t-near {
       animation:
-        finale-trail-near 5s cubic-bezier(0.5, 0, 0.3, 1) 0.9s both,
-        finale-fade 6.6s linear 0.9s both;
+        finale-trail-near 5.5s cubic-bezier(0.3, 0.5, 0.4, 1) 0.2s both,
+        finale-fade 7s linear 0.2s both;
     }
     .luna[data-finale='go'] .puff {
-      animation: finale-puff 0.7s ease-out 5.85s forwards;
+      animation: finale-puff 0.7s ease-out 5.65s forwards;
     }
   }
   .luna[data-finale='go'] .astro {
-    animation: finale-appear 0.6s ease-out 6.4s both;
+    animation: finale-appear 0.6s ease-out 6.2s both;
   }
-  .luna[data-finale] .walker {
-    animation: finale-walk 51s linear var(--t0, 0s) infinite;
+  /* the walks: striding legs on a one-second step (each walk lasts whole seconds, so it ends on the rest pose), mirrored
+     for a walk to the left; a stop is either standing or one wave of the raised arm */
+  .walker.walking .legs-s {
+    opacity: 0;
   }
-  .luna[data-finale] .legs-s {
-    animation: finale-stop 51s step-end var(--t0, 0s) infinite;
+  .walker.walking .legs-w {
+    opacity: 1;
   }
-  .luna[data-finale] .legs-w,
-  .luna[data-finale] .arm-s {
-    animation: finale-go 51s step-end var(--t0, 0s) infinite;
+  .walker.walking .leg {
+    animation: finale-stride 1s ease-in-out infinite;
   }
-  .luna[data-finale] .leg {
-    animation: finale-stride 1s ease-in-out var(--t0, 0s) infinite;
+  .walker.walking .leg + .leg {
+    animation-delay: -0.5s;
   }
-  .luna[data-finale] .leg + .leg {
-    animation-delay: calc(var(--t0, 0s) - 0.5s);
+  .walker.left .astro {
+    scale: -1 1;
   }
-  .luna[data-finale] .arm-w {
-    animation:
-      finale-stop 51s step-end var(--t0, 0s) infinite,
-      finale-wave 1s ease-in-out var(--t0, 0s) infinite;
+  .walker.waving .arm-s {
+    opacity: 0;
   }
-  /* the figures hold still while the moment is out of view or the tab hidden */
+  .walker.waving .arm-w {
+    opacity: 1;
+    animation: finale-wave 1.5s ease-in-out;
+  }
+  /* the figures hold still while the moment is out of view or the tab hidden (the script pauses the walk itself) */
   .sky .luna.hold .finale,
   .sky .luna.hold .finale * {
     animation-play-state: paused;
@@ -304,37 +304,26 @@
       transform: rotate(180deg);
     }
   }
-  /* the burst at ignition, steady through the climb, out for the turn, the retro-flame down to the rim, out at touchdown */
+  /* burning as it comes in, out for the turn, the retro-flame down to the rim, out at touchdown */
   @keyframes finale-burn {
-    0% {
-      opacity: 0;
-      transform: scale(0.4);
-    }
-    3% {
-      opacity: 1;
-      transform: scale(1.5);
-    }
-    7.4% {
-      opacity: 1;
-      transform: scale(1.2);
-    }
-    46% {
+    0%,
+    38% {
       opacity: 1;
       transform: scale(1);
     }
-    51% {
+    42.7% {
       opacity: 0;
       transform: scale(0.6);
     }
-    66% {
+    56% {
       opacity: 0;
       transform: scale(0.5);
     }
-    70% {
+    61% {
       opacity: 1;
       transform: scale(0.8);
     }
-    95% {
+    95.5% {
       opacity: 1;
       transform: scale(0.65);
     }
@@ -370,7 +359,7 @@
   }
   @keyframes finale-fade {
     0%,
-    76% {
+    78.6% {
       opacity: var(--a);
     }
     100% {
@@ -395,118 +384,6 @@
     to {
       opacity: 1;
       translate: -50% 0;
-    }
-  }
-  /* one lap in 51 s: six walks of 6 to 9 s and six stops of a second (the first, beside the rocket, two), ending 360
-     degrees on from the start so the loop is seamless; every stop starts on a whole second, where the stride and the wave
-     cycles are at their rest poses, so the swaps show nothing */
-  @keyframes finale-walk {
-    0%,
-    3.9216% {
-      transform: rotate(16deg);
-    }
-    15.6863%,
-    17.6471% {
-      transform: rotate(66deg);
-    }
-    33.3333%,
-    35.2941% {
-      transform: rotate(131deg);
-    }
-    49.0196%,
-    50.9804% {
-      transform: rotate(189deg);
-    }
-    62.7451%,
-    64.7059% {
-      transform: rotate(239deg);
-    }
-    82.3529%,
-    84.3137% {
-      transform: rotate(311deg);
-    }
-    100% {
-      transform: rotate(376deg);
-    }
-  }
-  /* shown during the stops (the standing legs, the waving arm) */
-  @keyframes finale-stop {
-    0% {
-      opacity: 1;
-    }
-    3.9216% {
-      opacity: 0;
-    }
-    15.6863% {
-      opacity: 1;
-    }
-    17.6471% {
-      opacity: 0;
-    }
-    33.3333% {
-      opacity: 1;
-    }
-    35.2941% {
-      opacity: 0;
-    }
-    49.0196% {
-      opacity: 1;
-    }
-    50.9804% {
-      opacity: 0;
-    }
-    62.7451% {
-      opacity: 1;
-    }
-    64.7059% {
-      opacity: 0;
-    }
-    82.3529% {
-      opacity: 1;
-    }
-    84.3137%,
-    100% {
-      opacity: 0;
-    }
-  }
-  /* shown during the walks (the striding legs, the hanging arm) */
-  @keyframes finale-go {
-    0% {
-      opacity: 0;
-    }
-    3.9216% {
-      opacity: 1;
-    }
-    15.6863% {
-      opacity: 0;
-    }
-    17.6471% {
-      opacity: 1;
-    }
-    33.3333% {
-      opacity: 0;
-    }
-    35.2941% {
-      opacity: 1;
-    }
-    49.0196% {
-      opacity: 0;
-    }
-    50.9804% {
-      opacity: 1;
-    }
-    62.7451% {
-      opacity: 0;
-    }
-    64.7059% {
-      opacity: 1;
-    }
-    82.3529% {
-      opacity: 0;
-    }
-    84.3137%,
-    100% {
-      opacity: 1;
     }
   }
   @keyframes finale-stride {
