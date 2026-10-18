@@ -275,6 +275,43 @@ export const personal = {
     '. The flock on this page is a very simplified cousin of it. In my off hours: cooperative board games, fishing and creating smaller apps for myself and friends.',
 };
 
+/** A field-guide plate's caption: its number and name, set white, and a note on the pose. */
+export interface PlateCaption {
+  label: string;
+  note: string;
+}
+
+/**
+ * The field-guide plates, one per moment, in the land's right margin on screens wide enough to leave one beside the
+ * text: the starling of starlingsart.com in poses of its own wing rig, drawn by scripts/plates/build.mjs into
+ * src/assets/plates/<key>.svg. The figures in the notes are measured on the posed model.
+ */
+export const plates = {
+  glide: {
+    label: 'Pl. 1 · Glide',
+    note: 'Sturnus vulgaris, after the starlingsart.com model: full span, the short square tail closed.',
+  },
+  wingbeat: { label: 'Pl. 2 · One wingbeat', note: 'read right to left' },
+  flare: {
+    label: 'Pl. 3 · Flare',
+    note: 'Braking for the roost: wrists thrown forward, the body pitched up, the tail fanned wide.',
+  },
+  pair: {
+    label: 'Pl. 4 · Point and wing',
+    note: "A pair in fast glide, one off the other's wingtip, the hands swept 27° back.",
+  },
+  climb: {
+    label: 'Pl. 5 · Climb',
+    note: 'Pitched up and beating hard: the tip whips up past the arm as the downstroke begins.',
+  },
+  turn: {
+    label: 'Pl. 6 · Banked turn',
+    note: 'Heading home, rolled 30°: the inner hand tucked back, the outer wing reaching forward.',
+  },
+} satisfies Record<string, PlateCaption>;
+
+export type PlateArt = keyof typeof plates;
+
 /**
  * The six moments of the evening, in order. The nav shows the number and, when active, the word;
  * its accessible name adds what the moment holds, for a reader looking for "experience".

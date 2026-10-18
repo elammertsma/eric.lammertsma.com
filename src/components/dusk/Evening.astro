@@ -78,6 +78,16 @@
        against the full-width block that holds what it pads (a moment, the footer), so it is only used there */
     --content-max: 1232px;
     --margin-end: max(var(--margin), 100% - var(--margin) - var(--content-max));
+    /* the field-guide plates (Plate.astro), from 1700px wide: a column as wide as the widest plate, centred in the margin
+       that starts --plate-gap past the text; --plate-cap is the room for a caption under a drawing and --plate-foot the
+       land kept under it, so a plate always fits the land at its moment's horizon */
+    --plate-gap: 64px;
+    --plate-w: 400px;
+    --plate-cap: 64px;
+    --plate-foot: 24px;
+    /* the plates' captions, a step under the body grey so a plate stays quieter than the copy beside it (5.7:1 on the
+       land, 5.0:1 on the panel) */
+    --plate-ink: color-mix(in srgb, var(--color-body) 84%, var(--color-land));
     --panel-pad: 56px;
     --panel-pad-top: 56px;
     --panel-gap: 24px;

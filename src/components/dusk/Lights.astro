@@ -1,6 +1,7 @@
 ---
 /** 04 · Lights: the two ways to work together as two ruled rows; the lights themselves come on in the mill. */
 import { identity, ways } from '@/data/profile';
+import Plate from './Plate.astro';
 import Rule from './Rule.astro';
 ---
 
@@ -28,6 +29,7 @@ import Rule from './Rule.astro';
   <a class="act big" href={`mailto:${identity.email}`}>
     Write me →<span class="mono">{identity.email}</span>
   </a>
+  <Plate art="pair" />
 </section>
 
 <style is:global>
