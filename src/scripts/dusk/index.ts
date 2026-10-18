@@ -1,6 +1,7 @@
 import { drawDotMatrix } from '@/scripts/dusk/dots';
 import { createEvening, createLayout, horizonAt, type Presence } from '@/scripts/dusk/evening';
 import { createFlock, type RoostMill } from '@/scripts/dusk/flock';
+import { watchHero } from '@/scripts/dusk/hero';
 import { createMoon, drawMoon, placeMoon } from '@/scripts/dusk/moon';
 import { createNight } from '@/scripts/dusk/night';
 import { drawReeds } from '@/scripts/dusk/reeds';
@@ -32,6 +33,10 @@ export function initDusk(): void {
   const fieldSvg = find('.field', SVGSVGElement);
   const capEl = find('.stars .cap', HTMLElement);
   const sections = [...document.querySelectorAll('section[data-moment]')];
+  // the hero's height, for the dissolve of the summary while the name stays; independent of the rest of the evening
+  const golden = find('#golden', HTMLElement);
+  const hero = find('#golden .hero', HTMLElement);
+  if (golden && hero) watchHero(golden, hero);
   const navLinks = [...document.querySelectorAll('.moments a')];
   const wires = [...document.querySelectorAll('#roost [data-wire]')];
   const dotCanvases = [...document.querySelectorAll('canvas.dots')].filter(

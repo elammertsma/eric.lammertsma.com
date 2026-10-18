@@ -64,15 +64,13 @@ import Rule from './Rule.astro';
     max-width: var(--measure);
   }
   /* On a tall screen the last section's box, sized so its eyebrow stops under the final horizon, is far taller than
-     the portrait and the note. The two then sit mid-land, with the slate shared above and below them, as the moon sits
-     in the sky, instead of leaving the whole lower half of the land bare. The rule stays at the top. */
+     the rule, the portrait and the note. The three then sit together mid-land, the slate shared above and below them,
+     as the moon sits in the sky, instead of the rule stranded at the top and the lower half of the land bare. */
   @media (min-width: 768px) and (min-height: 1200px) {
     #moonrise {
       display: flex;
       flex-direction: column;
-    }
-    .last {
-      margin-block: auto;
+      justify-content: center;
     }
   }
   @media (max-width: 767px) {
