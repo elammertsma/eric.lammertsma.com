@@ -149,7 +149,7 @@ export const entries: Entry[] = [
   },
 ];
 
-/** The two ways to work together: two ruled rows under "The lights are on". */
+/** The two ways to work together: two ruled rows under "Flying point or on your wing". */
 export interface Way {
   title: string;
   kind: string;
