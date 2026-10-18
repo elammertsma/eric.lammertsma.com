@@ -4,26 +4,30 @@ import { identity } from '@/data/profile';
 ---
 
 <section class="moment" id="golden" data-moment="golden" aria-labelledby="name">
-  <div class="hero-row">
-    <div class="name-wrap">
-      <h1 class="name" id="name">
-        {identity.name}
-      </h1>
+  <div class="hero">
+    <div class="stay">
+      <div class="ident">
+        <h1 class="name" id="name">
+          {identity.name}
+        </h1>
+        <div class="rule" aria-hidden="true"></div>
+        <div class="meta-line">
+          <p class="mono">
+            {identity.role}
+            <span class="only-wide"> · {identity.place}</span>
+            <br class="only-narrow" />
+            <span class="only-narrow">{identity.place}</span>
+          </p>
+        </div>
+      </div>
+      <div class="summary">
+        <p class="lede">{identity.summary}</p>
+        <a class="act" href={identity.resume.href} download={identity.resume.filename}>
+          Resume · PDF 2026 →
+        </a>
+      </div>
     </div>
   </div>
-  <div class="rule" aria-hidden="true"></div>
-  <div class="meta-line">
-    <p class="mono">
-      {identity.role}
-      <span class="only-wide"> · {identity.place}</span>
-      <br class="only-narrow" />
-      <span class="only-narrow">{identity.place}</span>
-    </p>
-  </div>
-  <p class="lede">{identity.summary}</p>
-  <a class="act" href={identity.resume.href} download={identity.resume.filename}>
-    Resume · PDF 2026 →
-  </a>
 </section>
 
 <style is:global>
@@ -36,20 +40,11 @@ import { identity } from '@/data/profile';
     isolation: isolate;
     scroll-snap-align: none;
   }
-  .hero-row {
-    position: relative;
-  }
-  .name-wrap {
-    position: relative;
-    display: inline-block;
-  }
   .name {
     font-size: var(--fs-name);
     line-height: 0.86;
     letter-spacing: -0.02em;
     white-space: nowrap;
-    position: relative;
-    z-index: 1;
   }
   #golden .rule {
     margin-top: 8px;
@@ -57,8 +52,6 @@ import { identity } from '@/data/profile';
   /* the role line: one left-aligned mono line on desktop; two hand-set lines on a phone */
   .meta-line {
     margin-top: 8px;
-    position: relative;
-    z-index: 2;
   }
   .meta-line .mono {
     white-space: nowrap;
@@ -70,6 +63,73 @@ import { identity } from '@/data/profile';
   /* the link's tap box starts at the lede, so its text clears the fold at 1440x900 */
   #golden .act {
     margin-top: 0;
+  }
+  /* The name stays while the first sky shrinks. Three nested boxes hold their place under the live horizon as the page
+     scrolls, each letting go in turn. The hero holds the whole block while the section has room: the whole glide on a
+     portrait screen, a moment on a laptop. When it lets go, the inner box stays for --hero-hold more while the summary
+     and the link dissolve where they stand. Then the identity (the name, its hairline and the role line) stays alone,
+     the invisible summary passing under it, until the second moment's rule comes up to --gap-section under it and the
+     name goes under the horizon band too. Copy never goes under the identity while it can be seen, so nothing is cut.
+     The hold is carved out of the gap under the section, and the two together are the room the section has at
+     1440x900, so nothing below the hero moves. The dissolve is scroll-driven, on the section's own view timeline, whose
+     start edge is set where the section's bottom passes as the hero lets go: the pinned hero's bottom plus the gap.
+     That needs the hero's height, measured by script as --hero-h (the hero's own timeline would need no measure, but
+     Chromium places a sticky subject's exit late by however much the pinned hero overflows the viewport; and the
+     measure goes into the inset, which is read every frame, rather than the range, which Chromium resolves once).
+     The dissolve eases in, so the brief release a portrait screen can see before the next glide catches the hero again
+     only dims the summary a little. Reduced motion: the summary leaves in one step at the end of the hold, as the sky
+     steps. The block only holds where it fits under the horizon at rest (from 900px tall); on a shorter screen the
+     summary sits at the fold, and a pinned identity would trap it under the name before it could be read, so there the
+     hero scrolls freely. On a phone the first two skies are the same height and nothing shrinks. Without view
+     timelines the hero holds as one block and then scrolls, as the land did before. The animation is written in
+     longhands because the minifier folds a timeline into the animation shorthand, where no browser reads it. */
+  @media (min-width: 768px) and (min-height: 900px) {
+    #golden {
+      --hero-hold: 46px;
+      padding-bottom: var(--gap-section);
+      view-timeline: --golden block;
+      view-timeline-inset: calc(
+          var(--horizon) + var(--hero-pad) + var(--hero-h, 0px) + var(--gap-section)
+        )
+        auto;
+    }
+    .hero {
+      position: sticky;
+      top: calc(var(--horizon) + var(--hero-pad));
+    }
+    .hero::after {
+      content: '';
+      display: block;
+      height: var(--hero-hold);
+    }
+    @supports (animation-timeline: view()) {
+      .stay,
+      .ident {
+        position: sticky;
+        top: calc(var(--horizon) + var(--hero-pad));
+      }
+      .summary {
+        animation-name: hero-dissolve;
+        animation-timing-function: ease-in;
+        animation-fill-mode: both;
+        animation-timeline: --golden;
+        animation-range: exit 100% exit calc(100% + var(--hero-hold));
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .summary {
+          animation-timing-function: steps(1, end);
+        }
+      }
+    }
+  }
+  @keyframes hero-dissolve {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
   }
   @media (max-width: 767px) {
     .name {
