@@ -412,6 +412,29 @@ changes made directly; about 40 minutes in all, against more than four hours for
    the corner clock has been counting (alternatives offered: "After hours", "Under the same moon",
    "21:44 · off the clock").
 
+Owner review, round 6 (2026-10-18), and what each point became (two tracks in parallel worktrees,
+each verified by a fresh agent, then tuned on integration):
+1. The rocket takes off from its original pad (0.77 of the width, 0.82 on a phone) but starts wholly
+   below the horizon, nose 2 px under it, so it rises into view through the reeds; the start is
+   anchored to the horizon and the pad, the path re-laid on scroll while the moon still rises. Its
+   ease-in is a little gentler than the original's: cubic-bezier(0.65, 0, 0.35, 1) over 6 s, found
+   by a search over the real path, about 0.7 of the original's speed at the same distance from the
+   start, the same top speed (162 px/s on a 1440 desktop against 161), a landing within 2%. The
+   turn-over, flames, trail, puff and climb-out are retimed so the arc's top falls inside the turn.
+2. The land's text sits in one block, left-aligned at the margin and capped at --content-max 1232
+   px (set by the name at full size and the panel's thirds); everything that sat at the right edge
+   lines up at its right edge instead (x 1304 on wide screens), the panel's lit band still running
+   full width with an opaque hairline. Below 1376 px of width nothing changes. The field to the
+   right stays empty for now; the recommendation is field-guide plates of a starling from the
+   starlingsart.com model in a pose per section (gliding, climbing, flaring to land, perched, tucked
+   in, wings spread) with a naturalist's caption, pinned in the margin on wide screens.
+3. The astronaut dims slightly on the moon's night side (brightness 0.7), fading where the disc
+   visibly darkens, by the same facing the moon's canvas is shaded with, on a Web Animation track
+   that follows each walk; at his rest spot beside the rocket he is at full brightness.
+4. Alternatives offered for "The lights are on": "On your team, or in your corner" (recommended),
+   "In-house or alongside", "Leading and coaching", "Where I can help", "The door is open".
+5. The night's title reads "Personal Project: NJT Tracker".
+
 The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; px/s² unless said):
 - Separation: 900 / d² from each of up to 8 neighbours inside the separation radius (about 8 px,
   breathing ±30% on the 8.5 s pulse; the core keeps a little more room).
