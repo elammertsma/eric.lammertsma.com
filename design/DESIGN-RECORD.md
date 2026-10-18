@@ -378,6 +378,40 @@ under 900 px tall; on a phone the target still mostly circulates one way in a sk
 radii wide; the on-screen share measure is noisy run to run (desktop 0 to 3 of 60 s under 35% of
 peak, phone 2).
 
+Owner review, round 5 (2026-10-18), and what each point became. Two tracks in parallel worktrees
+(the chart and the night's gap; the finale), each verified by a fresh agent, plus three small
+changes made directly; about 40 minutes in all, against more than four hours for round 4:
+1. The constellation plays in three phases from one progress value: the eight stars light one at a
+   time in a fresh random order, 220 ms apart, each with a quick plus-shaped spark like the sky's
+   twinkles; then the line draws left to right (1.2 s); then the axis, the dates and the values fade
+   in together (0.5 s). The timed play and the scroll past the night's stop still race, whichever is
+   ahead winning, and a scroll back above the night resets it; reduced motion shows it all at once.
+2. Zero sits exactly on the axis, which is drawn first so the star and the line paint over it; a
+   tapped low star's value and date stay together, clear of the line.
+3. The rocket's flight starts 100 px past the screen's right edge, already burning, level with a
+   point a third of a moon above the disc, and flies one arc left to turn over above the moon and
+   land as before; the first visible frame is always the hull crossing the right edge.
+4. The astronaut wanders: each walk a fresh direction and 20 to 140 degrees of the limb at the old
+   pace, then a pause of 1 to 5 s or a wave, about one stop in three; a Web Animation per walk,
+   paused while the moment is out of view, nothing per frame while he stands.
+5. The astronaut is drawn in front of the rocket.
+6. A roosting bird grows from its size on the wing to its perched size, eased over its whole flight,
+   so the landing changes only its pose; leaving the roost it shrinks back over 0.8 s.
+7. The gap between the night and the moonrise was round 4's room for the chart's hold (1.2 land
+   heights of rest plus the glide), which grew with the screen while the night's text did not: 172
+   px at 1440x900, 309 at 1920x1080, 738 at 2560x1440, 1,269 on a 1080x1920 portrait. The night now
+   has its natural height and every section-to-section gap is 96 px; the moonrise's rule sits over
+   its content like the others (the tall-screen centring is gone). The hold now comes from a shorter
+   glide into the moonrise where the section has no room, never faster than twice the scroll.
+   Measured hold after the play: 0.26 of the viewport at 1440x900, 0.24 at 1920x1080, 0.39 on a
+   phone, but only 0.10 at 2560x1440 and 0.03 on a portrait screen; and tall screens end with bare
+   land under the moonrise's content (about 580 px on a portrait screen, 310 at 2560x1440). Both are
+   the price of matching gaps; a strip of project links under the note would fill the second.
+8. "Two ways to work with me", capitalised.
+9. The moonrise rule's note is "Off the clock": the person outside work, at the end of the evening
+   the corner clock has been counting (alternatives offered: "After hours", "Under the same moon",
+   "21:44 · off the clock").
+
 The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; px/s² unless said):
 - Separation: 900 / d² from each of up to 8 neighbours inside the separation radius (about 8 px,
   breathing ±30% on the 8.5 s pulse; the core keeps a little more room).

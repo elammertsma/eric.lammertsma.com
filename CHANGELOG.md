@@ -20,7 +20,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current 
   windows in the mills for the two ways to work together; NJT Tracker's real monthly active users
   as a constellation that draws itself in star by star under twinkling stars, each star telling
   its number and date on hover or tap; a moon that rises to end the evening, and a rocket that
-  flies up to it and lands, with a small astronaut who walks its surface and waves. Every moment
+  flies in and lands on it, with a small astronaut who wanders its surface and waves. Every moment
   has a clock.
 - A 404 page in the same evening, after dark.
 - Self-hosted IBM Plex Sans, Sans Condensed and Mono (latin subsets), the design tokens in
