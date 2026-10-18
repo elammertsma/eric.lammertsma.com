@@ -319,7 +319,7 @@ export function createNight(els: NightElements): Night {
       // clear of the standing labels, and above the axis, which the lowest stars sit close to
       const clear = (b: Box): boolean => aboveAxis(b) && !boxes.some((o) => overlaps(b, o, 2));
       const above = place(-1);
-      const val = clear(below) ? below : clear(above) || !aboveAxis(below) ? above : below;
+      let val = clear(below) ? below : clear(above) || !aboveAxis(below) ? above : below;
       const dw = p.label.length * chd;
       let d: Box = { x: clamp(p.x, dw / 2, w - dw / 2), y: dateY - fsd * 0.36, w: dw, h: fsd };
       const hit = dateBoxes.find((o) => overlaps(d, o, DATE_GAP));
@@ -328,10 +328,18 @@ export function createNight(els: NightElements): Night {
         d = { ...d, x: clamp(hit.x + side * ((hit.w + dw) / 2 + DATE_GAP), dw / 2, w - dw / 2) };
       }
       if (dateBoxes.some((o) => overlaps(d, o, DATE_GAP))) {
-        // no room on the axis: under the value (above it when the value sits above the line)
-        let up = val.y < p.y ? -1 : 1;
-        if (up === 1 && !aboveAxis({ ...val, y: val.y + (fs + fsd) / 2 + 3, h: fsd })) up = -1;
-        d = { x: val.x, y: val.y + up * ((fs + fsd) / 2 + 3), w: dw, h: fsd };
+        // no room on the axis: the date goes with its value, under it below the line or over it above, so it never
+        // lands between the value and its star. A low star has no room for the pair under the line (the date would
+        // cross the axis), so its pair goes above
+        const off = (fs + fsd) / 2 + 3;
+        const pairs = [
+          { v: below, d: { x: below.x, y: below.y + off, w: dw, h: fsd } },
+          { v: above, d: { x: above.x, y: above.y - off, w: dw, h: fsd } },
+        ];
+        const fits = (q: { v: Box; d: Box }): boolean =>
+          clear(q.v) && clear(q.d) && q.d.y - fsd / 2 >= 0;
+        const pair = pairs.find(fits) ?? pairs.find((q) => q.v === val) ?? pairs[1];
+        if (pair) ({ v: val, d } = pair);
       }
       hoverBoxes.push(val, d);
       s += `<g class="hov" data-i="${i}"><text class="val" x="${f1(val.x)}" y="${f1(val.y + fs * 0.36)}" text-anchor="middle">${txt}</text><text class="date" x="${f1(d.x)}" y="${f1(d.y + fsd * 0.36)}" text-anchor="middle">${p.label}</text></g>`;
