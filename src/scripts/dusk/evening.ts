@@ -221,6 +221,8 @@ export function createEvening(deps: EveningDeps): Evening {
     L.moment = moment;
     const sun = rm.matches ? (STILL_SUN[moment] ?? 0) : clamp(1 - L.sy / L.nightTop, 0, 1);
     L.sun = sun;
+    // the sky's --sun only under reduced motion or without scroll timelines: elsewhere the scroll-driven sunset in
+    // Evening.astro computes the same value and outranks this inline one
     root.style.setProperty('--sun', sun.toFixed(4));
     // 17:42 at golden hour, 21:06 at nightfall, then on to 21:44 by the end of the page
     const mins =

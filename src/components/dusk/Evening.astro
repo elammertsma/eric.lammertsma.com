@@ -282,10 +282,17 @@
     }
   }
 
+  /* the sunset: --sun runs from 1 at the top of the page to 0 at the night's rule (--night-y, which the script measures;
+     300vh until it does) on the root scroller's timeline, so the sky sets in step with the scroll, with or without
+     script. evening.ts writes the same value inline for its own use; that inline value is the sky's under reduced motion
+     and where scroll timelines are missing, and where this runs it is overridden, as an animation outranks inline style.
+     Written in longhands because the minifier folds a timeline into the animation shorthand, where no browser reads it. */
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
       html {
-        animation: sunset linear both;
+        animation-name: sunset;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: scroll(root);
         animation-range: 0 var(--night-y);
       }
