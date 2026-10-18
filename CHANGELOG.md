@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current version is in
 [`.VERSION`](./.VERSION). See [`CLAUDE.md`](./CLAUDE.md#versioning) for when to bump which part.
 
+## [0.3.0] - 2026-10-18
+
+### Added
+
+- Field-guide plates in the land's empty right margin on wide screens, from 1700 px: one per
+  moment, the starling of starlingsart.com posed by its own wing rig and drawn like an engraving,
+  captioned like a naturalist's guide (the first links to starlingsart.com). A glide beside the
+  name, one wingbeat as a chronophotograph on the dusk panel, a flare as the flock brakes for the
+  roost, a pair flying point and wing beside "Flying point or on your wing", a climb under the
+  users' curve and a banked turn home under the moon. Each rides along under the horizon while its
+  section scrolls past. Smaller screens never show or download them.
+
 ## [0.2.1] - 2026-10-18
 
 ### Changed

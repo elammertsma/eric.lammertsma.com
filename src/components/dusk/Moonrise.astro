@@ -3,6 +3,7 @@
 import { Image } from 'astro:assets';
 import portrait from '@/assets/eric-portrait.png';
 import { identity, personal } from '@/data/profile';
+import Plate from './Plate.astro';
 import Rule from './Rule.astro';
 ---
 
@@ -25,6 +26,7 @@ import Rule from './Rule.astro';
       </a>
     </div>
   </div>
+  <Plate art="turn" />
 </section>
 
 <style is:global>
