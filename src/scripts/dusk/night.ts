@@ -67,9 +67,12 @@ const TAP_R = 44;
 /** How long a tap shows a star's labels. */
 const TAP_MS = 2000;
 
-/** A star whose labels show on demand: its group, its centre in the chart's box and when the draw-in lights it. */
-interface Hover {
-  g: Element;
+/**
+ * A star as the pointer's target: its centre in the chart's box, when the draw-in lights it, and the group of its
+ * on-demand labels (none for a star whose labels always stand).
+ */
+interface Target {
+  g: Element | null;
   x: number;
   y: number;
   t: number;
@@ -90,8 +93,8 @@ export function createNight(els: NightElements): Night {
   let linkLen = 0;
   let reveal: Reveal[] = [];
   let progress = 0;
-  // the labels shown on demand: the stars that have them, the one showing, and the timer of a tap
-  let hovers: Hover[] = [];
+  // the labels shown on demand: every star as a target for the pointer, the group showing, and the timer of a tap
+  let targets: Target[] = [];
   let shown: Element | null = null;
   let tapTimer = 0;
 
@@ -238,48 +241,34 @@ export function createNight(els: NightElements): Night {
     s += `</g><g class="hovs">`;
     // the other stars' labels, shown while the pointer is near one (a tap shows them for a moment): a value on whichever
     // side of the line is clear of the standing labels, and a date under the axis at the star, slid aside to clear a
-    // standing date; where the axis has no room (a phone), the date sits under the value instead. A star that has a
-    // standing label of one kind gets only the other.
+    // standing date; where the axis has no room (a phone), the date sits under the value instead
     const hoverBoxes: Box[] = [];
     nodes.forEach((p, i) => {
-      const hasVal = labelOn.includes(i);
-      const hasDate = labelOn.includes(i);
-      if (hasVal && hasDate) return;
-      let g = '';
-      const mine: Box[] = [];
-      let val: Box | null = null;
-      if (!hasVal) {
-        const txt = fmt(p.v);
-        const lw = txt.length * ch;
-        const place = (flip: number): Box => {
-          const { cx, cy } = valAt(i, flip, lw);
-          return { x: clamp(cx, lw / 2, w - lw / 2), y: cy, w: lw, h: fs };
-        };
-        const below = place(1);
-        const clear = (b: Box): boolean => !boxes.some((o) => overlaps(b, o, 2));
-        val = clear(below) ? below : place(-1);
-        if (!clear(val)) val = below;
-        mine.push(val);
-        g += `<text class="val" x="${f1(val.x)}" y="${f1(val.y + fs * 0.36)}" text-anchor="middle">${txt}</text>`;
+      if (labelOn.includes(i)) return;
+      const txt = fmt(p.v);
+      const lw = txt.length * ch;
+      const place = (flip: number): Box => {
+        const { cx, cy } = valAt(i, flip, lw);
+        return { x: clamp(cx, lw / 2, w - lw / 2), y: cy, w: lw, h: fs };
+      };
+      const below = place(1);
+      const clear = (b: Box): boolean => !boxes.some((o) => overlaps(b, o, 2));
+      let val = clear(below) ? below : place(-1);
+      if (!clear(val)) val = below;
+      const dw = p.label.length * chd;
+      let d: Box = { x: clamp(p.x, dw / 2, w - dw / 2), y: dateY - fsd * 0.36, w: dw, h: fsd };
+      const hit = dateBoxes.find((o) => overlaps(d, o, DATE_GAP));
+      if (hit) {
+        const side = p.x >= hit.x ? 1 : -1;
+        d = { ...d, x: clamp(hit.x + side * ((hit.w + dw) / 2 + DATE_GAP), dw / 2, w - dw / 2) };
       }
-      if (!hasDate) {
-        const lw = p.label.length * chd;
-        let d: Box = { x: clamp(p.x, lw / 2, w - lw / 2), y: dateY - fsd * 0.36, w: lw, h: fsd };
-        const hit = dateBoxes.find((o) => overlaps(d, o, DATE_GAP));
-        if (hit) {
-          const side = p.x >= hit.x ? 1 : -1;
-          d = { ...d, x: clamp(hit.x + side * ((hit.w + lw) / 2 + DATE_GAP), lw / 2, w - lw / 2) };
-        }
-        if (dateBoxes.some((o) => overlaps(d, o, DATE_GAP)) && val) {
-          // no room on the axis: under the value (above it when the value sits above the line)
-          const up = val.y < p.y ? -1 : 1;
-          d = { x: val.x, y: val.y + up * ((fs + fsd) / 2 + 3), w: lw, h: fsd };
-        }
-        mine.push(d);
-        g += `<text class="date" x="${f1(d.x)}" y="${f1(d.y + fsd * 0.36)}" text-anchor="middle">${p.label}</text>`;
+      if (dateBoxes.some((o) => overlaps(d, o, DATE_GAP))) {
+        // no room on the axis: under the value (above it when the value sits above the line)
+        const up = val.y < p.y ? -1 : 1;
+        d = { x: val.x, y: val.y + up * ((fs + fsd) / 2 + 3), w: dw, h: fsd };
       }
-      hoverBoxes.push(...mine);
-      s += `<g class="hov" data-i="${i}">${g}</g>`;
+      hoverBoxes.push(val, d);
+      s += `<g class="hov" data-i="${i}"><text class="val" x="${f1(val.x)}" y="${f1(val.y + fs * 0.36)}" text-anchor="middle">${txt}</text><text class="date" x="${f1(d.x)}" y="${f1(d.y + fsd * 0.36)}" text-anchor="middle">${p.label}</text></g>`;
     });
     s += `</g>`;
     els.chart.setAttribute('viewBox', `0 0 ${f1(w)} ${f1(h)}`);
@@ -291,11 +280,12 @@ export function createNight(els: NightElements): Night {
       t: parseFloat(el.getAttribute('data-t') ?? '0') || 0,
     }));
     shown = null;
-    hovers = [...els.chart.querySelectorAll('.hov')].flatMap((g) => {
-      const i = parseInt(g.getAttribute('data-i') ?? '', 10);
-      const p = nodes[i];
-      return p ? [{ g, x: p.x, y: p.y, t: parseFloat(at(i)) }] : [];
-    });
+    targets = nodes.map((p, i) => ({
+      g: els.chart.querySelector(`.hov[data-i="${i}"]`),
+      x: p.x,
+      y: p.y,
+      t: parseFloat(at(i)),
+    }));
     apply();
     // the title and subtitle as one box, so no field star sits under either line
     const cap = block.getBoundingClientRect();
@@ -308,27 +298,28 @@ export function createNight(els: NightElements): Night {
     };
   }
 
-  // the lit star with on-demand labels nearest to viewport (x, y), within `r` of it: the chart's box maps its viewBox
-  // 1:1 in page pixels (xMinYMax meet), read when asked, never per frame
+  // the on-demand labels of the star nearest to viewport (x, y), within `r` of it, once the draw-in has lit it: none when
+  // that star's labels always stand, so a finger on it does not pop its neighbour's (on a phone the stars sit closer
+  // than a finger's reach). The chart's box maps its viewBox 1:1 in page pixels (xMinYMax meet), read when asked, never
+  // per frame.
   function nearest(x: number, y: number, r: number): Element | null {
-    if (hovers.length === 0) return null;
+    if (targets.length === 0) return null;
     const cb = els.chart.getBoundingClientRect();
     const vb = els.chart.viewBox.baseVal;
     if (y < cb.top - r || y > cb.bottom + r || x < cb.left - r || x > cb.right + r) return null;
     const sc =
       vb.width > 0 && vb.height > 0 ? Math.min(cb.width / vb.width, cb.height / vb.height) : 1;
     const oy = cb.top + (cb.height - (vb.height > 0 ? vb.height : cb.height) * sc);
-    let best: Element | null = null;
+    let best: Target | null = null;
     let bestD = r;
-    for (const h of hovers) {
-      if (progress < h.t + WINDOW) continue;
-      const d = Math.hypot(h.x * sc + cb.left - x, h.y * sc + oy - y);
+    for (const s of targets) {
+      const d = Math.hypot(s.x * sc + cb.left - x, s.y * sc + oy - y);
       if (d < bestD) {
         bestD = d;
-        best = h.g;
+        best = s;
       }
     }
-    return best;
+    return best && progress >= best.t + WINDOW ? best.g : null;
   }
 
   function show(g: Element | null): void {

@@ -491,13 +491,21 @@
     font-size: var(--fs-chart-date);
   }
   /* the labels of the stars that carry none: one group per star, shown by script while the pointer is near it (a tap
-     shows one for 2 s), with a short fade; placed like the standing labels. Reduced motion drops the fade (Evening.astro). */
+     shows one for 2 s), with a short fade; placed like the standing labels */
   .stars .hov {
     opacity: 0;
     transition: opacity var(--dur-fast) var(--ease);
   }
   .stars .hov.show {
     opacity: 1;
+  }
+  /* reduced motion drops the chart's fade-in and the labels' fade. The override lives here, after the rules it undoes:
+     Evening.astro's styles come earlier in the built sheet, so an equal-specificity rule there would lose to these. */
+  @media (prefers-reduced-motion: reduce) {
+    .stars,
+    .stars .hov {
+      transition: none;
+    }
   }
   /* the chart's title and subtitle, one block at the top left of the chart box: the title in the text face, white; the
      subtitle in the mono with the figures in the warm star colour. The chart's top padding grows by the title's measured
