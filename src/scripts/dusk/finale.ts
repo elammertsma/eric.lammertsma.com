@@ -81,20 +81,20 @@ const PAUSE_SPAN = 4000;
 const FIRST_MS = 1000;
 /** The walker's rest angle in Finale.astro: beside the rocket, where he climbs out. */
 const REST = 16;
-/** The astronaut's brightness deep in the moon's shadow; he is at full brightness in sunlight. */
-const DIM = 0.55;
+/** The astronaut's brightness deep in the moon's shadow, a slight darkening; he is at full brightness in sunlight. */
+const DIM = 0.7;
 /** The limb's facing (limbFacing) over which he fades from DIM to full brightness. */
-const DIM_AT = -0.4;
-const LIT_AT = 0.05;
+const DIM_AT = -0.5;
+const LIT_AT = -0.2;
 /** The most degrees of a walk between two samples of his shade. */
 const SAMPLE = 4;
 
 /**
  * The astronaut's filter standing `deg` round the limb: full brightness where the limb faces the sun,
- * DIM where it lies deep in the night, and a smooth fade across the terminator, by the facing the
- * disc itself is shaded by. The band is wider than the disc's own soft edge (its far end about 38
- * degrees round from a pole), so the fade spreads over a few seconds of walking, and a figure
- * standing just past the terminator, where he catches a little of the sun, is only part dimmed.
+ * DIM where it lies deep in the night, and a smooth fade between, by the facing the disc itself is
+ * shaded by. The fade sits where the disc visibly darkens, from about 18 to 50 degrees round from a
+ * pole: near the poles the night side is only a sliver, so he stays bright there, as at his rest
+ * spot beside the rocket, and the fade spreads over a few seconds of walking.
  */
 function shade(deg: number): string {
   const b = DIM + (1 - DIM) * smooth(limbFacing(deg), DIM_AT, LIT_AT);

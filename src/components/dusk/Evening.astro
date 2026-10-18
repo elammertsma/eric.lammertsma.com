@@ -29,6 +29,9 @@
     --c-bloom: rgb(255 166 64 / 0.6);
     --c-shade: rgb(2 6 24 / 0.7);
     --hair: rgb(29 41 61 / 0.72);
+    /* the hairline as it reads over the panel's band, opaque: the band's top edge drawn on past the content block,
+       where a translucent line over the land would come out darker */
+    --hair-band: color-mix(in srgb, rgb(29 41 61) 72%, var(--color-band));
     --axis: rgb(153 161 175 / 0.3); /* the chart's x-axis: the mono ink at 30% */
 
     /* type (the families are Tailwind theme tokens in src/styles/global.css) */
@@ -71,8 +74,8 @@
        belong to on a wide screen; past the cap the land beyond is left open. The cap is as narrow as two things allow:
        the name at its full size (about 1,210px) and the panel's thirds, where the widest numeral needs about 360px and
        the next one must stay clearly further off than the numeral's own glyphs are apart. --margin-end is the right
-       margin that does it: --margin until the screen is wider than the cap, then the rest. Its percentage is of the
-       full-width box it pads (a moment, the footer), so it is only used there */
+       margin that does it: --margin until the screen is wider than the cap, then the rest. Its percentage resolves
+       against the full-width block that holds what it pads (a moment, the footer), so it is only used there */
     --content-max: 1232px;
     --margin-end: max(var(--margin), 100% - var(--margin) - var(--content-max));
     --panel-pad: 56px;
