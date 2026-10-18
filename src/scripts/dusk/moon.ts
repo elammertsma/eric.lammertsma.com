@@ -78,6 +78,15 @@ function valueNoise(seed: number, cells: number): (u: number, v: number) => numb
 const GIBBOUS = 0.76;
 
 /**
+ * How squarely the moon's limb faces the sun `deg` degrees round from the top, clockwise: the facing
+ * drawMoon shades the disc by, at the rim. The terminator meets the limb at the poles, where it is 0;
+ * it is positive on the lit left limb and negative on the night side, about -0.65 at its deepest.
+ */
+export function limbFacing(deg: number): number {
+  return -Math.sqrt(1 - GIBBOUS * GIBBOUS) * Math.sin((deg * Math.PI) / 180);
+}
+
+/**
  * Draws the moon's disc once on a canvas inside `.luna`, sized --luna-d at the device's pixel ratio
  * (capped at 2): a waxing gibbous lit from the left, where the sun set. The disc is the warm highlight
  * with limb darkening over its outer 30%, maria as soft dark patches from two octaves of seeded value
@@ -110,7 +119,7 @@ export function drawMoon(sky: HTMLElement): void {
   const mare: [number, number, number] = [176, 160, 158];
   const noiseA = valueNoise(60319, 6);
   const noiseB = valueNoise(27113, 13);
-  const sinA = Math.sqrt(1 - GIBBOUS * GIBBOUS);
+  const sinA = -limbFacing(90);
   const half = size / 2;
   const R = half - 0.5;
   const img = ctx.createImageData(size, size);
