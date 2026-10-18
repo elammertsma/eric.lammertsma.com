@@ -647,8 +647,9 @@ export function createFlock({
     for (const b of birds) {
       b.flutT = 0;
       b.flutC = 0;
-      // its wingbeat, 9 to 13 a second from its own phase, and its size: most small, a few large, so the flock has depth
-      b.rate = 9 + Math.random() * 4;
+      // its wingbeat, 4.5 to 6.5 a second from its own phase (a real starling beats faster, but on a screen four wing
+      // phases at ten a second strobe rather than flap), and its size: most small, a few large, so the flock has depth
+      b.rate = 4.5 + Math.random() * 2;
       b.ph = Math.random();
       b.glide = 0;
       b.bank = 1;

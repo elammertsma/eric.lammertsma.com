@@ -167,12 +167,19 @@ export function initDusk(): void {
   };
 
   let prevSy = window.scrollY;
+  // the mouse's last place, so the constellation's labels follow a scroll that moves the chart under a still pointer
+  let mouseX = -1e4;
+  let mouseY = -1e4;
   function onScroll(): void {
     // a jump (a nav click, a dragged scrollbar): fast-forward the evening so no bird is caught mid-air over text
     const jumped = Math.abs(window.scrollY - prevSy) > layout.H * 0.6;
     prevSy = window.scrollY;
     ev.evening();
     drawNight();
+    if (mouseX > -1e3) {
+      if (layout.moment === 4) night.hover(mouseX, mouseY);
+      else night.leave();
+    }
     syncTwinkle();
     if (rm.matches) {
       flock.stillSoon(() => {
@@ -227,6 +234,8 @@ export function initDusk(): void {
     (e) => {
       if (e.pointerType === 'touch') flock.tap(e.clientX, e.clientY);
       else {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
         flock.pointer(e.clientX, e.clientY);
         if (layout.moment === 4) night.hover(e.clientX, e.clientY);
         else night.leave();
@@ -246,6 +255,7 @@ export function initDusk(): void {
   );
   document.documentElement.addEventListener('pointerleave', (e) => {
     if (e.pointerType !== 'touch') {
+      mouseX = -1e4;
       flock.pointerLeft();
       night.leave();
     }

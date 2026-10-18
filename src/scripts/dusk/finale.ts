@@ -117,6 +117,8 @@ function finaleOn(
       cancelBeat();
       delete luna.dataset.finale;
       luna.classList.remove('hold');
+      // the still shows the rocket landed: the flight's path would otherwise hold it where the launch left it
+      rocket.style.offsetPath = '';
       return;
     }
     if (!launched) {
@@ -133,7 +135,11 @@ function finaleOn(
       return;
     }
     // motion came back after a spell of reduced motion: the rocket is already there
-    if (!luna.dataset.finale) luna.dataset.finale = 'landed';
+    if (!luna.dataset.finale) {
+      luna.dataset.finale = 'landed';
+      flying = false;
+      rocket.style.offsetPath = '';
+    }
     const shown = inView();
     // the moon may still be rising under a rocket in flight: keep the pad on the land. Only while the moonrise is in
     // view, where the moon is placed for it; away from it the hold keeps the flight where it was, on the path it had.

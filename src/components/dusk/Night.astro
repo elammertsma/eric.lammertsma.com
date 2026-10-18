@@ -6,30 +6,32 @@ import Rule from './Rule.astro';
 
 <section class="moment" id="night" data-moment="night" aria-labelledby="night-h">
   <Rule eyebrow="05 · Night" meta={njt.meta} />
-  <div class="entry-head">
-    <h2 class="title night-title" id="night-h">
-      {njt.name}
-    </h2>
-    <p class="mono">
-      <span>{njt.role}</span>
-      <span class="sep"> · </span>
-      <span>{njt.dates}</span>
-      <span class="sep">· </span>
-      <span>
-        <a href={njt.url} rel="noopener">
-          {njt.host}
-        </a>
-      </span>
-    </p>
+  <div class="night-body">
+    <div class="entry-head">
+      <h2 class="title night-title" id="night-h">
+        {njt.name}
+      </h2>
+      <p class="mono">
+        <span>{njt.role}</span>
+        <span class="sep"> · </span>
+        <span>{njt.dates}</span>
+        <span class="sep">· </span>
+        <span>
+          <a href={njt.url} rel="noopener">
+            {njt.host}
+          </a>
+        </span>
+      </p>
+    </div>
+    <p class="lede night-lede">{njt.summary}</p>
+    <ul class="bul">
+      {njt.bullets.map((b) => (
+        <li>
+          <span class="lead">{b.lead}</span> {b.text}
+        </li>
+      ))}
+    </ul>
   </div>
-  <p class="lede night-lede">{njt.summary}</p>
-  <ul class="bul">
-    {njt.bullets.map((b) => (
-      <li>
-        <span class="lead">{b.lead}</span> {b.text}
-      </li>
-    ))}
-  </ul>
 </section>
 
 <style is:global>
@@ -45,5 +47,13 @@ import Rule from './Rule.astro';
   }
   #night .bul {
     margin-top: 18px;
+  }
+  /* on a tall screen the land holds the whole text, and the night's rest (the chart in full view, --hold-4) would scroll
+     it away over bare slate: the text holds under the horizon through the rest instead, like the hero */
+  @media (min-width: 768px) and (min-height: 1400px) {
+    #night .night-body {
+      position: sticky;
+      top: calc(var(--horizon) + var(--stop-pad));
+    }
   }
 </style>

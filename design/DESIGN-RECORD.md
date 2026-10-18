@@ -316,27 +316,105 @@ Owner review, round 3 (2026-10-17), and what each point became:
    screen never fell under 35% of its peak on a desktop and did so for 3 s on a phone (before: 19 of
    45 s on a desktop, with two stretches of an empty sky).
 
+Owner review, round 4 (2026-10-17 to 18), and what each point became. Built as five tracks in
+parallel worktrees (the flock; the sky; the chart; the finale; the land), each verified by a fresh
+agent against the owner's words and fixed once where the verifier found a blocker, then integrated:
+1. The birds flew one big loop. The target's turn rate is now a jump process (every 1.5 to 5 s a
+   new aim: a straight run with probability 0.35, else a firm turn of 0.2 to 0.45 rad/s, usually
+   in the other sense than the last), with a wider random walk around it and a flip after 3 rad
+   wheeled one way; the bound steer scores both turning senses, holds one for 0.7 s and switches
+   when the other is clearly easier; the range holds the body's centre as well as the target, and
+   a leash slackens the target's pace when the body lags. Kicks hit a 120 px disk of birds every
+   1.5 to 4 s. Measured: 35 to 44 sense changes a minute (was 7), the path a set of sweeps across
+   the width with loops at the ends, the body's centre covering 89% of the width.
+2. The birds bounced off the ground. The two stiff springs at 14 and 4 px are gone; a push starts
+   a fifth of the sky above the horizon and grows with the square of the overshoot to firm at the
+   reed tips, and the target's range ends at 78% of the sky. Zero frames with a flying bird within
+   6 px of the horizon over a minute (was 634 of 3,402).
+3. When the sky resizes with the scroll, every flying bird (and the target, the body's centre and
+   the stream's entry) scales its height by the new sky over the old, so a bird keeps its place
+   between the top of the screen and the ground.
+4. The name stays in view while the first sky resizes: the hero holds under the live horizon as
+   one block while the section has room, then the summary and the resume link dissolve where they
+   stand and the name, hairline and role line hold alone until the second moment's rule comes up
+   under them. Desktop and tall screens only (at least 768 px wide and 900 px tall; on a phone the
+   first two skies are the same height, and on short laptops the block could never be read whole).
+5. Empty viewports on tall screens: measured in 10% steps at 1080x1920 and 1200x1600 before and
+   after; none left. The finale's rule and content centre in the moonrise box from 1200 px tall;
+   the night's text holds under the horizon through the chart's rest from 1400 px tall. The sky
+   above the finale: the rocket and the astronaut (below). For the finale's land the owner asked
+   for suggestions; three are in the round's reply (a ruled strip of outbound project links,
+   recommended; a photo strip graded like the portrait; pull-quotes from references).
+6. The slim clouds hang low now, anchored to the live horizon just above the big mill's sails, so
+   they ride with the sky and stay in view when it shrinks; three cumulus banks sit above them,
+   bigger and more towering the higher they are, placed as shares of the golden-hour sky so a
+   portrait screen fills its upper sky; they fade out under the nav's band.
+7. The chart holds in full view for 1.2 land heights of scroll (1 on a phone) after it has drawn
+   before the horizon glides on to the moonrise; the night section is tall enough for it, and past
+   the stop the line also draws by scroll, so a fast reader never sees it half-drawn.
+8. Every star carries a value and a date on demand: within 36 px of the pointer (44 px of a tap, for
+   2 s), placed like the standing labels and never over one; they follow a scroll under a still
+   pointer and drop their fade under reduced motion.
+9. The mills vanished at the night: the phone rule that hid them at moment 05 is gone, and on every
+   size the silhouettes go from black to a moonlit navy as the sky darkens under them, so they read
+   against the starfield.
+10. and 11. Flutters: a perched bird beats a side-view wing through four phases for a second and
+    hops (a fifth of its height on a hairline, more in the reeds and on a sail, where it must clear
+    its neighbours). The pointer within 40 px (a tap within 44) sets off up to eight at once with a
+    1.5 s cooldown each; at random one every 1.5 to 4.5 s somewhere, a hairline bird seven times
+    in ten. None under reduced motion.
+12. The sun is twice as big (128 px, 88 on a phone) and the moon a fifth bigger (115 px, 77).
+Also in the round: the wingbeat slowed from 9 to 13 beats a second to 4.5 to 6.5, so it reads as a
+flap rather than a strobe; the fourth moment renamed Lights (Windows carried a Microsoft feel); the
+personal note in the owner's new words; the finale: once the moonrise moment is in view and the
+moon up, a rocket lifts off from behind the reeds, arcs over and lands upright on the top of the
+disc, and a tiny astronaut climbs out and walks the limb, stopping every few seconds to wave. The
+rocket is the one from the owner's unleashing.tech badge (design/references/unleashing-tech-rocket-
+logo.svg), in its colours, a quarter of the moon tall; its view box had to start at 0 0, since a
+negative origin put the hull's percentage transform origin in the wrong place and the landed rocket
+hung half a moon above the disc. Reduced motion shows the rocket landed and the astronaut standing.
+The finale's sky is 44vh on a desktop (was 40). Known limits: the sticky hero is off on viewports
+under 900 px tall; on a phone the target still mostly circulates one way in a sky only a few turning
+radii wide; the on-screen share measure is noisy run to run (desktop 0 to 3 of 60 s under 35% of
+peak, phone 2).
+
 The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; px/s² unless said):
 - Separation: 900 / d² from each of up to 8 neighbours inside the separation radius (about 8 px,
   breathing ±30% on the 8.5 s pulse; the core keeps a little more room).
-- Alignment: 2.6 × (mean neighbour velocity − own velocity).
+- Alignment: 2.6 × (mean neighbour velocity − own velocity); +50% under alarm.
 - Cohesion: 1.0 × the mean offset to the neighbours, scaled by the pulse (±30%), the dusk (+20%)
   and the alarm (+40%), forward-only.
 - Fringe pull: a bird with 3 or fewer in its cell is pulled to the body's centroid at 0.2 × the
   offset, forward-only.
-- Target pull: 120 toward the target, easing off inside 40 px, mostly forward (40% of any backward
-  component kept). The target: 122 px/s, a turn rate that random-walks (±0.4/√s, relaxing at 0.3/s,
-  at most 0.5 rad/s) with the bound steer above.
-- Kicks: every 2 to 5 s a core bird and its cell veer sideways by 130 px/s.
+- Target pull: 120 (156 on a phone) toward the target, easing off inside 40 px, mostly forward
+  (40% of any backward component kept). The target flies at 122 px/s (72), slackening to 0.35 of
+  that when the body's centre lags more than 160 px; its turn rate is an aim redrawn every 1.5 to
+  5 s (straight with p 0.35, else 0.2 to 0.45 rad/s, 0.25 to 0.6 on a phone, the other sense than
+  the last with p 0.75), reached over 0.35 s, with a random walk of ±0.55/√s around it, capped at
+  0.6 (0.7). Its range is inset 14% at the sides (22%), a third of the sky from the top (sinking to
+  45% as the sun sets) and 22% from the horizon (18%), corners cut at 0.9 turning radii; a bound is
+  measured from the target or the body's centre, whichever is nearer, and met with a look-ahead
+  that turns up to 1.2 rad/s, scoring both senses, holding one 0.7 s and flipping after 3 rad.
+- Kicks: every 1.5 to 4 s every flying bird within 120 px of a core bird veers sideways by up to
+  130 px/s, most at the centre, in a random sense.
 - Falcon (the pointer, sky phase): flee inside 70 px; inside 140 px the flock closes and aligns
   for a second (alignment +50%, cohesion +40%, speed cap +25%).
 - Repulsors: the clock's corner and the nav, (1 − d/r) × 300 / d.
 - Wander: ±30 on each axis every frame.
-- Bounds: a soft floor 14 px above the horizon (9 × the overshoot, 60 × past 4 px); a straggler
-  more than a quarter of the width outside the viewport is drawn back at 0.5 × the overshoot.
-- Speed: pulled toward the cruise of 140 at 1.5/s; capped at 165 (+25% under alarm); floored at 45.
+- Ground: a push from a fifth of the sky above the horizon, growing with the square of the
+  overshoot to 1,500 at the reed tips; a hard stop 2 px above the horizon as a last resort, never
+  a bounce.
+- Edges: the top and the sides stay open, but a bird beyond them is pushed back by 700 × (how far
+  out / 150 px)², up to four times that (100 px on a phone); the arriving stream is exempt.
+- Speed: pulled toward the cruise of 140 (105) at 1.5/s; capped at 165 (125), +25% under alarm;
+  floored at 45 (35). Wingbeat 4.5 to 6.5 a second, with glides of 0.3 to 0.8 s.
+- Scroll: when the sky's height changes between steps, every flying bird's y, the target's, the
+  body's centre and the stream's entry scale by the new height over the old.
 - The arriving stream, for the first 6 s: a spring of 0.45 to 1.75 per px toward the bird's place
   in the band, which rides toward the target at up to 135 px/s above the cap.
+- Flutters (perched birds): 1 s, the pointer within 40 px or a tap within 44, at most 8 at once,
+  1.5 s cooldown each; at random every 1.5 to 4.5 s, a hairline bird with p 0.7; a hop of 0.2
+  heights on a hairline, 1.1 in the reeds, 2.2 on a mill.
 
 ## Open questions
 

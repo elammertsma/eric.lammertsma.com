@@ -56,7 +56,7 @@
     --hz-2: 26vh;
     --hz-3: 26vh;
     --hz-4: 62vh;
-    --hz-5: 40vh;
+    --hz-5: 44vh;
     /* the night's rest: after its flip the horizon keeps --hz-4 for this many land heights (100vh minus --hz-0) of scroll
        before the glide to the moonrise begins, so the constellation stays in full view once it has drawn in; evening.ts
        reads it, and #night below is sized so the distance exists. Longer would leave the land under the chart empty
@@ -143,12 +143,21 @@
     --caustic-h: 36px;
     /* the finale: the rocket's and the astronaut's heights as shares of the moon's diameter, the launch pad's place across
        the width (behind the reeds, right of the moon, clear of the small mills), the suit's two greys and the rocket's rim */
-    --rocket-s: 0.2;
-    --astro-s: 0.115;
+    --rocket-s: 0.27;
+    --astro-s: 0.135;
     --pad-x-frac: 0.77;
     --c-suit: #d9d4ce;
     --c-suit-2: #aea8a2;
     --c-rim: rgb(255 216 184 / 0.75);
+    /* the rocket's colours are the badge's: a dark purple hull with a lighter stripe, darker fins, a peach port with a
+       purple pane, a red-orange flame with a peach core */
+    --c-rocket: #2e2647;
+    --c-rocket-dark: #241d3a;
+    --c-rocket-stripe: #3a3059;
+    --c-rocket-port: #ffd9a8;
+    --c-rocket-port-in: #6b4a7a;
+    --c-flame: #e8543f;
+    --c-flame-core: #ffd9a8;
 
     /* motion */
     --dur-fast: 0.18s;
@@ -164,7 +173,7 @@
     --lit: clamp(0, calc((var(--sun) - 0.5) / 0.5), 1);
     /* the silhouettes (the mills): black against the lit sky, lightened to a moonlit navy as the sky goes dark under them
        (--p2 is 1 until the sun is at 0.4 and 0 at night), so they still read against the starfield */
-    --c-sil-night: #232e4c;
+    --c-sil-night: #2b385e;
     --sil: color-mix(in oklab, var(--color-sil) calc(var(--p2) * 100%), var(--c-sil-night));
     /* the clouds: a violet-grey body toned toward the sky of the moment, a lit underside that follows the sun (yellow-orange
        at golden hour, a darker peach as it goes), and a drift that parts them toward the sides and fades them out as the

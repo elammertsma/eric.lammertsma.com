@@ -35,18 +35,23 @@
       <ellipse class="visor" cx="4.9" cy="2.3" rx="0.9" ry="1.1"></ellipse>
     </svg>
   </div>
-  <!-- the rocket: a tapered body on two fins with a round port, the flame under the nozzle; the hull turns over inside its box at the top of the arc -->
-  <svg class="rocket" viewBox="0 0 10 24" xmlns="http://www.w3.org/2000/svg">
+  <!-- the rocket: the one from the owner's unleashing.tech badge (design/references/unleashing-tech-rocket-logo.svg), in its
+       own units moved to a box starting at 0 0 (a view box with a negative origin puts a percentage transform origin in the
+       wrong place): a rounded hull with a lighter stripe, two swept fins, a nozzle, the peach port with its purple pane, and
+       the red-orange flame with a peach core under the nozzle; the hull turns over inside its box at the top of the arc -->
+  <svg class="rocket" viewBox="0 0 168 252" xmlns="http://www.w3.org/2000/svg">
     <g class="hull">
       <g class="flame">
-        <path class="fl-out" d="M3.3 20.4Q5 27 6.7 20.4Z"></path>
-        <path class="fl-in" d="M4.2 20.4Q5 24.2 5.8 20.4Z"></path>
+        <path class="fl-out" d="M84 292C62 252 58 230 84 216C110 230 106 252 84 292Z"></path>
+        <path class="fl-in" d="M84 262C71 238 69 228 84 218C99 228 97 238 84 262Z"></path>
       </g>
-      <path class="skin" d="M2.6 15.2 0.9 20.6 2.6 19.4Z"></path>
-      <path class="skin" d="M7.4 15.2 9.1 20.6 7.4 19.4Z"></path>
-      <path class="skin" d="M5 1C3.5 3.1 2.6 6 2.6 8.6V19.4h4.8V8.6C7.4 6 6.5 3.1 5 1Z"></path>
-      <rect class="skin" x="3.6" y="19.4" width="2.8" height="1.2"></rect>
-      <circle class="port" cx="5" cy="9.6" r="1.05"></circle>
+      <path class="fin" d="M40 146L0 220L40 198Z"></path>
+      <path class="fin" d="M128 146L168 220L128 198Z"></path>
+      <path class="skin" d="M84 0C116 36 128 82 128 134V198H40V134C40 82 52 36 84 0Z"></path>
+      <path class="stripe" d="M84 0C94 36 98 82 98 134V198H70V134C70 82 74 36 84 0Z"></path>
+      <rect class="fin" x="64" y="198" width="40" height="16" rx="3"></rect>
+      <circle class="port" cx="84" cy="90" r="23"></circle>
+      <circle class="port-in" cx="84" cy="90" r="14"></circle>
     </g>
   </svg>
   <!-- the puff of dust at touchdown -->
@@ -73,21 +78,33 @@
     position: absolute;
     left: 50%;
     top: 0.5px;
-    width: calc(var(--luna-d) * var(--rocket-s) * 10 / 24);
+    width: calc(var(--luna-d) * var(--rocket-s) * 168 / 252);
     height: calc(var(--luna-d) * var(--rocket-s));
     translate: -50% -85%;
     overflow: visible;
     offset-rotate: auto 90deg;
     offset-distance: 0%;
   }
-  .rocket .skin {
-    fill: var(--color-sil);
+  .rocket .skin,
+  .rocket .fin {
+    fill: var(--c-rocket);
     stroke: var(--c-rim);
-    stroke-width: 0.9;
+    stroke-width: 0.75px;
     stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .rocket .fin {
+    fill: var(--c-rocket-dark);
+  }
+  .rocket .stripe {
+    fill: var(--c-rocket-stripe);
+    opacity: 0.85;
   }
   .rocket .port {
-    fill: var(--color-hover);
+    fill: var(--c-rocket-port);
+  }
+  .rocket .port-in {
+    fill: var(--c-rocket-port-in);
   }
   .rocket .hull {
     transform-box: view-box;
@@ -96,15 +113,15 @@
   .rocket .flame {
     opacity: 0;
     transform-box: view-box;
-    transform-origin: 5px 20.4px;
+    transform-origin: 84px 214px;
   }
   .rocket .fl-out {
-    fill: var(--color-star-2);
+    fill: var(--c-flame);
   }
   .rocket .fl-in {
-    fill: var(--color-hover);
+    fill: var(--c-flame-core);
     transform-box: view-box;
-    transform-origin: 5px 20.4px;
+    transform-origin: 84px 214px;
   }
 
   /* the trail: the path in the moon's box's pixels, normalised to 100 so the dashes are shares of it; each dash ends 3 behind
