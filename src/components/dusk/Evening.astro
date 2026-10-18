@@ -1,0 +1,618 @@
+---
+/**
+ * The evening's own stylesheet, shared by every page that is set in it: the sun model (one --sun
+ * variable, 1 at golden hour and 0 at night, that scroll drives), the horizon per moment, the type
+ * scale, the layout rhythm, the motion tokens and the base rules. Style only; it renders nothing.
+ * The palette and the families are Tailwind theme tokens in src/styles/global.css.
+ */
+---
+
+<style is:global>
+  @property --sun {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 1;
+  }
+
+  :root {
+    /* the sky's stops per phase (golden hour, dusk, night) and the page's own shades; the palette lives in src/styles/global.css */
+    --c-gh-h: #ffb061;
+    --c-gh-l: #f97316;
+    --c-gh-m: #e8603a;
+    --c-gh-hi: #4a2c6e;
+    --c-dk-h: #d9636a;
+    --c-dk-l: #9c4a52;
+    --c-dk-m: #5a4a7a;
+    --c-dk-hi: #2b2140;
+    --c-nt-h: #0f172b;
+    --c-nt-hi: #020618;
+    --c-bloom: rgb(255 166 64 / 0.6);
+    --c-shade: rgb(2 6 24 / 0.7);
+    --hair: rgb(29 41 61 / 0.72);
+    /* the hairline as it reads over the panel's band, opaque: the band's top edge drawn on past the content block,
+       where a translucent line over the land would come out darker */
+    --hair-band: color-mix(in srgb, rgb(29 41 61) 72%, var(--color-band));
+    --axis: rgb(153 161 175 / 0.3); /* the chart's x-axis: the mono ink at 30% */
+
+    /* type (the families are Tailwind theme tokens in src/styles/global.css) */
+    /* the name is about 7.2em wide on one line, so its ceiling keeps it inside the content's cap */
+    --fs-name: clamp(72px, 11vw, min(168px, var(--content-max) / 7.2));
+    --fs-title: clamp(40px, 3.4vw, 56px);
+    --fs-sub: 26px;
+    --fs-body: 17px;
+    --lh-body: 1.5;
+    --fs-mono: 14px;
+    --fs-eyebrow: 12.5px;
+    --track-eyebrow: 0.12em;
+    --fs-ver: 11px;
+    --fs-numlabel: 16px;
+    --fs-railcap: 13px;
+    --fs-act: 17px;
+    --fs-chart: 13px;
+    --fs-chart-date: 12px;
+    --measure: 680px;
+    --measure-hero: 860px;
+    --cap-offset: 0.43em;
+
+    /* layout: the horizon per moment (golden hour, dusk, roost, lights, night, moonrise) */
+    --hz-0: 62vh;
+    --hz-1: 54vh;
+    --hz-2: 26vh;
+    --hz-3: 26vh;
+    --hz-4: 62vh;
+    --hz-5: 44vh;
+    /* the night's rest: after its flip the horizon keeps --hz-4 for up to this many land heights (100vh minus --hz-0) of
+       scroll before the glide to the moonrise begins, so the constellation stays in full view once it has drawn in;
+       evening.ts reads it. The night keeps its natural height (its text, about 550px, and the usual gap), so on a large
+       or tall screen, whose land is tall beside that text, the glide shortens to fit and then the rest */
+    --hold-4: 1.2;
+    --horizon-0: var(--hz-0); /* fixed: sets the document's rhythm, so its height never changes */
+    --horizon: var(--hz-0); /* live: set from JS as the evening moves */
+    --margin: 72px;
+    /* the land's text is one block that starts at --margin and stops at --content-max, so the right-hand notes (the
+       rules' annotations, the dates and places, the figures, the footer's links) stay a short look from the text they
+       belong to on a wide screen; past the cap the land beyond is left open. The cap is as narrow as two things allow:
+       the name at its full size (about 1,210px) and the panel's thirds, where the widest numeral needs about 360px and
+       the next one must stay clearly further off than the numeral's own glyphs are apart. --margin-end is the right
+       margin that does it: --margin until the screen is wider than the cap, then the rest. Its percentage resolves
+       against the full-width block that holds what it pads (a moment, the footer), so it is only used there */
+    --content-max: 1232px;
+    --margin-end: max(var(--margin), 100% - var(--margin) - var(--content-max));
+    --panel-pad: 56px;
+    --panel-pad-top: 56px;
+    --panel-gap: 24px;
+    --gap-moment: 96px;
+    --gap-entry: 32px;
+    --gap-section: 72px;
+    --gap-hero: 16vh;
+    --hero-pad: 52px;
+    --stop-pad: 72px;
+    --pad-night: 0px;
+    --base-h: 48px;
+    --lit-strip: 24px;
+    --base-fade: 12px;
+    --foot-h: 110px; /* --foot-h: the footer's height, measured by script; the last moment is sized so its eyebrow stops --stop-pad under the horizon */
+    --col-meta: 220px;
+    --gap-col: 32px;
+    --tap: 44px;
+    --nav-h: 28px;
+    --sky-shade: 24px;
+    --sun-d: 128px;
+    --sun-x: 29%;
+    --sun-glow: 340px;
+    --mill-h: 124px;
+    --mill-s-h: 50px;
+    --reeds-h: 26px;
+    --reed-h: 22px;
+    --reed-min: 4px;
+    --dot: 7px;
+    --dot-pitch: 16px;
+    --dot-bloom: 10px;
+    --num-gap: 24px;
+    --rail-gap: 14px;
+    --railcap-gap: 6px;
+    --gap-end: 64px;
+    --portrait: 160px;
+    --portrait-zoom: 180%;
+    --portrait-x: -40%;
+    --portrait-y: -18%;
+    --portrait-filter: grayscale(1) sepia(0.5) saturate(0.6) brightness(0.85) contrast(1.05);
+    --bird-h: 7px;
+    --roost-h: 12px;
+    --perch-lift: 1px;
+    --clock-zone: 24px;
+    --roost-pitch: 14px; /* a bird on the wing is a 7px triangle; a perched one a 10 to 14px starling */
+    --chart-top: 80px;
+    --chart-side: 72px;
+    --chart-bottom: calc(var(--mill-h) + 6px);
+    /* the slim cloud banks' bottom edge above the live horizon: just over the big mill's sails */
+    --cloud-low: calc(var(--mill-h) + 12px);
+    --grain-a: 0.08;
+    --night-y: 300vh;
+
+    /* the moon: a plain pale disc that rises behind the land at the right third and settles a third of the way up the last sky */
+    --luna-d: 115px;
+    --luna-x-frac: 0.68;
+    --luna-rest: 0.3333;
+    --luna-a: 0.9;
+    --luna-halo-a: 0.2;
+    --luna-halo-w: 1.5;
+    --luna-dim-w: 40px;
+    --moon-dim: 0.25;
+    --c-luna-limb: #c9a88f;
+    --luna-shade: rgb(2 6 24 / 0.3);
+    --luna-cx: -999px;
+    --luna-by: -999px;
+    --luna-halo: 1px;
+    --luna-up: 0;
+    --moon-mask: radial-gradient(
+      circle var(--luna-halo) at var(--luna-cx) calc(100% - var(--luna-by)),
+      rgb(0 0 0 / var(--moon-dim)) 0,
+      rgb(0 0 0 / var(--moon-dim)) calc(100% - 24px),
+      #000 100%
+    );
+    --caustic-a: 0.12;
+    --caustic-w: calc(var(--luna-d) * 2.6);
+    --caustic-h: 36px;
+    /* the finale: the rocket's and the astronaut's heights as shares of the moon's diameter, the launch pad's place across
+       the width (behind the reeds, right of the moon, clear of the small mills), the suit's two greys and the rocket's rim */
+    --rocket-s: 0.27;
+    --astro-s: 0.135;
+    --pad-x-frac: 0.77;
+    --c-suit: #d9d4ce;
+    --c-suit-2: #aea8a2;
+    --c-rim: rgb(255 216 184 / 0.75);
+    /* the rocket's colours are the badge's: a dark purple hull with a lighter stripe, darker fins, a peach port with a
+       purple pane, a red-orange flame with a peach core */
+    --c-rocket: #2e2647;
+    --c-rocket-dark: #241d3a;
+    --c-rocket-stripe: #3a3059;
+    --c-rocket-port: #ffd9a8;
+    --c-rocket-port-in: #6b4a7a;
+    --c-flame: #e8543f;
+    --c-flame-core: #ffd9a8;
+
+    /* motion */
+    --dur-fast: 0.18s;
+    --dur-stars: 0.5s;
+    --dur-spark: 0.9s;
+    --dur-horizon: 0.9s;
+    --dur-lights: 1.4s;
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    /* sun model: --sun 1 = golden hour, 0 = night */
+    --sun: 1;
+    --p1: clamp(0, calc((var(--sun) - 0.4) / 0.6), 1);
+    --p2: clamp(0, calc(var(--sun) / 0.4), 1);
+    --lit: clamp(0, calc((var(--sun) - 0.5) / 0.5), 1);
+    /* the silhouettes (the mills): black against the lit sky, lightened to a moonlit navy as the sky goes dark under them
+       (--p2 is 1 until the sun is at 0.4 and 0 at night), so they still read against the starfield */
+    --c-sil-night: #2b385e;
+    --sil: color-mix(in oklab, var(--color-sil) calc(var(--p2) * 100%), var(--c-sil-night));
+    /* the clouds: a violet-grey body toned toward the sky of the moment, a lit underside that follows the sun (yellow-orange
+       at golden hour, a darker peach as it goes), and a drift that parts them toward the sides and fades them out as the
+       stars come out (0 until the sun is at 0.55, 1 by 0.15) */
+    --cloud-body: color-mix(in oklab, var(--c-dk-m) 70%, var(--sky-m));
+    --cloud-lit: color-mix(in oklab, #ffd27a calc(var(--lit) * 100%), #d98a74);
+    --cloud-drift: clamp(0, calc((0.55 - var(--sun)) / 0.4), 1);
+    --sky-h: color-mix(
+      in oklab,
+      var(--c-gh-h) calc(var(--p1) * 100%),
+      color-mix(in oklab, var(--c-dk-h) calc(var(--p2) * 100%), var(--c-nt-h))
+    );
+    --sky-l: color-mix(
+      in oklab,
+      var(--c-gh-l) calc(var(--p1) * 100%),
+      color-mix(in oklab, var(--c-dk-l) calc(var(--p2) * 100%), var(--c-nt-hi))
+    );
+    --sky-m: color-mix(
+      in oklab,
+      var(--c-gh-m) calc(var(--p1) * 100%),
+      color-mix(in oklab, var(--c-dk-m) calc(var(--p2) * 100%), var(--c-nt-hi))
+    );
+    --sky-hi: color-mix(
+      in oklab,
+      var(--c-gh-hi) calc(var(--p1) * 100%),
+      color-mix(in oklab, var(--c-dk-hi) calc(var(--p2) * 100%), var(--c-nt-hi))
+    );
+    --sky-bg:
+      radial-gradient(
+        circle var(--sun-glow) at var(--sun-x) 100%,
+        rgb(255 216 184 / calc(var(--lit) * 0.55)) 0%,
+        rgb(255 176 97 / calc(var(--lit) * 0.22)) 40%,
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 60% 85% at var(--sun-x) 100%,
+        rgb(255 216 184 / calc(var(--lit) * 0.5)) 0%,
+        rgb(255 176 97 / calc(var(--lit) * 0.26)) 32%,
+        transparent 72%
+      ),
+      linear-gradient(
+        to top,
+        var(--sky-h) 0%,
+        var(--sky-l) 13%,
+        var(--sky-m) 40%,
+        var(--sky-hi) 100%
+      );
+    /* the land is one flat tone; at golden hour a warm tint sits only in a strip directly under the reeds */
+    --land-lit: color-mix(in oklab, var(--c-gh-h) calc(var(--lit) * 22%), var(--color-land));
+    --base-bg: linear-gradient(to bottom, var(--land-lit) 0, var(--color-land) var(--lit-strip));
+  }
+
+  @media (max-width: 767px) {
+    :root {
+      --hz-0: 40vh;
+      --hz-1: 40vh;
+      --hz-2: 22vh;
+      --hz-3: 22vh;
+      --hz-4: 56vh;
+      --hz-5: 36vh;
+      --hold-4: 1;
+      --margin: 20px;
+      --panel-pad: 32px;
+      --panel-pad-top: 32px;
+      --panel-gap: 20px;
+      --fs-name: 15vw;
+      --fs-title: 40px;
+      --fs-sub: 22px;
+      --fs-body: 16px;
+      --fs-mono: 13px;
+      --fs-eyebrow: 12px;
+      --gap-moment: 96px;
+      --gap-entry: 28px;
+      --gap-section: 56px;
+      --gap-hero: 16vh;
+      --hero-pad: 46px;
+      --fs-chart: 12px;
+      --fs-chart-date: 11px;
+      --stop-pad: 56px;
+      --pad-night: 0px;
+      --sun-d: 88px;
+      --sun-x: 30%;
+      --sun-glow: 230px;
+      --mill-h: 70px;
+      --mill-s-h: 30px;
+      --reeds-h: 16px;
+      --reed-h: 14px;
+      --reed-min: 3px;
+      --dot: 5px;
+      --dot-pitch: 12px;
+      --dot-bloom: 7px;
+      --portrait: 112px;
+      --nav-h: 44px;
+      --sky-shade: 36px;
+      --chart-top: 60px;
+      --chart-side: 46px;
+      --chart-bottom: 76px; /* the big mill's height plus 6, as on a desktop, so its sails stay under the axis dates; a plain length, which the script reads */
+      --luna-d: 77px;
+      --luna-x-frac: 0.7;
+      --pad-x-frac: 0.82;
+      --fs-meta: 12px;
+      --track-meta: -0.02em;
+      --roost-h: 10px;
+      --roost-pitch: 12px;
+      --foot-h: 250px;
+    }
+  }
+
+  /* the sunset: --sun runs from 1 at the top of the page to 0 at the night's rule (--night-y, which the script measures;
+     300vh until it does) on the root scroller's timeline, so the sky sets in step with the scroll, with or without
+     script. evening.ts writes the same value inline for its own use; that inline value is the sky's under reduced motion
+     and where scroll timelines are missing, and where this runs it is overridden, as an animation outranks inline style.
+     Written in longhands because the minifier folds a timeline into the animation shorthand, where no browser reads it. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      html {
+        animation-name: sunset;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+        animation-range: 0 var(--night-y);
+      }
+    }
+  }
+  @keyframes sunset {
+    from {
+      --sun: 1;
+    }
+    to {
+      --sun: 0;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    background: var(--color-land);
+    color: var(--color-body);
+  }
+  body {
+    margin: 0;
+    background: var(--color-land);
+    color: var(--color-body);
+    font: 400 var(--fs-body)/var(--lh-body) var(--font-text);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-hover);
+    color: var(--color-land);
+  }
+  /* one orange call to action per screen; every other link is the body grey with an underline and turns orange on hover and focus */
+  a {
+    color: var(--color-body);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    transition: color var(--dur-fast) var(--ease);
+  }
+  a:is(:hover, :focus-visible) {
+    color: var(--color-orange);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-hover);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    color: var(--color-head);
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  p {
+    margin: 0;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    line-height: 1.5;
+    color: var(--color-body);
+    letter-spacing: 0;
+  }
+  .skip {
+    position: absolute;
+    left: var(--margin);
+    top: -200px;
+    z-index: 20;
+    background: var(--color-orange);
+    color: var(--color-land);
+    padding: 10px 14px;
+    font: 600 14px/1 var(--font-text);
+  }
+  .skip:focus {
+    top: 8px;
+  }
+  .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ---------- content ---------- */
+  main {
+    position: relative;
+    z-index: 1;
+    padding-top: var(--horizon-0);
+  }
+  .moment {
+    padding: 0 var(--margin-end) var(--gap-moment) var(--margin);
+  }
+  /* each moment stops with its eyebrow a little under its own horizon */
+  #dusk {
+    scroll-margin-top: calc(var(--hz-1) + var(--stop-pad));
+  }
+  #roost {
+    scroll-margin-top: calc(var(--hz-2) + var(--stop-pad));
+  }
+  #lights {
+    scroll-margin-top: calc(var(--hz-3) + var(--stop-pad));
+  }
+  #night {
+    padding-top: var(--pad-night);
+    scroll-margin-top: calc(var(--hz-4) + var(--stop-pad) - var(--pad-night));
+  }
+  #moonrise {
+    scroll-margin-top: calc(var(--hz-5) + var(--stop-pad));
+    min-height: calc(100vh - var(--hz-5) - var(--stop-pad) - var(--foot-h));
+  }
+  .rule {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    border-bottom: 1px solid var(--hair);
+    padding-bottom: 7px;
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--fs-eyebrow);
+    letter-spacing: var(--track-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-orange);
+    white-space: nowrap;
+  }
+  .rule .mono {
+    text-align: right;
+  }
+  .title {
+    font-size: var(--fs-title);
+    line-height: 1;
+    margin-top: 22px;
+  }
+  .sub {
+    font-size: var(--fs-sub);
+    line-height: 1.1;
+  }
+  .lede {
+    max-width: var(--measure);
+  }
+
+  .act {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    color: var(--color-orange);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    white-space: nowrap;
+  }
+  .act:hover {
+    color: var(--color-hover);
+  }
+  /* the page's one conversion is set in the text voice at body size, with the address beside it in mono */
+  .act.big {
+    font: 600 var(--fs-act)/1.3 var(--font-text);
+    text-decoration-thickness: 1.5px;
+    white-space: normal;
+    gap: 0 14px;
+    flex-wrap: wrap;
+  }
+  .act.big .mono {
+    color: var(--color-body);
+  }
+  .act.big:hover .mono {
+    color: var(--color-hover);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .field,
+    .sky,
+    .land,
+    .base,
+    .mill,
+    .lights,
+    .luna {
+      transition: none;
+    }
+    a,
+    .act {
+      transition: none;
+    }
+  }
+
+  /* the wide/narrow switches and the rule's wrapping on a phone */
+  .only-wide {
+    display: inline;
+  }
+  .only-narrow {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    .only-wide {
+      display: none;
+    }
+    .only-narrow {
+      display: inline;
+    }
+    .rule {
+      flex-wrap: wrap;
+    }
+    .rule .mono {
+      flex: 0 0 auto;
+      max-width: 100%;
+      margin-left: auto;
+    }
+  }
+  /* on the narrowest screens a rule's right-hand meta stacks under its eyebrow, left-aligned, 4px below */
+  @media (max-width: 479px) {
+    .rule {
+      gap: 4px 16px;
+    }
+    .rule .mono {
+      flex: 0 0 100%;
+      text-align: left;
+      margin-left: 0;
+    }
+  }
+
+  /* header: the two mono corners of the sky */
+  .top {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0 calc(var(--margin) - 10px) 0;
+  }
+  .moments {
+    display: flex;
+    gap: 2px;
+  }
+  .moments a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    min-height: var(--nav-h);
+    padding: 0 4px;
+    color: var(--color-body);
+    text-decoration: none;
+    font-size: var(--fs-eyebrow);
+    white-space: nowrap;
+  }
+  .moments a .w {
+    display: none;
+    margin-left: 0.6ch;
+  }
+  .moments a:is([aria-current='true'], :hover, :focus-visible) .w {
+    display: inline;
+  }
+  .moments a[aria-current='true'] {
+    color: var(--color-orange);
+  }
+  .moments a:hover {
+    color: var(--color-hover);
+  }
+  .clock {
+    padding: calc((var(--nav-h) - var(--fs-eyebrow) * 1.5) / 2) 10px;
+    color: var(--color-body);
+    white-space: nowrap;
+    font-size: var(--fs-eyebrow);
+  }
+  @media (max-width: 767px) {
+    .top {
+      padding: 0 4px 0;
+    }
+    .moments {
+      gap: 0;
+    }
+    .moments a {
+      min-width: 40px;
+      min-height: var(--nav-h);
+      padding: 0;
+    }
+    .clock {
+      padding: calc((var(--nav-h) - var(--fs-eyebrow) * 1.5) / 2) 6px;
+    }
+  }
+  /* under 360px the nav keeps its numbers and drops the word */
+  @media (max-width: 359px) {
+    .moments a .w {
+      display: none !important;
+    }
+    .moments a {
+      min-width: 34px;
+    }
+  }
+</style>

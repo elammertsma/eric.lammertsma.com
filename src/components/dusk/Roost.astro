@@ -1,0 +1,199 @@
+---
+/** 03 · Roost: the experience ledger in the printed resume's grammar; the flock perches on its hairlines. */
+import { entries } from '@/data/profile';
+import Rule from './Rule.astro';
+---
+
+<section class="moment" id="roost" data-moment="roost" aria-labelledby="roost-h">
+  <Rule eyebrow="03 · Roost" meta="2008 – present" />
+  <h2 class="title" id="roost-h">
+    Experience
+  </h2>
+  <div class="ledger">
+    {entries.map((e) => (
+      <article class="entry" data-wire>
+        <div class="entry-head">
+          <h3>
+            {e.company} <span>· {e.role}</span>
+          </h3>
+          <div class="rail">
+            <p class="mono">
+              <span>{e.dates}</span>
+              <span class="sep"> · </span>
+              <span>{e.place}</span>
+            </p>
+          </div>
+        </div>
+        <p>{e.summary}</p>
+        <ul class="bul">
+          {e.bullets.map((b) => (
+            <li>
+              <span class="lead">{b.lead}</span> {b.text}
+            </li>
+          ))}
+        </ul>
+        <p class="fig">
+          <b>{e.figure.value}</b> {e.figure.caption}
+          {e.figure.source && <span class="src">{e.figure.source}</span>}
+        </p>
+      </article>
+    ))}
+    <div class="ledger-end" data-wire></div>
+  </div>
+</section>
+
+<style is:global>
+  /* 03 roost: the ledger */
+  .ledger {
+    margin-top: 24px;
+  }
+  .entry {
+    border-top: 1px solid var(--hair);
+    padding-top: 24px;
+    margin-top: var(--gap-entry);
+  }
+  .ledger-end {
+    border-top: 1px solid var(--hair);
+    margin-top: var(--gap-entry);
+  }
+  .entry-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--gap-col);
+  }
+  /* desktop: the rail is a column beside the whole entry: the date on the title's baseline, the figure under it, level with the summary */
+  @media (min-width: 768px) {
+    .entry {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--col-meta);
+      column-gap: var(--gap-col);
+      align-items: start;
+    }
+    .entry > .entry-head {
+      display: contents;
+    }
+    .entry > .entry-head h3,
+    .entry > .entry-head .rail {
+      align-self: baseline;
+    }
+    .entry > .entry-head > :is(.rail, .mono) {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .entry > p,
+    .entry > .bul {
+      grid-column: 1;
+    }
+    .entry > .fig {
+      grid-column: 2;
+      grid-row: 2 / span 2;
+      justify-self: end;
+    }
+  }
+  .entry-head h3 {
+    font-size: var(--fs-sub);
+    line-height: 1.1;
+    min-width: 0;
+  }
+  .entry-head h3 span {
+    color: var(--color-body);
+    font-weight: 700;
+  }
+  .entry-head .mono {
+    flex: 0 0 var(--col-meta);
+    text-align: right;
+  }
+  .entry-head .mono span {
+    display: block;
+  }
+  .entry-head .mono .sep {
+    display: none;
+  }
+  /* the right rail: the date and place in mono. One figure per role sits under it in the same mono voice, its value white,
+     its source on its own line: a note in the margin, not a second display-data system (the dot numerals stay the only
+     display figures on the page) */
+  .entry-head .rail {
+    flex: 0 0 var(--col-meta);
+    text-align: right;
+  }
+  .entry-head .rail .mono {
+    flex: none;
+  }
+  .fig {
+    margin: var(--rail-gap) 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-railcap);
+    line-height: 1.45;
+    color: var(--color-body);
+    text-align: right;
+    max-width: 26ch;
+    margin-left: auto;
+  }
+  .fig b {
+    font-weight: 400;
+    color: var(--color-head);
+  }
+  .fig .src {
+    display: block;
+  }
+  .entry > p {
+    max-width: var(--measure);
+    margin-top: 8px;
+  }
+  .bul {
+    margin-top: 10px;
+    max-width: var(--measure);
+  }
+  .bul li {
+    position: relative;
+    padding-left: 22px;
+    margin-top: 6px;
+  }
+  .bul li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--color-orange);
+  }
+  .bul .lead {
+    color: var(--color-orange);
+    font-weight: 600;
+  }
+  @media (max-width: 767px) {
+    .entry-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    .entry-head .mono,
+    .entry-head .rail {
+      flex: none;
+      text-align: left;
+    }
+    .entry-head .mono span {
+      display: inline;
+    }
+    .entry-head .mono .sep {
+      display: inline;
+    }
+    /* on a phone the figure closes its entry as one line after the bullets, so the title always outranks it */
+    .fig {
+      margin: 14px 0 0;
+      text-align: left;
+      max-width: none;
+    }
+    .fig .src {
+      display: inline;
+    }
+    .fig .src::before {
+      content: ' · ';
+    }
+    #night .entry-head .mono span {
+      display: block;
+    }
+    #night .entry-head .mono .sep {
+      display: none;
+    }
+  }
+</style>

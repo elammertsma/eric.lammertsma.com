@@ -1,0 +1,34 @@
+---
+/** The two mono corners of the sky: the six moments as a nav, and the clock that advances with scroll. */
+import { moments } from '@/data/profile';
+---
+
+<header class="top">
+  <nav class="moments mono" aria-label="Moments of the evening">
+    {moments.map((m, i) => (
+      <a
+        href={`#${m.id}`}
+        aria-current={i === 0 ? 'true' : undefined}
+        aria-label={`${m.number} · ${m.word}: ${m.holds}`}
+      >
+        {m.number}
+        <span class="w">· {m.word}</span>
+      </a>
+    ))}
+  </nav>
+  <p class="clock mono" aria-live="off">
+    <span id="clock">17:42</span>
+    <span class="only-wide"> · Kinderdijk</span>
+  </p>
+</header>
+
+<canvas id="flock" aria-hidden="true"></canvas>
+
+<style is:global>
+  canvas#flock {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+  }
+</style>

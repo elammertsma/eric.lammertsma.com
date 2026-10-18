@@ -1,12 +1,102 @@
 ---
+/**
+ * 404: the same evening, after dark. The night sky with its stars and the moon up over the mill,
+ * the lights on, and one line on the land. The evening's tokens come from the homepage's stylesheet
+ * (src/pages/index.astro), so the two pages are one scene.
+ */
+import Evening from '@/components/dusk/Evening.astro';
+import Sky from '@/components/dusk/Sky.astro';
+import { identity } from '@/data/profile';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Page not found · Eric Lammertsma">
-  <main class="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-center">
-    <h1 class="text-3xl font-semibold tracking-tight">Page not found</h1>
-    <a class="text-neutral-600 underline underline-offset-4 dark:text-neutral-400" href="/">
-      Back to the homepage
-    </a>
+<BaseLayout
+  title="Page not found · Eric Lammertsma"
+  description="There is nothing here after dark."
+  moment="5"
+  htmlClass="lost-night"
+>
+  <Evening />
+  <a class="skip" href="#lost">
+    Skip to content
+  </a>
+  <Sky />
+  <header class="top">
+    <p class="moments mono">
+      <a href="/" aria-label="Back to the homepage">
+        eric.lammertsma.com
+      </a>
+    </p>
+    <p class="clock mono">
+      <span>23:58</span>
+      <span class="only-wide"> · Kinderdijk</span>
+    </p>
+  </header>
+  <main id="main" class="lost">
+    <section class="moment" id="lost" aria-labelledby="lost-h">
+      <div class="rule">
+        <span class="eyebrow" id="lost-h">
+          404 · After dark
+        </span>
+        <span class="mono">nothing here</span>
+      </div>
+      <h1 class="title">Page not found</h1>
+      <p class="lede">
+        The mills are asleep and this page never existed. The evening starts again at the beginning.
+      </p>
+      <a class="act big" href="/">
+        Back to golden hour →
+      </a>
+    </section>
   </main>
+  <footer id="end">
+    <div class="foot mono">
+      <a class="wordmark" href="/">
+        eric.lammertsma.com
+      </a>
+      <div class="foot-r">
+        <ul>
+          <li>
+            <a href={`mailto:${identity.email}`}>{identity.email}</a>
+          </li>
+          <li>
+            <a href={identity.linkedin} rel="me noopener">
+              LinkedIn
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </footer>
 </BaseLayout>
+
+<script>
+  import { initNight } from '@/scripts/dusk';
+
+  initNight();
+</script>
+
+<style is:global>
+  /* the 404 holds the night still: the sun down, the last horizon, the moon a third of the way up */
+  html.lost-night {
+    --sun: 0;
+    --horizon: var(--hz-5);
+    --horizon-0: var(--hz-5);
+  }
+  .lost {
+    padding-top: var(--horizon-0);
+  }
+  .lost .moment {
+    padding-top: var(--stop-pad);
+    min-height: calc(100vh - var(--horizon-0) - var(--foot-h));
+  }
+  .lost .lede {
+    margin-top: 18px;
+  }
+  .lost .act {
+    margin-top: 22px;
+  }
+  .top .moments a {
+    text-decoration: none;
+  }
+</style>

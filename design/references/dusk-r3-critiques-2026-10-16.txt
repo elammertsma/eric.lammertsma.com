@@ -1,0 +1,109 @@
+##### dusk r3: median 7 scores [7, 7, 7] rules ['4/5', '5/5', '5/5'] verdicts ['POLISH', 'POLISH', 'POLISH']
+
+--- critic 1: score 7 (desktop 8, mobile 7) rules 4/5 POLISH
+
+FIRST IMPRESSION: Starlings spell his name. Genuinely new.
+AESTHETIC ON SCREEN: A fixed Kinderdijk horizon whose sky ages from gold to starlight while a matte slate "ground" scrolls a ruled, monospace-metered resume beneath it; birds write the name, perch on the hairlines, and the night sky becomes a real visitor chart under a glass moon.  |  INTENT MATCH: strong
+STUDIO VERSION: The best studio would keep exactly this skeleton (chapter nav with an advancing clock, fixed horizon of variable height, printed-resume grammar below) and spend its remaining effort on the physics of the two devices: the lens would visibly bend starlight and chart labels, never clip them; the land edge would be a hard matte silhouette that text disappears behind, not a fog it dissolves into; the roosting birds would be sparse, clustered, slightly restless, so a rule reads as a wire with a few starlings rather than a dashed border. Every chapter would have one move and one only, and the ground would be composed so no viewport is half empty.
+SCORE: 7/10  (desktop 8, mobile 7)
+TOP GAPS, by impact:
+1. Night chart labels collide with the lens and with each other: "Aug 24" is painted over the moon (desktop-night, ~x1016 y404), the magnified "1,374" is clipped at the lens rim (desktop-scroll4, x1012), and on mobile "Aug" is cut by the lens while "Jun 29" rides over "95" and the x-axis labels crowd the reed line -> render all chart text inside the lens's own magnified layer (so it scales and clips cleanly) and hide axis labels that fall under the lens; on mobile drop to three x labels (Jun 29 · Aug 10 · Sep 14) and lift the axis 24px above the reeds.
+2. Text ghosts under the land edge: a bullet sits half-faded at the top of desktop-scroll4 (y≈610) and desktop-scroll5 (y≈310), so a line is semi-legible for a whole scroll tick -> make the land a hard matte clip at the horizon line (no gradient mask); the brief wants depth by tonal step, not fade, and it fixes rule 5.
+3. "Windows" section grid is broken: the two columns end at x=596 and x=1192 while the eyebrow hairline runs to 1368, leaving a 176px dead strip at the right; column 1 stacks two full URLs, column 2 uses "Write me · LinkedIn", and the lower 45% of the viewport is empty -> set both columns on the 12-col grid (each 6 cols, 48px gutter, ending on 1368), use one link treatment (two mono links inline, same in both), and either pull the 05 chapter up or give this chapter a second row (a line of named companies or two coaching outcomes) so the ground is composed, not vacant.
+4. Roost rules are too dense: ~60 evenly spaced birds on every hairline (desktop-scroll2 y283, y600) read as a dashed border, not as starlings on a wire -> 1–3 small clusters per rule, 6–15 birds each, varying position per rule, one orange bird at most per two rules; let the first rule under "Experience" carry the densest roost and thin out downward (the flock settling as the evening goes).
+5. The moon reads as a grey coin when it rises over empty sky (desktop-scroll5, mobile-late): its fill is lighter than the sky and the crescent highlight looks like an eye -> make the disc's fill transparent so only refraction, a 1px rim and the permitted orange/violet fringe define it, and route its rise through a denser star field so stars visibly displace inside it.
+6. Dusk chapter's ground is thin: "02 · DUSK" floats alone in 130px of slate above the stat panel and the "2" column leaves 60% of the panel empty -> tuck the eyebrow 24px above the panel edge and give the third column a fourth datum or widen the columns to 4/4/4 of the grid.
+DETAILS:
+- Type system is right: heavy grotesk name at ~130px with tight tracking, 17px/1.5 body, 13px tracked mono for all meta. Do not touch.
+- Role title and mono date are 4px off a shared baseline (desktop-scroll2: title y329, date y333); align to one baseline.
+- Hero bio measure is ~100ch at 17px; cap at 72ch (max-width ~640px).
+- Reed fringe at the horizon is perfectly regular (uniform height and spacing) and reads as a comb; jitter height ±30% and spacing ±20%.
+- The 05 eyebrow's right-hand mono string carries three claims ("31x … · 37% … · $0 marketing"); keep one there and move the rest to a stat line under "NJT Tracker".
+- Lone 24px bird glyph under the Moonrise bio (desktop-scroll5 x274 y680) reads as an artifact; remove it or make it a small flock on the footer rule as the printed resume does.
+- Chart polyline reads faintly teal against the navy; sample it at #1d293d or #334155 so it is unambiguously slate.
+- Chapter nav is a quiet triumph (active label expands, clock and place advance); on mobile the six numbers plus the expanded label fill the bar to the edge: shrink to 12px or hide the inactive numbers past 03.
+- Windmill windows lighting up for "The lights are on" is the best small joke on the page; it is nearly invisible at 2px, give it a 4px warm halo.
+- Footer version "v0.2.0" at ~11px #475569 is below legible contrast; either raise to #99a1af or drop it.
+GENERATED-LOOKING PATTERNS: none of substance; the only near-miss is the two-column "two ways to work with me" block, which is one gutter fix away from a card-grid feel.
+INTENT ADHERENCE: consistent. The three-second target is met on desktop by the sunset-plus-name screen and then exceeded by the murmuration writing "Eric" and the stars becoming real analytics; each chapter does bring a new surprise. Mobile delivers the same sequence but the Night chart is where the awe stumbles (label collisions). The one departure from the brief's material language is the soft fade at the land edge; the brief wants matte and hard.
+RULES CHECK:
+- Rule 1: pass: only orange, violet, white and slate appear in type, rules and panels; sunset gradient and lens are the only other colour; orange+violet well under 10% outside the sky (chart line is a marginal slate-teal, worth sampling).
+- Rule 2: pass: every heading, eyebrow, paragraph and list sits on the 72px left margin on desktop and 20px on mobile; the bird-drawn "Eric" is a figure, not a text block.
+- Rule 3: pass: "03 · ROOST" eyebrow in tracked orange mono with hairline to the right margin; bold role titles left with mono date and place right on (nearly) the same baseline; bullets with orange lead-ins; no cards, chips or boxes anywhere.
+- Rule 4: pass: moving murmuration on screens 1–2, and three dot-matrix numerals (15+, 15M+, 2) in #ffa640 dots with LED halo on a #0f172b panel; no icon set or decorative pattern beyond the direction's own horizon.
+- Rule 5: fail: the land edge applies a gradient mask that leaves scrolling text half-visible (desktop-scroll4 y≈610, desktop-scroll5 y≈310), which reads as a translucent surface; the moon lens itself is the single permitted refractive element and glow is otherwise confined to dots and sky.
+ACCESSIBILITY RED FLAGS: chart value labels at ~11px orange on navy are near the AA floor; axis labels at ~11px #99a1af are fine but overlap on mobile; "v0.2.0" footer text fails contrast; the half-faded text under the land edge is a legibility problem; scroll-driven sky, flock and lens need a prefers-reduced-motion state (not visible here, so unverified).
+KEEP: the chapter nav with the advancing clock and place; the murmuration writing the name and then roosting on the hairlines; the night sky as the product's real weekly-visitor chart with the moon as a magnifier.
+VERDICT: POLISH
+
+--- critic 2: score 7 (desktop 7, mobile 7) rules 5/5 POLISH
+
+FIRST IMPRESSION: Sunset, a flock, then it spells his name.
+AESTHETIC ON SCREEN: A fixed Kinderdijk horizon under a scroll-driven sky, with a printed-resume grammar on matte slate below it and the starling recurring as name, hairline, LED digit and star.  |  INTENT MATCH: strong
+STUDIO VERSION: The studio would keep exactly this skeleton (clock-nav, fixed horizon, sky as the only light) and make every scroll a new form of the same bird: flock writes the name, roosts into the rules, hardens into LED dots, scatters into the data stars, and the moon lens at the end is a real refractor the visitor can drag, magnifying glyphs 1.8x with a hairline orange-violet fringe and a caustic on the land. The closing screen would be the moon, large and alone over the stars, with the sign-off beneath it; nothing would ever be half-hidden under the land, and contact would exist once. The reading column would be 620px, and nothing would be said twice.
+SCORE: 7/10
+TOP GAPS, by impact:
+1. The ending is an anticlimax: the "moon rising as a single glass lens" is a 150px grey disc at the top-right edge while the last screen is a 160px portrait, a paragraph and a footer (desktop-scroll5). -> Let the moon rise to ~320px and settle centre-right above the horizon as the final held frame, stars dimming near it; put the bio and footer under it so the page ends on the device the statement promised.
+2. The lens does not read as glass: a flat lighter-slate fill with a 1px border, the magnified "Aug 24" / "1,374" re-rendered in a different weight and offset (desktop-night, desktop-scroll4). -> No fill; magnify the real underlying pixels/glyphs 1.6–2x with a 1px chromatic rim (orange outer, violet inner) and a faint caustic on the land; keep the crescent highlight at 11 o'clock.
+3. Text scrolls under the fixed land and is cut mid-glyph with a soft fade (desktop-scroll5 y≈310, desktop-scroll4 y≈610); in the night sections the reading window is only ~345px of 900. -> Hard-clip at the land edge with a 24px fade-to-#020618 and a 48px dead band so no line is ever partially visible; raise the horizon to ~40% whenever the chart is not in view.
+4. "Windows" section: the two columns end at x=1192 on a 1368px grid, leaving 176px dead on the right, and contact is given three times (email + LinkedIn URL in column one, "Write me" + "LinkedIn" in column two, all again in the footer). -> Set the columns 6/6 on the full width with a 48px gutter and keep the hairline under each eyebrow to the column edge; one contact row for the section, footer carries the rest.
+5. The opening screen carries six text elements (nav, name, tagline, location line, two-line bio, link) against the brief's four, and the "whoa" arrives one scroll late because the first-screen flock is a generic cloud. -> Fold "New York area · Dutch" into the tagline (mobile already does), cut the bio to the single line "I run product like a lab: sharp hypotheses, hard evidence, fast iteration", and let the flock begin to pull into the first letter at the bottom of the hero so the name-writing is foreshadowed on screen one.
+6. Rhythm between chapters is uneven: ~250–300px of empty #020618 between the hero and 02 and between 04 and 05 (desktop-full), while 02 to 03 is tight. -> One spacing token, 96px section-to-section, and let the flock transit cover any gap you want to keep.
+DETAILS:
+- Name at ~120px heavy grotesk with tight tracking over a 1px hairline is the right scale; keep the land fully dark behind it rather than the warm-grey gradient so the type carries the light.
+- Role rows: "Feb 2021 — Mar 2022" sits ~8px above the title baseline; align baselines exactly, and put location on its own grey line as now.
+- Bird hairlines are a great move but at 5–6px the glyphs read as dust at 1x; use 8px birds, sparser, with the two orange ones kept.
+- Chart: 11px orange mono values under each dot plus an 11px date axis is tight; drop values to every other point on desktop as mobile already does.
+- Left-column measure runs ~680px at 17px (~85 characters); 620px brings it to the resume's rhythm.
+- Dot-matrix numerals with the soft halo are correctly rationed; the three labels beneath are the right weight; the empty right half of the band is fine as print would be.
+- Footer "v0.2.0" at roughly #3a4050 on #020618 is below contrast; raise to #6a7282 or drop it.
+- Mobile night: "Jun 29" and "Sep 14" axis labels sink into the reed line; lift the chart 24px. "31x weekly visitor growth in 11 weeks" right-aligned alone under the eyebrow reads orphaned; set it left under the title as a mono line.
+- Mobile hero wrap of the name to two lines at ~56px and the full-width bird "Eric" are both well judged, not squashed.
+- Lit windmill windows appearing at "The lights are on" is the kind of detail that makes the page; the copy is short and in voice throughout.
+GENERATED-LOOKING PATTERNS: none of substance; the only template echo is the two-column "two ways to work with me" block in 04, which the eyebrow-and-hairline grammar mostly rescues.
+INTENT ADHERENCE: consistent in direction; the emotional target is met at scroll one (flock spells the name) rather than in the first three seconds, and the build of surprises (LED digits, bird rules, lit windows, real-data constellation) holds until the final chapter, where the moon-as-lens is under-rendered and the page ends on a portrait instead of the moon.
+RULES CHECK:
+- Rule 1: pass: only orange, violet, white and slate greys in type, rules and panels; chart line is dim slate; orange+violet well under 10% outside the sky.
+- Rule 2: pass: every heading, paragraph and list sits on the 72px left margin; the bird-drawn "Eric" is a figure in the sky, not a text block.
+- Rule 3: pass: "03 · ROOST" letterspaced orange mono caps with a hairline to the right margin, bold title left and mono date right on (near) the same baseline, no cards, chips or pills anywhere.
+- Rule 4: pass: moving murmuration in screens one and two; three dot-matrix numerals (15+, 15M+, 2) in #ffa640 dots on a #0f172b band; the landscape and constellation are the direction's device and data, not a decorative pattern.
+- Rule 5: pass: the lens is the only translucent surface; depth is read by the #020618 / #0f172b band step and 1px hairlines; no drop shadows; glow only on the numerals, the sky and the horizon light.
+ACCESSIBILITY RED FLAGS: 11px mono chart labels and footer version below comfortable size and contrast; mobile chapter-nav numbers are ~20px touch targets; the murmuration, scroll-driven sky and lens are continuous motion and need a prefers-reduced-motion path; the lens magnifying over body text can occlude reading.
+KEEP: the flock writing "Eric" and roosting into the hairlines; the numbered chapter nav with the Kinderdijk clock tying 17:42 to 21:44; the real weekly-visitor data drawn as a constellation with the windmill windows lighting at chapter 04.
+VERDICT: POLISH
+
+--- critic 3: score 7 (desktop 7, mobile 7) rules 5/5 POLISH
+
+FIRST IMPRESSION: A real place, a real idea, lovingly built.
+AESTHETIC ON SCREEN: A flat-vector Kinderdijk evening (sky, mills, reed fence, murmuration) sitting on a matte slate ground that carries a printed-resume type system, with the birds, windmill windows, stars and moon each doing a job as you scroll.  |  INTENT MATCH: strong
+STUDIO VERSION: The best studio would keep exactly this concept and tighten the machinery: a hard horizon that content never scrolls under, sky stages paced to section heights so no static frame shows empty slate, the three dot-matrix numerals at display size (140–180px) as the one data monument, the star chart with legible labels and the lens doing real refraction with its orange/violet fringe, and every secondary grid line landing on the same two margins as the name. The whole thing would feel like one instrument: clock, sky, birds and resume all driven by the same scroll value, nothing decorative that is not also informational.
+SCORE: 7/10  (desktop 7, mobile 7)
+TOP GAPS, by impact:
+1. Resume text scrolls under the sky's soft fade (desktop-scroll4 top: "AI/ML product" half-hidden behind the reed line; desktop-scroll5: a ghost line above "Execution"; mobile-night: "Jun 29" cut by the fence). This reads as a bug, not a horizon. -> Make the land edge a hard clip: the sticky sky ends at the fence baseline, everything below is opaque #020618, and content gets 64px top padding so no line ever touches the horizon mid-glyph.
+2. Dead slate between stages in the static page (desktop-full: ~300px of empty #020618 between the Resume link and "02 · DUSK", and again between Windows and Night; mobile-full repeats both). These are scroll spacers, but a visitor who stops there sees nothing. -> Either tie the sky transition to the section's own height (no spacers), or give each spacer one quiet thing to carry: the clock ticking, a stray bird, the section's eyebrow arriving early.
+3. The three numerals are the brief's single display-size data moment but sit at roughly 70px, smaller than the 130px name and dwarfed by their own band. -> Set them at 150px+ with 4px dots on a 7px pitch, labels 16px bold white below, and let the panel height be set by the numerals, not the other way round. On mobile stack at 110px.
+4. "The lights are on" (04): the two columns end at x=1192 while every other block reaches 1368; the right 176px is dead and the lower 55% of the viewport is empty. -> Run the two columns on the full 1296px measure (two 612px columns, 72px gutter) and pull the eyebrows' hairlines to the column edges; or set the section as one column with the two offers as ruled rows so the eye keeps the resume's rhythm.
+5. The star chart's labels are ~11px orange and ~10px grey mono on near-black; the data is the signature move and it is the hardest thing to read on the page. -> 13px for values, 12px for axis dates; drop the per-point value labels except first, last and the lens-magnified point, so the lens becomes the way you read the numbers.
+6. The lens over "1,374" (desktop-scroll4) and over "Aug" (mobile-night) clips text at its rim rather than bending it. -> Either magnify the content inside the lens at 1.4x with a 1px orange/violet fringe at the rim (the brief's permitted device), or keep the lens off text and let it magnify only stars.
+DETAILS:
+- Name at ~130px heavy grotesk, -0.02em, sits 4px above its hairline; add 16px so the descender zone and the rule breathe.
+- Mono subtitle row (13px, #99a1af) splits "Head of Product · Product-led growth · AI-native" left and "New York area · Dutch" right: good; on mobile it rewraps to two lines with the middot grammar intact, also good.
+- Role title pattern "Tilig · Head of Product" (company white, role grey, same weight) is a clean inversion of the resume; the right-aligned date/place block is top-aligned, not baseline-aligned with the title; nudge it down ~6px.
+- Birds roosting on the role hairlines (03) is the best small idea on the page; the orange ones should be 1 in 40, currently 1 in 20, and they should never sit over the title column.
+- Body 16px at ~1.55 leading, measure ~680px (about 85 chars): a touch wide; 620px.
+- Stat panel band: raised #0f172b with a ~20px darker strip below it (desktop-scroll1, y=870–900) that looks like a rendering seam; remove or make it a full section step.
+- Nav "01 02 03 04 05 06" with the stage name only on the active item, plus "17:42 · Kinderdijk" advancing with the scroll: superb wayfinding, keep; the inactive numbers at 12px are low-contrast grey.
+- Photo at 160px square, no radius, no border: correct for the material; the single bird glyph after the bio paragraph is the only ornament, fine.
+- Footer: domain left, three links and "v0.2.0" right, hairline above: printed-resume footer, correct.
+- Copy is specific and numerate ("installs up 2,500%", "~590 releases in 3.5 months"); no marketing filler anywhere.
+GENERATED-LOOKING PATTERNS: none. Two-column "two ways to work with me" is the only conventional block and it is ruled, not carded.
+INTENT ADHERENCE: Consistent in concept and material. The emotional target lands on screen two (the murmuration spelling "Eric") rather than screen one; the opening frame is a handsome illustrated sunset but not yet "never seen this before". Consider letting the flock already be mid-gesture, forming the first letter, at scroll 0. The roost, windows, star chart and moonrise do keep delivering a new surprise per stage, which is the brief's hardest ask and it is met.
+RULES CHECK:
+- Rule 1: pass: orange, violet, white and slate only; the chart line is a slate grey, no teal/green/pink; orange and violet together stay well under 10% outside the sky.
+- Rule 2: pass: name, bio, eyebrows, "Experience", "The lights are on", "NJT Tracker" and the bio all sit on the 72px left margin; the bird-written "Eric" is the figure, not a text block.
+- Rule 3: pass: "03 · ROOST" letterspaced orange mono caps with a hairline to the right margin; each role bold left with mono date/place right (top-aligned rather than true baseline, minor); no cards, chips or pills anywhere.
+- Rule 4: pass: moving murmuration in screens 1–2; three numerals (15+, 15M+, 2) in #ffa640 dots on a #0f172b band; no icon set or decorative pattern beyond the scene itself.
+- Rule 5: pass: the moon lens is the only translucent surface; depth is tonal (#020618 to #0f172b) plus hairlines; no drop shadows; glow only on the dot numerals, stars, windmill windows and sky.
+ACCESSIBILITY RED FLAGS: 10–11px mono chart labels; resume lines partially hidden under the horizon fade; inactive nav numerals ~12px grey on dark with tiny tap targets on mobile; the whole page is scroll-driven motion (sky, flock, clock) and needs a complete prefers-reduced-motion state that still shows the name and resume.
+KEEP: The murmuration writing the name and then roosting on the resume rules. The stars-as-weekly-visitors chart with the moon as a lens. The nav clock advancing with the sky and the printed-resume type grammar under it.
+VERDICT: POLISH

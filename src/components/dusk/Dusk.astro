@@ -1,0 +1,66 @@
+---
+/** 02 · Dusk: three dot-matrix numerals on the land's one lit panel; the birds' dots and the numerals' dots are the same particles. */
+import { numerals } from '@/data/profile';
+import Rule from './Rule.astro';
+---
+
+<section class="moment" id="dusk" data-moment="dusk" aria-labelledby="dusk-h">
+  <Rule eyebrow="02 · Dusk" meta="18:21 · sun down" id="dusk-h" />
+  <ul class="numbers">
+    {numerals.map((n) => (
+      <li class="num">
+        <figure>
+          <canvas class="dots" data-text={n.text} role="img" aria-label={n.text} />
+          <figcaption class="mono">
+            <b>{n.label}</b>
+            {n.caption}
+          </figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style is:global>
+  /* 02 dusk: dot-matrix numerals */
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--gap-col);
+    row-gap: 32px;
+    margin: var(--panel-gap) calc(-1 * var(--margin)) 0;
+    padding: var(--panel-pad-top) var(--margin) var(--panel-pad);
+    background: var(--color-band);
+    border-top: 1px solid var(--hair);
+    /* the numerals keep to the content's block, but the lit band runs on past it to the land's right edge, one strip
+       across the land as the horizon band is: the band and its hairline drawn again as a border image set out past the
+       box, which paints without widening the page */
+    border-image: linear-gradient(var(--hair-band) 1px, var(--color-band) 1px) fill 0 / 0 / 0 100vw
+      0 0;
+  }
+  .num figure {
+    margin: 0;
+  }
+  /* every dot-matrix canvas carries its halo in a padding that a matching negative margin takes back, so the dots sit on the grid */
+  canvas.dots {
+    display: block;
+    margin: calc(var(--dot-bloom) * -1.5);
+    max-width: calc(100% + var(--dot-bloom) * 3);
+  }
+  .num figcaption {
+    margin-top: var(--num-gap);
+  }
+  .num figcaption b {
+    display: block;
+    color: var(--color-head);
+    font-weight: 600;
+    font-family: var(--font-text);
+    font-size: var(--fs-numlabel);
+  }
+  @media (max-width: 767px) {
+    .numbers {
+      grid-template-columns: 1fr;
+      row-gap: 26px;
+    }
+  }
+</style>

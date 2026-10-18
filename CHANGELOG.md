@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current version is in
 [`.VERSION`](./.VERSION). See [`CLAUDE.md`](./CLAUDE.md#versioning) for when to bump which part.
 
+## [0.2.0] - 2026-10-16
+
+### Added
+
+- The real homepage, "Dusk": one evening at Kinderdijk. Scrolling sets the sun; the sky above a
+  horizon that follows the scroll goes from golden hour to night while the matte land below
+  carries the resume in the printed resume's grammar (orange mono eyebrows on hairlines, dates in
+  mono on the right). A real starling murmuration swirls over the mills under lit clouds, flees
+  the pointer like a falcon, and at dusk roosts in the reeds, on the mills' sails and on the
+  hairlines of the experience ledger, where the birds flutter when the pointer comes near; the
+  name holds under the sky while it resizes; three dot-matrix numerals on the one lit panel; lit
+  windows in the mills for the two ways to work together; NJT Tracker's real monthly active users
+  as a constellation that draws itself in star by star under twinkling stars, each star telling
+  its number and date on hover or tap; a moon that rises to end the evening, and a rocket that
+  rises from behind the reeds and lands on it, with a small astronaut who wanders its surface and waves. Every moment
+  has a clock.
+- A 404 page in the same evening, after dark.
+- Self-hosted IBM Plex Sans, Sans Condensed and Mono (latin subsets), the design tokens in
+  Tailwind's theme, a typed content file for everything the page says, the resume PDF and a share
+  image.
+- The design exploration that produced it, in `design/`: a scored baseline of unleashing.tech,
+  the taste interview, a reference brief, fourteen candidate directions, Direction Briefs and
+  prototypes for the two shortlisted directions, the critic rounds and the design record.
+  Screenshots and Lighthouse reports are regenerated locally and stay out of git.
+
+### Changed
+
+- The placeholder "under construction" homepage is gone; the version now shows in the footer.
+
 ## [0.1.0] - 2026-10-16
 
 ### Added

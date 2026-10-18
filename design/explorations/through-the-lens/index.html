@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Eric Lammertsma, Head of Product</title>
+<meta name="description" content="Eric Lammertsma: Head of Product, product-led growth, AI-native. 15+ years, two acquired startups, Parkmobile grown from 10K to 15M+ monthly users. Resume, ways to work together, and NJT Tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,500..600,0..100,0..1&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* palette */
+  --c-page:#020618;
+  --c-band:#0f172b;
+  --c-hair:#1d293d;
+  --hair-a:.75;
+  --c-ink:#ffffff;
+  --c-body:#99a1af;
+  --c-meta:rgba(153,161,175,.8);
+  --c-orange:#f97316;
+  --c-lit:#ffa640;
+  --c-violet:#8b5cf6;
+  --c-hover:#ffd8b8;
+  --c-spec:#ffd8b8;
+  --c-bird:#1d293d;
+  --dot-a:.05;
+  /* type */
+  --f-serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --f-sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --name-size:clamp(80px,12vw,180px);
+  --name-lh:.92;
+  --summary-size:clamp(24px,2.3vw,34px);
+  --body-size:17px;
+  --body-lh:1.5;
+  --mono-size:14px;
+  --mono-small:13px;
+  --mono-micro:11px;
+  --track:.12em;
+  --measure:66ch;
+  /* layout */
+  --margin:72px;
+  --top-h:64px;
+  --numbers-h:100px;
+  --row-pad:22px;
+  --years-w:150px;
+  --co-w:200px;
+  --outcome-w:minmax(0,.85fr);
+  --detail-w:minmax(0,1.15fr);
+  --gap:32px;
+  --station-pad:64px;
+  --hair:1px;
+  /* lens */
+  --lens-d:clamp(280px,26vw,400px);
+  --lens-mag:1.35;
+  --lens-mag-hover:1.5;
+  --fringe:6px;
+  --fringe-moving:9px;
+  --lens-bright:.08;
+  --mask-stop:60%;
+  --spec-w:2.5px;
+  --spec-from:8%;
+  --spec-to:58%;
+  --caustic-a:.2;
+  --caustic-mid:.55;
+  --caustic-w:1.3;
+  --caustic-h:.78;
+  /* motion */
+  --t-thicken:200ms;
+  --t-settle:420ms;
+  --t-link:160ms;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--c-page);color:var(--c-body);font:400 var(--body-size)/var(--body-lh) var(--f-sans);scroll-snap-type:y proximity;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--c-page);min-height:100vh;overflow-x:hidden}
+::selection{background:var(--c-hover);color:var(--c-page)}
+a{color:var(--c-orange);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;transition:color var(--t-link) var(--ease)}
+a:hover{color:var(--c-hover)}
+:focus-visible{outline:2px solid var(--c-hover);outline-offset:3px;border-radius:2px}
+img{display:block;max-width:100%}
+ul,ol{margin:0;padding:0;list-style:none}
+p,h1,h2,h3,figure,blockquote{margin:0}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font:400 var(--mono-small)/1.2 var(--f-mono);letter-spacing:var(--track);text-transform:uppercase;color:var(--c-orange)}
+.eyebrow.v{color:var(--c-violet)}
+
+/* page frame */
+#page{position:relative;width:100%}
+.wrap{padding-left:var(--margin);padding-right:var(--margin)}
+.station:not(.hero){scroll-snap-align:start}
+.band{background-color:var(--c-band);background-image:radial-gradient(rgba(255,255,255,var(--dot-a)) .7px,transparent .8px);background-size:4px 4px}
+.hair-t{border-top:var(--hair) solid rgba(29,41,61,var(--hair-a))}
+.hair-b{border-bottom:var(--hair) solid rgba(29,41,61,var(--hair-a))}
+
+/* header */
+.top{height:var(--top-h);display:flex;align-items:center;gap:var(--gap);font-family:var(--f-mono);font-size:var(--mono-small);letter-spacing:var(--track);text-transform:uppercase}
+.mark{color:var(--c-ink);text-decoration:none;white-space:nowrap}
+.mark:hover{color:var(--c-hover)}
+.topnav{display:flex;gap:4px;margin-left:auto}
+.topnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--c-meta);text-decoration:none}
+.topnav a:hover{color:var(--c-hover)}
+.topnav .long{white-space:pre}
+.top-loc{color:var(--c-meta);white-space:nowrap}
+
+/* hero */
+.hero{display:grid;align-content:start;padding-top:24px;padding-bottom:36px}
+.role{font:400 var(--mono-size)/1.4 var(--f-mono);letter-spacing:var(--track);text-transform:uppercase;color:var(--c-meta);text-align:right;margin-top:14px}
+.role>span{white-space:nowrap}
+.role .sep{color:var(--c-orange);margin:0 .4em}
+.name-block{position:relative}
+.name{font-family:var(--f-serif);font-weight:500;font-size:var(--name-size);line-height:var(--name-lh);letter-spacing:-.02em;color:var(--c-ink);font-variation-settings:"opsz" 144,"SOFT" 100,"WONK" 1;margin:0 0 0 -.04em}
+.name .line{display:block;white-space:nowrap}
+.summary{font-family:var(--f-serif);font-weight:500;font-size:var(--summary-size);line-height:1.22;letter-spacing:-.01em;color:var(--c-ink);font-variation-settings:"SOFT" 100,"WONK" 1;max-width:30ch}
+.hero-foot{display:grid;grid-template-columns:minmax(0,var(--measure)) minmax(0,1fr);gap:28px var(--gap);align-items:end;margin-top:28px}
+.lede{max-width:var(--measure);color:var(--c-body)}
+.actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-family:var(--f-mono);font-size:var(--mono-size)}
+.cta{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;background:var(--c-orange);color:var(--c-page);text-decoration:none;font:500 var(--mono-small)/1 var(--f-mono);letter-spacing:var(--track);text-transform:uppercase;transition:background var(--t-link) var(--ease)}
+.cta:hover{background:var(--c-hover);color:var(--c-page)}
+.actions a:not(.cta){display:inline-flex;align-items:center;min-height:44px}
+
+/* numbers ledger */
+.numbers{min-height:var(--numbers-h)}
+.ledger{display:grid;grid-template-columns:repeat(4,1fr)}
+.ledger li{padding:20px 24px 20px 0;display:grid;gap:8px;align-content:start}
+.ledger li+li{border-left:var(--hair) solid rgba(29,41,61,var(--hair-a));padding-left:24px}
+.ledger .v{font:500 30px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--c-ink);letter-spacing:-.02em}
+.ledger .l{font:400 var(--mono-small)/1.3 var(--f-mono);letter-spacing:var(--track);text-transform:uppercase;color:var(--c-meta)}
+
+/* experience */
+.experience{padding-top:56px;padding-bottom:var(--station-pad)}
+.ledger-head{padding-bottom:14px}
+.rows{display:grid}
+.row{position:relative;display:grid;grid-template-columns:var(--years-w) var(--co-w) var(--outcome-w) var(--detail-w);grid-template-rows:auto 1fr;grid-template-areas:"y c o d" "y r o d";column-gap:var(--gap);align-content:start;padding:var(--row-pad) 0;border-top:var(--hair) solid rgba(29,41,61,var(--hair-a))}
+.rows .row:last-child{border-bottom:var(--hair) solid rgba(29,41,61,var(--hair-a))}
+.years{grid-area:y;font:400 var(--mono-small)/1.5 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--c-meta)}
+.years time{color:var(--c-body)}
+.years .loc{display:block;margin-top:4px}
+.co{grid-area:c;font:600 var(--body-size)/1.3 var(--f-sans);color:var(--c-ink)}
+.role-l{grid-area:r;font:400 var(--mono-small)/1.5 var(--f-mono);color:var(--c-meta);margin-top:4px}
+.outcome{grid-area:o;max-width:52ch;font-size:var(--body-size);line-height:var(--body-lh)}
+.row-detail{grid-area:d;display:grid;gap:10px;align-content:start;font:400 var(--body-size)/var(--body-lh) var(--f-sans);color:var(--c-body)}
+.row-detail li{position:relative;padding-left:18px}
+.row-detail li::before{content:"";position:absolute;left:0;top:.65em;width:8px;height:1px;background:var(--c-orange)}
+.row-detail b{font-weight:600;color:var(--c-ink)}
+.ledger-foot{margin-top:20px;font:400 var(--mono-small)/1.6 var(--f-mono);color:var(--c-meta);max-width:90ch}
+.ledger-foot .k{color:var(--c-orange);letter-spacing:var(--track);text-transform:uppercase;margin-right:.6em}
+
+/* ways to work together */
+.work{padding-top:var(--station-pad);padding-bottom:var(--station-pad)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.42fr) minmax(0,1fr);margin-top:28px}
+.col{display:grid;gap:18px;align-content:start;padding-top:22px;border-top:var(--hair) solid rgba(29,41,61,var(--hair-a))}
+.col h3{font:400 var(--mono-small)/1.2 var(--f-mono);letter-spacing:var(--track);text-transform:uppercase;color:var(--c-orange)}
+.col h3.v{color:var(--c-violet)}
+.for{font:400 var(--mono-small)/1.4 var(--f-mono);color:var(--c-meta);margin-top:-10px}
+.col p.body{max-width:46ch}
+.quote{margin-top:10px;padding-left:16px;border-left:var(--hair) solid rgba(29,41,61,var(--hair-a));display:grid;gap:8px}
+.quote p{font-family:var(--f-serif);font-weight:500;font-size:20px;line-height:1.3;color:var(--c-ink);font-variation-settings:"SOFT" 100,"WONK" 1;max-width:34ch}
+.quote .who{font:400 var(--mono-small)/1.4 var(--f-mono);color:var(--c-meta)}
+.gap{min-height:1px}
+.contact{margin-top:40px;font:400 var(--mono-size)/1.6 var(--f-mono);color:var(--c-body);max-width:var(--measure)}
+.contact a{display:inline-block;padding:10px 0}
+
+/* NJT Tracker */
+.njt{padding-top:56px;padding-bottom:var(--station-pad)}
+.njt-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,520px);gap:40px 64px;align-items:start;margin-top:18px}
+.title-line{font:400 var(--mono-size)/1.6 var(--f-mono);color:var(--c-ink)}
+.title-line .sep{color:var(--c-orange);margin:0 .35em}
+.njt .lede{margin-top:14px;font-size:var(--body-size)}
+.njt-stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:28px;border-top:var(--hair) solid rgba(29,41,61,var(--hair-a));border-bottom:var(--hair) solid rgba(29,41,61,var(--hair-a))}
+.njt-stats li{padding:16px 16px 16px 0;display:grid;gap:6px;align-content:start}
+.njt-stats li+li{border-left:var(--hair) solid rgba(29,41,61,var(--hair-a));padding-left:16px}
+.njt-stats .v{font:500 22px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--c-lit);letter-spacing:-.01em}
+.njt-stats .l{font:400 var(--mono-micro)/1.35 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c-meta)}
+.bullets{display:grid;gap:14px;margin-top:28px;max-width:var(--measure);font-size:15px;line-height:1.5}
+.bullets li{position:relative;padding-left:18px}
+.bullets li::before{content:"";position:absolute;left:0;top:.65em;width:8px;height:1px;background:var(--c-orange)}
+.bullets b{font-weight:600;color:var(--c-ink)}
+.chart{display:grid;gap:14px;padding-top:22px;border-top:var(--hair) solid rgba(29,41,61,var(--hair-a))}
+.chart figcaption{display:grid;gap:6px;font-family:var(--f-mono);font-size:var(--mono-small);line-height:1.4}
+.chart .chart-title{color:var(--c-ink)}
+.chart .chart-callout{color:var(--c-lit)}
+.chart .chart-legend{color:var(--c-meta);font-size:var(--mono-micro);letter-spacing:.06em;text-transform:uppercase}
+.chart svg{width:100%;height:auto;display:block;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* personal */
+.personal{padding-top:var(--station-pad);padding-bottom:40px;overflow:hidden}
+.personal-grid{display:grid;grid-template-columns:120px minmax(0,var(--measure));gap:40px;align-items:start;margin-top:28px}
+.portrait{width:120px;height:120px;object-fit:cover;background:var(--c-band);border:var(--hair) solid rgba(29,41,61,var(--hair-a))}
+.flock{display:block;width:100%;height:auto;margin-top:8px}
+.flock use{fill:var(--c-bird)}
+.flock use.lit{fill:var(--c-lit)}
+
+/* footer */
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;min-height:72px;padding-top:18px;padding-bottom:28px;font:400 var(--mono-small)/1.4 var(--f-mono);letter-spacing:var(--track);text-transform:uppercase;color:var(--c-meta)}
+.foot-mark{color:var(--c-ink)}
+.foot-links{display:flex;flex-wrap:wrap;gap:4px 24px;margin-left:auto}
+.foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--c-orange);text-decoration:none}
+.foot a:hover{color:var(--c-hover)}
+
+/* the lens */
+#lens{position:fixed;left:0;top:0;width:var(--lens-d);height:var(--lens-d);border-radius:50%;clip-path:circle(50% at 50% 50%);background:var(--c-page);pointer-events:none;z-index:50;overflow:hidden;will-change:transform;display:none}
+.js-lens #lens{display:block}
+.lens-layer{position:absolute;left:0;top:0;width:var(--page-w,100vw);transform-origin:0 0;pointer-events:none;user-select:none}
+.lens-clone{position:relative;width:100%;background:var(--c-page)}
+.lens-fringe{position:absolute;inset:0;isolation:isolate;mix-blend-mode:screen;overflow:hidden;-webkit-mask-image:radial-gradient(circle closest-side at 50% 50%,transparent var(--mask-stop),#000 100%);mask-image:radial-gradient(circle closest-side at 50% 50%,transparent var(--mask-stop),#000 100%)}
+.lens-fringe::after{content:"";position:absolute;inset:0;mix-blend-mode:multiply;z-index:2}
+.lens-fringe.o::after{background:linear-gradient(225deg,#000 40%,var(--c-orange) 60%)}
+.lens-fringe.v::after{background:linear-gradient(45deg,#000 40%,var(--c-violet) 60%)}
+.lens-bright{position:absolute;inset:0;background:rgba(255,255,255,var(--lens-bright))}
+.lens-rim{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 0 0 2px rgba(2,6,24,.55),inset 4px -6px 14px -6px rgba(255,166,64,.6),inset -8px 10px 22px -10px rgba(2,6,24,.95)}
+.lens-spec{position:absolute;inset:2px;border-radius:50%;border:var(--spec-w) solid transparent;border-top-color:var(--c-spec);border-left-color:var(--c-spec);-webkit-mask-image:linear-gradient(135deg,#000 var(--spec-from),transparent var(--spec-to));mask-image:linear-gradient(135deg,#000 var(--spec-from),transparent var(--spec-to))}
+#caustic{position:fixed;left:0;top:0;width:calc(var(--lens-d) * var(--caustic-w));height:calc(var(--lens-d) * var(--caustic-h));border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(255,166,64,var(--caustic-a)) 0%,rgba(255,166,64,calc(var(--caustic-a) * var(--caustic-mid))) 34%,rgba(255,166,64,0) 72%);pointer-events:none;z-index:40;will-change:transform;display:none}
+.js-lens #caustic{display:block}
+.lens-static #lens,.lens-static #caustic{position:absolute}
+
+@media (min-width:900px){
+  .summary{position:absolute;top:calc(var(--name-size) * .13);left:calc(var(--name-size) * 2.15);right:0}
+}
+
+@media (min-width:900px) and (max-width:1199px){
+  :root{--margin:48px;--gap:24px;--years-w:120px;--co-w:150px;--outcome-w:minmax(0,.9fr);--detail-w:minmax(0,1.1fr)}
+  .njt-grid{grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:40px}
+}
+
+@media (max-width:899px){
+  :root{--margin:20px;--top-h:88px;--name-size:16vw;--summary-size:24px;--body-size:16px;--lens-d:clamp(200px,56vw,320px);--station-pad:48px;--row-pad:20px}
+  .top{flex-wrap:wrap;align-content:center;gap:0 8px;padding-top:4px}
+  .top .mark{min-height:40px;display:inline-flex;align-items:center}
+  .top nav{flex-basis:100%}
+  .topnav{gap:0;margin-left:-10px;font-size:var(--mono-micro)}
+  .topnav a{padding:0 10px}
+  .topnav .long{display:none}
+  .top-loc{display:none}
+  .hero{display:block;padding-top:18px;padding-bottom:28px}
+  .name-block{display:grid}
+  /* the small glass overhangs the name on a phone: the role line goes under the summary, clear of it */
+  .role{order:3;font-size:11px;text-align:left;margin-top:14px}
+  .name{margin-left:-.03em}
+  .summary{position:static;margin-top:34px;max-width:none}
+  .hero-foot{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:18px}
+  .actions{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px 20px}
+  .ledger{grid-template-columns:1fr 1fr}
+  .ledger li{padding:14px 12px 14px 0}
+  .ledger li+li{padding-left:16px}
+  .ledger li:nth-child(3){border-left:0;padding-left:0;border-top:var(--hair) solid rgba(29,41,61,var(--hair-a))}
+  .ledger li:nth-child(4){border-top:var(--hair) solid rgba(29,41,61,var(--hair-a))}
+  .ledger .v{font-size:26px}
+  .ledger .l{font-size:var(--mono-micro)}
+  .experience{padding-top:40px}
+  .row{grid-template-columns:minmax(0,1fr);grid-template-areas:"y" "c" "r" "o" "d";row-gap:8px}
+  .years .loc{display:inline;margin:0 0 0 .8em}
+  .outcome{margin-top:4px}
+  .row-detail{margin-top:8px}
+  .cols{grid-template-columns:minmax(0,1fr);gap:28px}
+  .gap{display:none}
+  .njt-grid{grid-template-columns:minmax(0,1fr);gap:32px}
+  .njt-stats{grid-template-columns:1fr 1fr 1fr}
+  .njt-stats li{padding:12px 8px 12px 0}
+  .njt-stats li+li{padding-left:10px}
+  .njt-stats .v{font-size:18px}
+  .njt-stats .l{font-size:10px;letter-spacing:.06em}
+  .personal-grid{grid-template-columns:96px minmax(0,1fr);gap:20px}
+  .portrait{width:96px;height:96px}
+  .flock{width:160%;margin-left:-30%}
+  .foot{padding-bottom:40px}
+}
+
+@media (min-width:1800px){
+  :root{--margin:96px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  a,.cta{transition:none}
+}
+</style>
+</head>
+<body>
+<div id="page">
+  <header class="top wrap hair-b">
+    <a class="mark" href="#top">eric.lammertsma.com</a>
+    <nav aria-label="Sections">
+      <ul class="topnav">
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#work">Work<span class="long"> together</span></a></li>
+        <li><a href="#njt">NJT<span class="long"> Tracker</span></a></li>
+        <li><a href="#personal">Off hours</a></li>
+      </ul>
+    </nav>
+    <span class="top-loc">New York area</span>
+  </header>
+
+  <main id="main">
+    <section id="top" class="station hero wrap" aria-labelledby="name">
+      <div class="name-block">
+        <h1 id="name" class="name"><span class="line"><span class="cap" data-lens="hero">E</span>ric</span><span class="line">Lammertsma</span></h1>
+        <p class="role"><span>Head of Product</span><span class="sep">·</span><span>Product-led growth</span><span class="sep">·</span><span>AI-native</span></p>
+        <p class="summary">Product leader with 15+ years, two acquired startups and teams of up to 18.</p>
+      </div>
+      <div class="hero-foot">
+        <p class="lede">I grew Parkmobile's apps from 10K to 15M+ monthly users and led 50+ products for brands like BMW, Google and IBM. A biomedical scientist by training, I run product like a lab: sharp hypotheses, hard evidence, fast iteration.</p>
+        <ul class="actions">
+          <li><a class="cta" href="../../references/Eric-Lammertsma-Resume-2026.pdf" download>Resume, PDF</a></li>
+          <li><a href="mailto:e.lammertsma@gmail.com">e.lammertsma@gmail.com</a></li>
+          <li><a href="https://linkedin.com/in/ericlammertsma" rel="me">linkedin.com/in/ericlammertsma</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="numbers wrap hair-t hair-b" aria-label="In numbers">
+      <ul class="ledger">
+        <li><span class="v">15+</span><span class="l">years in product</span></li>
+        <li data-lens="center" data-frac=".72" data-fx=".3"><span class="v">15M+</span><span class="l">monthly users, Parkmobile</span></li>
+        <li><span class="v">2</span><span class="l">acquired startups</span></li>
+        <li><span class="v">50+</span><span class="l">products led</span></li>
+      </ul>
+    </section>
+
+    <section id="experience" class="station experience band wrap" aria-labelledby="exp-h">
+      <div class="ledger-head">
+        <h2 id="exp-h" class="eyebrow">Experience, 2008 to present</h2>
+      </div>
+      <div class="rows">
+        <article class="row" data-lens="row">
+          <p class="years"><time datetime="2022-08">Aug 2022</time> – Present<span class="loc">New York area</span></p>
+          <h3 class="co">Independent</h3>
+          <p class="role-l">Head of Product &amp; Product Coach</p>
+          <p class="outcome">Coaching PMs and founders on discovery, PLG and AI product work, and stepping in as fractional Head of Product.</p>
+          <ul class="row-detail">
+            <li><b>SurfSense</b>, AI startup building an open-core NotebookLM competitor (fractional Head of Product): in the first 6 weeks, grew cloud users 7x and open-source downloads 10x, and lifted weekly retention from 1.1% to 13.7%.</li>
+            <li><b>Docfield</b>, B2B SaaS for contract lifecycle management (Head of Product): used product discovery to grow the viable market 10x without new features, and adapted go-to-market for new markets to grow pilot customers 400%.</li>
+          </ul>
+        </article>
+        <article class="row" data-lens="row">
+          <p class="years"><time datetime="2021-02">Feb 2021</time> – <time datetime="2022-03">Mar 2022</time><span class="loc">San Francisco (remote)</span></p>
+          <h3 class="co">Tilig</h3>
+          <p class="role-l">Head of Product</p>
+          <p class="outcome">Free password manager that makes security simple for everyone (B2C, web and mobile).</p>
+          <ul class="row-detail">
+            <li>Relaunched the product around product-led growth: installs up 2,500%, rating 2 → 4.5+ stars, retention 2% → 7%.</li>
+            <li>Raised app stability from 92% to 99.5% and cut support tickets below 0.1% of DAU through data-driven UX fixes.</li>
+            <li>Led 3 remote teams, 12 people in total, across the US, Europe and Africa, with zero turnover.</li>
+          </ul>
+        </article>
+        <article class="row" data-lens="row">
+          <p class="years"><time datetime="2010-08">Aug 2010</time> – <time datetime="2021-02">Feb 2021</time><span class="loc">Utrecht &amp; NYC</span></p>
+          <h3 class="co">Pixplicity</h3>
+          <p class="role-l">Co-founder &amp; CEO, then Head of Product</p>
+          <p class="outcome">Product design and development studio for mobile, wearables, hardware and AI, serving BMW, Google, Nestlé, Beyoncé, IBM and Nike. Acquired 2020.</p>
+          <ul class="row-detail">
+            <li>Rebuilt <b>Parkmobile's</b> app portfolio from survey and usability research and introduced product-led growth: rating from 2.2 to 4.4 stars, and monthly active users from 10K to 15M+ in two years.</li>
+            <li>Conceived, pitched and led an ML platform for <b>BMW</b> that predicts per-driver maintenance schedules from demographic, financial and service-history data, plus a connected-car app to bring customers back to dealer service.</li>
+            <li>Led 0→1 launches of custom Android tablets and of smartwatches for Movado BOLD, Hugo Boss and Tommy Hilfiger.</li>
+            <li>Grew revenue 40% in 2016 by moving early into IoT, wearables and AI/ML. Won a Clio Award for Product Design and the IBM Innovation Award.</li>
+          </ul>
+        </article>
+        <article class="row" data-lens="row">
+          <p class="years"><time datetime="2008-06">Jun 2008</time> – <time datetime="2011-08">Aug 2011</time><span class="loc">Utrecht</span></p>
+          <h3 class="co">CrimsonBase</h3>
+          <p class="role-l">Co-founder &amp; CEO</p>
+          <p class="outcome">Genetics software (B2B2C SaaS), founded to fix the tools I needed as a researcher. Acquired 2011.</p>
+          <ul class="row-detail">
+            <li>Launched user-friendly genetics software adopted by 200+ labs in 80+ countries, using iterative development and product-led growth before either was mainstream.</li>
+            <li>Won 3 awards in genetic research and computing competitions.</li>
+          </ul>
+        </article>
+      </div>
+      <p class="ledger-foot"><span class="k">Education</span>BSc Biomedical Sciences, Utrecht University · Graduate coursework, MSc Science &amp; Business, Utrecht University and Yale University · English (native), Dutch (fluent)</p>
+    </section>
+
+    <section id="work" class="station work wrap" aria-labelledby="work-h">
+      <h2 id="work-h" class="eyebrow">Ways to work together</h2>
+      <div class="cols">
+        <article class="col">
+          <h3>Product leadership</h3>
+          <p class="for">For recruiters and companies</p>
+          <p class="body">A full-time Head of Product who takes a team from ambiguity to launch. AI and ML integration, B2B and B2C SaaS product strategy, user-centric design.</p>
+          <blockquote class="quote" data-lens="center" data-frac=".5">
+            <p>“Bringing Tilig from an MVP stage to a full, omni-platform product launch is Eric's crowning achievement during his time at Tilig.”</p>
+            <p class="who">Sid Sijbrandij, Co-founder of GitLab, founder of Tilig</p>
+          </blockquote>
+        </article>
+        <div class="gap" aria-hidden="true"></div>
+        <article class="col">
+          <h3 class="v">Coaching and advisory</h3>
+          <p class="for">For founders, startups and PMs</p>
+          <p class="body">1:1 mentorship for PMs. Strategic advisory for startups on roadmap, product-market fit and scaling impact. I also step in as fractional Head of Product.</p>
+          <blockquote class="quote">
+            <p>“Eric was applying the scientific method to product management before it was cool.”</p>
+            <p class="who">Johnny Vulkan, Founding Partner, Anomaly</p>
+          </blockquote>
+        </article>
+      </div>
+      <p class="contact">Write to <a href="mailto:e.lammertsma@gmail.com">e.lammertsma@gmail.com</a> or find me on <a href="https://linkedin.com/in/ericlammertsma">LinkedIn</a>. The <a href="../../references/Eric-Lammertsma-Resume-2026.pdf" download>resume is a PDF</a>.</p>
+    </section>
+
+    <section id="njt" class="station njt band wrap" aria-labelledby="njt-h">
+      <h2 id="njt-h" class="eyebrow">Latest product</h2>
+      <div class="njt-grid">
+        <div>
+          <p class="title-line">NJT Tracker<span class="sep">·</span>Founder &amp; Creator<span class="sep">·</span>May 2026 – Present<span class="sep">·</span><a href="https://njttracker.com">njttracker.com</a></p>
+          <p class="lede">A free real-time app for NJ Transit riders with live tracks, gates and an ML track predictor, in English and Spanish. Built to fix my own commute, solo: product, design, data science and engineering.</p>
+          <ul class="njt-stats" aria-label="NJT Tracker in numbers">
+            <li><span class="v">99.5%</span><span class="l">track predictor accuracy, 1,319 of 1,325</span></li>
+            <li><span class="v">&lt; $0.01</span><span class="l">a day to run, incl. nightly ML retraining</span></li>
+            <li><span class="v">84%</span><span class="l">of visitors on phones</span></li>
+          </ul>
+          <ul class="bullets">
+            <li><b>Growth &amp; SEO.</b> Built the growth engine: ~560 bilingual station, route and terminal pages that brought in two-thirds of all traffic, serving 13,000 users within 3 months of launch with $0 spent on marketing.</li>
+            <li><b>AI/ML product.</b> Conceived a self-retraining model that predicts the Penn Station track 15 minutes before the screens, shown only at 90%+ confidence. It beats the leading competitor's accuracy and stays free while theirs went paid.</li>
+            <li><b>Engagement.</b> Found the habit loop: riders who use a core feature return 3x as often (35% vs. 11%), and weekly feature use grew from 80 to 2,603 actions.</li>
+            <li><b>Execution.</b> Shipped ~590 releases in 3.5 months, about 6 a day, as a one-person team building with AI coding agents, on a system that costs under $0.01 a day to run.</li>
+          </ul>
+        </div>
+        <figure class="chart">
+          <figcaption>
+            <span class="chart-title">31x weekly visitor growth in 11 weeks</span>
+            <span class="chart-callout">37% compound weekly growth · $0 marketing</span>
+            <span class="chart-legend">Weekly visitors, Jun 29 – Sep 14, 2026 · one dot is 100 visitors</span>
+          </figcaption>
+          <svg viewBox="0 0 500 352" role="img" data-lens="center" data-frac=".5" data-fx=".9" data-fy=".5" aria-label="Weekly visitors from June 29 to September 14, 2026: 95, 121, 240, 312, 375, 499, 623, 968, 1,374, 1,469, 2,599, 2,964.">
+            <defs>
+              <pattern id="dm" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3" fill="#ffa640"/></pattern>
+            </defs>
+            <rect x="20" y="310" width="30" height="10" fill="url(#dm)"/>
+            <rect x="60" y="310" width="30" height="10" fill="url(#dm)"/>
+            <rect x="100" y="300" width="30" height="20" fill="url(#dm)"/>
+            <rect x="140" y="290" width="30" height="30" fill="url(#dm)"/>
+            <rect x="180" y="280" width="30" height="40" fill="url(#dm)"/>
+            <rect x="220" y="270" width="30" height="50" fill="url(#dm)"/>
+            <rect x="260" y="260" width="30" height="60" fill="url(#dm)"/>
+            <rect x="300" y="220" width="30" height="100" fill="url(#dm)"/>
+            <rect x="340" y="180" width="30" height="140" fill="url(#dm)"/>
+            <rect x="380" y="170" width="30" height="150" fill="url(#dm)"/>
+            <rect x="420" y="60" width="30" height="260" fill="url(#dm)"/>
+            <rect x="460" y="20" width="30" height="300" fill="url(#dm)"/>
+            <line x1="10" y1="324.5" x2="500" y2="324.5" stroke="#1d293d" stroke-width="1"/>
+            <g fill="#ffa640" font-size="11" text-anchor="middle">
+              <text x="35" y="302">95</text>
+              <text x="315" y="212">968</text>
+              <text x="475" y="12">2,964</text>
+            </g>
+            <g fill="#99a1af" font-size="10.5" text-anchor="middle">
+              <text x="75" y="344">Jul 6</text>
+              <text x="155" y="344">Jul 20</text>
+              <text x="235" y="344">Aug 3</text>
+              <text x="315" y="344">Aug 17</text>
+              <text x="395" y="344">Aug 31</text>
+              <text x="475" y="344">Sep 14</text>
+            </g>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <section id="personal" class="station personal wrap" aria-labelledby="personal-h">
+      <h2 id="personal-h" class="eyebrow">Off hours</h2>
+      <div class="personal-grid">
+        <img class="portrait" src="../../assets/eric-portrait.png" width="120" height="120" alt="Eric Lammertsma" loading="eager" decoding="sync">
+        <p>Dutch; I grew up in the Netherlands, and the Kinderdijk windmills are home. Out of nostalgia I built a <a href="https://starlingsart.com">simulation of a flock of starlings</a>, a murmuration, that scales to your device and shows up to 260,000 birds, all tirelessly flapping their little wings. The rest of the time: cooperative board games, developing apps for myself and friends, and fishing.</p>
+      </div>
+      <svg class="flock" viewBox="0 0 1200 300" aria-hidden="true" focusable="false" data-lens="center" data-frac=".5" data-fx=".5" data-fy=".3">
+        <defs>
+          <g id="st"><path d="M-12,-1 C-8,-5.2 -4,-4.2 -1.6,-1.6 L0,-2.8 L1.6,-1.6 C4,-4.2 8,-5.2 12,-1 C8,-1.4 4,0.6 1.9,1.6 L0,3.6 L-1.9,1.6 C-4,0.6 -8,-1.4 -12,-1 Z"/></g>
+        </defs>
+                <use href="#st" transform="translate(35.9 198.6) rotate(1.1) scale(0.50)"/>
+        <use href="#st" transform="translate(81.2 185.2) rotate(-13.1) scale(0.85)"/>
+        <use href="#st" transform="translate(99.6 180.3) rotate(-27.1) scale(0.77)"/>
+        <use href="#st" transform="translate(100.2 202.0) rotate(-18.2) scale(0.85)"/>
+        <use href="#st" transform="translate(104.7 155.6) rotate(-23.5) scale(1.17)"/>
+        <use href="#st" transform="translate(140.7 179.5) rotate(3.0) scale(1.03)"/>
+        <use href="#st" transform="translate(94.3 184.3) rotate(-26.9) scale(1.15)"/>
+        <use href="#st" transform="translate(147.2 164.9) rotate(-6.0) scale(0.99)"/>
+        <use href="#st" transform="translate(164.2 166.8) rotate(1.1) scale(0.95)"/>
+        <use href="#st" transform="translate(192.4 184.2) rotate(-20.5) scale(1.19)"/>
+        <use href="#st" transform="translate(194.0 154.2) rotate(-19.6) scale(0.63)"/>
+        <use href="#st" transform="translate(157.2 144.4) rotate(-24.7) scale(0.71)"/>
+        <use href="#st" transform="translate(212.8 137.0) rotate(-3.1) scale(1.19)"/>
+        <use href="#st" transform="translate(186.5 170.6) rotate(-19.8) scale(1.33)"/>
+        <use href="#st" transform="translate(208.9 139.8) rotate(-15.1) scale(0.97)"/>
+        <use href="#st" transform="translate(238.4 124.9) rotate(-20.0) scale(0.99)"/>
+        <use href="#st" transform="translate(224.0 119.2) rotate(-2.2) scale(1.19)"/>
+        <use href="#st" transform="translate(268.2 146.0) rotate(-1.3) scale(0.69)"/>
+        <use href="#st" transform="translate(311.7 124.5) rotate(-14.2) scale(0.72)"/>
+        <use href="#st" transform="translate(276.3 85.5) rotate(-19.9) scale(0.61)" class="lit"/>
+        <use href="#st" transform="translate(290.5 87.8) rotate(-19.6) scale(1.06)"/>
+        <use href="#st" transform="translate(291.4 82.4) rotate(5.8) scale(1.08)"/>
+        <use href="#st" transform="translate(341.3 129.2) rotate(2.8) scale(0.90)"/>
+        <use href="#st" transform="translate(357.3 74.7) rotate(-16.1) scale(1.17)"/>
+        <use href="#st" transform="translate(348.7 134.9) rotate(-16.8) scale(1.49)"/>
+        <use href="#st" transform="translate(383.9 60.3) rotate(-3.3) scale(0.89)"/>
+        <use href="#st" transform="translate(367.5 124.5) rotate(15.2) scale(1.01)"/>
+        <use href="#st" transform="translate(423.7 128.1) rotate(12.1) scale(0.99)"/>
+        <use href="#st" transform="translate(392.8 124.5) rotate(10.1) scale(1.34)"/>
+        <use href="#st" transform="translate(461.2 98.4) rotate(2.0) scale(1.28)"/>
+        <use href="#st" transform="translate(415.3 90.1) rotate(9.4) scale(1.40)"/>
+        <use href="#st" transform="translate(487.9 47.3) rotate(0.2) scale(1.52)"/>
+        <use href="#st" transform="translate(479.9 90.0) rotate(5.5) scale(1.10)"/>
+        <use href="#st" transform="translate(511.1 108.5) rotate(-8.7) scale(0.82)"/>
+        <use href="#st" transform="translate(469.6 101.6) rotate(-10.5) scale(0.82)"/>
+        <use href="#st" transform="translate(496.8 28.1) rotate(-9.4) scale(0.85)"/>
+        <use href="#st" transform="translate(523.4 65.2) rotate(9.6) scale(1.56)"/>
+        <use href="#st" transform="translate(527.9 60.8) rotate(-7.8) scale(1.19)"/>
+        <use href="#st" transform="translate(548.7 25.2) rotate(25.5) scale(1.20)"/>
+        <use href="#st" transform="translate(545.9 105.5) rotate(-0.9) scale(1.58)"/>
+        <use href="#st" transform="translate(578.1 59.2) rotate(25.7) scale(1.19)"/>
+        <use href="#st" transform="translate(587.2 81.8) rotate(29.7) scale(1.57)"/>
+        <use href="#st" transform="translate(639.9 82.3) rotate(11.9) scale(0.87)"/>
+        <use href="#st" transform="translate(604.0 104.5) rotate(26.6) scale(0.84)"/>
+        <use href="#st" transform="translate(634.2 32.9) rotate(31.1) scale(1.00)"/>
+        <use href="#st" transform="translate(639.6 37.1) rotate(29.4) scale(1.19)"/>
+        <use href="#st" transform="translate(632.6 41.5) rotate(2.9) scale(1.50)"/>
+        <use href="#st" transform="translate(657.5 123.1) rotate(34.2) scale(1.56)" class="lit"/>
+        <use href="#st" transform="translate(692.1 79.7) rotate(25.1) scale(0.81)"/>
+        <use href="#st" transform="translate(725.8 105.9) rotate(8.7) scale(1.18)"/>
+        <use href="#st" transform="translate(743.9 92.5) rotate(8.2) scale(1.25)"/>
+        <use href="#st" transform="translate(714.8 118.6) rotate(26.6) scale(1.27)"/>
+        <use href="#st" transform="translate(766.2 107.8) rotate(3.5) scale(1.02)"/>
+        <use href="#st" transform="translate(770.4 70.1) rotate(16.4) scale(0.77)"/>
+        <use href="#st" transform="translate(751.8 130.9) rotate(39.8) scale(0.74)"/>
+        <use href="#st" transform="translate(810.5 88.7) rotate(27.1) scale(1.31)"/>
+        <use href="#st" transform="translate(819.6 122.5) rotate(6.3) scale(0.98)"/>
+        <use href="#st" transform="translate(796.7 83.5) rotate(35.4) scale(1.10)"/>
+        <use href="#st" transform="translate(840.6 142.6) rotate(15.5) scale(1.41)"/>
+        <use href="#st" transform="translate(869.9 139.1) rotate(17.3) scale(1.00)"/>
+        <use href="#st" transform="translate(838.6 110.7) rotate(20.8) scale(0.73)"/>
+        <use href="#st" transform="translate(860.7 154.7) rotate(30.4) scale(0.63)"/>
+        <use href="#st" transform="translate(904.6 174.4) rotate(21.9) scale(0.99)"/>
+        <use href="#st" transform="translate(923.5 187.0) rotate(19.7) scale(1.36)"/>
+        <use href="#st" transform="translate(906.7 190.7) rotate(28.9) scale(1.46)"/>
+        <use href="#st" transform="translate(915.7 161.2) rotate(30.8) scale(0.79)"/>
+        <use href="#st" transform="translate(902.8 146.7) rotate(38.0) scale(1.24)" class="lit"/>
+        <use href="#st" transform="translate(971.0 155.6) rotate(37.6) scale(0.67)"/>
+        <use href="#st" transform="translate(929.3 181.7) rotate(18.2) scale(1.16)"/>
+        <use href="#st" transform="translate(956.7 175.7) rotate(34.3) scale(0.56)"/>
+        <use href="#st" transform="translate(1003.0 166.5) rotate(17.9) scale(0.55)"/>
+        <use href="#st" transform="translate(986.1 174.8) rotate(29.8) scale(0.88)"/>
+        <use href="#st" transform="translate(988.0 173.9) rotate(29.6) scale(1.06)"/>
+        <use href="#st" transform="translate(1024.6 188.0) rotate(18.0) scale(0.85)"/>
+        <use href="#st" transform="translate(1026.7 187.0) rotate(10.8) scale(1.05)"/>
+        <use href="#st" transform="translate(1060.7 233.9) rotate(30.4) scale(1.33)"/>
+        <use href="#st" transform="translate(1065.0 228.4) rotate(24.0) scale(1.22)"/>
+        <use href="#st" transform="translate(1070.9 237.9) rotate(21.4) scale(1.29)"/>
+        <use href="#st" transform="translate(1082.6 227.1) rotate(27.5) scale(0.98)"/>
+        <use href="#st" transform="translate(1129.3 232.3) rotate(15.4) scale(0.66)"/>
+        <use href="#st" transform="translate(1117.1 219.9) rotate(38.1) scale(0.50)"/>
+        <use href="#st" transform="translate(1101.6 235.3) rotate(14.1) scale(0.97)"/>
+        <use href="#st" transform="translate(1152.1 238.7) rotate(16.2) scale(0.61)"/>
+        <use href="#st" transform="translate(1183.2 252.3) rotate(22.6) scale(1.08)"/>
+      </svg>
+    </section>
+  </main>
+
+  <footer class="foot wrap hair-t">
+    <p class="foot-mark" data-lens="center" data-frac=".9">eric.lammertsma.com</p>
+    <p class="ver">v0.2.0</p>
+    <ul class="foot-links">
+      <li><a href="../../references/Eric-Lammertsma-Resume-2026.pdf" download>Resume, PDF</a></li>
+      <li><a href="mailto:e.lammertsma@gmail.com">Email</a></li>
+      <li><a href="https://linkedin.com/in/ericlammertsma">LinkedIn</a></li>
+    </ul>
+  </footer>
+</div>
+
+<div id="caustic" aria-hidden="true"></div>
+<div id="lens" aria-hidden="true">
+  <div class="lens-layer base"></div>
+  <div class="lens-fringe o"><div class="lens-layer"></div></div>
+  <div class="lens-fringe v"><div class="lens-layer"></div></div>
+  <div class="lens-bright"></div>
+  <div class="lens-rim"></div>
+  <div class="lens-spec"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var d = document, root = d.documentElement, win = window;
+  var lens = d.getElementById('lens'), caustic = d.getElementById('caustic'), page = d.getElementById('page');
+  if (!lens || !caustic || !page) return;
+  if (!('inert' in HTMLElement.prototype) || !win.CSS || !CSS.supports('clip-path', 'circle(50%)') || !CSS.supports('mix-blend-mode', 'screen')) return;
+
+  var reduce = win.matchMedia('(prefers-reduced-motion: reduce)');
+  var hoverable = win.matchMedia('(hover: hover) and (pointer: fine)');
+  var cs = getComputedStyle(root);
+  function num(name, fallback) { var v = parseFloat(cs.getPropertyValue(name)); return isNaN(v) ? fallback : v; }
+  var MAG = num('--lens-mag', 1.35), MAG_HOVER = num('--lens-mag-hover', 1.5);
+  var FRINGE = num('--fringe', 4), FRINGE_MOVING = num('--fringe-moving', 7);
+  // damped spring: ~0.72 damping ratio, settles in roughly 400 ms with a slight overshoot
+  var SPRING_K = 196, SPRING_C = 20.2;
+
+  // --- live clones of the page inside the glass -------------------------------------------
+  function makeClone() {
+    var c = page.cloneNode(true);
+    c.removeAttribute('id');
+    var ids = c.querySelectorAll('[id]');
+    for (var i = 0; i < ids.length; i++) ids[i].removeAttribute('id');
+    // one h1, one main, one header, one nav and one footer per document: the clone is decoration
+    var swaps = c.querySelectorAll('h1,h2,h3,main,header,footer,nav,section,article');
+    for (var j = 0; j < swaps.length; j++) {
+      var el = swaps[j], div = d.createElement('div');
+      for (var a = 0; a < el.attributes.length; a++) div.setAttribute(el.attributes[a].name, el.attributes[a].value);
+      div.removeAttribute('aria-labelledby'); div.removeAttribute('aria-label'); div.removeAttribute('role');
+      while (el.firstChild) div.appendChild(el.firstChild);
+      el.parentNode.replaceChild(div, el);
+    }
+    var imgs = c.querySelectorAll('img');
+    for (var k = 0; k < imgs.length; k++) imgs[k].setAttribute('alt', '');
+    c.className = 'lens-clone';
+    c.setAttribute('aria-hidden', 'true');
+    c.setAttribute('inert', '');
+    return c;
+  }
+  var layers = lens.querySelectorAll('.lens-layer');
+  for (var L = 0; L < layers.length; L++) layers[L].appendChild(makeClone());
+  var base = layers[0], fringeO = layers[1], fringeV = layers[2];
+
+  root.classList.add('js-lens');
+
+  // --- geometry --------------------------------------------------------------------------
+  var R = 100, vw = 0, vh = 0, maxScroll = 0, mobile = false, anchors = [], causticW = 0, causticH = 0;
+  var pos = { x: 0, y: 0 }, vel = { x: 0, y: 0 };
+  var scale = MAG, scaleT = MAG, fringe = FRINGE;
+  var pointer = null, touch = null, raf = 0, last = 0, dirty = true, started = false;
+
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+  function buildAnchors() {
+    var sy = win.pageYOffset, list = [];
+    var els = page.querySelectorAll('[data-lens]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], kind = el.getAttribute('data-lens');
+      var frac = parseFloat(el.getAttribute('data-frac') || '0.5');
+      // data-fx / data-fy pick the rest point inside the target box (fractions, default centre)
+      var fx = parseFloat(el.getAttribute('data-fx') || '0.5'), fy = parseFloat(el.getAttribute('data-fy') || '0.5');
+      var r;
+      if (kind === 'row') {
+        // a ledger row: the glass rests on the company name and the start of the summary
+        var co = el.querySelector('.co'), oc = el.querySelector('.outcome');
+        var a1 = (co || el).getBoundingClientRect(), a2 = (oc || co || el).getBoundingClientRect();
+        var l = Math.min(a1.left, a2.left), t = Math.min(a1.top, a2.top);
+        var rt = Math.max(a1.right, a2.right), bt = Math.max(a1.bottom, a2.bottom);
+        r = { left: l, top: t, width: rt - l, height: bt - t };
+      } else {
+        r = el.getBoundingClientRect();
+      }
+      if (!r.width && !r.height) continue;
+      var cxDoc = r.left + r.width * fx, cyDoc = r.top + r.height * fy + sy;
+      if (kind === 'row' && !mobile) {
+        // the visible field is R / magnification wide: start it just left of the company name
+        cxDoc = r.left + (R / MAG) * 0.92;
+        cyDoc = r.top + sy + Math.min(r.height / 2, (R / MAG) * 0.6);
+      }
+      var key, x, y;
+      if (kind === 'hero') {
+        key = 0;
+        // keep the whole magnified E inside the glass: on a phone the disc may overhang the left edge a little
+        x = mobile ? Math.max(cxDoc + R * 0.45, R * 0.85) : Math.max(cxDoc + R * 0.3, R + 8);
+        y = Math.max(cyDoc + R * 0.3, R + 4);
+      } else {
+        key = clamp(cyDoc - frac * vh, 0, maxScroll);
+        x = cxDoc; y = cyDoc - key;
+        if (mobile) x = vw - R * 0.72; // at rest the small lens sits lower right
+        x = clamp(x, R * 0.62, vw - R * 0.62);
+        y = clamp(y, R * 0.62, vh - R * 0.62);
+      }
+      list.push({ key: key, x: x, y: y });
+    }
+    list.sort(function (a, b) { return a.key - b.key; });
+    anchors = list;
+  }
+
+  function measure() {
+    vw = root.clientWidth; vh = win.innerHeight;
+    mobile = vw < 900;
+    lens.style.setProperty('--page-w', vw + 'px');
+    R = lens.offsetWidth / 2;
+    causticW = caustic.offsetWidth; causticH = caustic.offsetHeight;
+    maxScroll = Math.max(0, root.scrollHeight - vh);
+    buildAnchors();
+    dirty = true;
+  }
+
+  function pathTarget(sy) {
+    var a = anchors;
+    if (!a.length) return { x: vw - R, y: vh / 2 };
+    if (sy <= a[0].key) return a[0];
+    for (var i = 0; i < a.length - 1; i++) {
+      var p = a[i], q = a[i + 1];
+      if (sy <= q.key) {
+        var t = q.key === p.key ? 1 : (sy - p.key) / (q.key - p.key);
+        t = t * t * (3 - 2 * t);
+        return { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t };
+      }
+    }
+    return a[a.length - 1];
+  }
+
+  function target(sy) {
+    var tg = pathTarget(sy), tx = tg.x, ty = tg.y;
+    if (touch) {
+      tx = touch.x; ty = touch.y - R * 0.55;
+    } else if (pointer && !mobile) {
+      var nx = (pointer.x - tx) * 0.12, ny = (pointer.y - ty) * 0.12;
+      var m = Math.sqrt(nx * nx + ny * ny), lim = R * 0.4;
+      if (m > lim) { nx *= lim / m; ny *= lim / m; }
+      tx += nx; ty += ny;
+    }
+    return { x: clamp(tx, R * 0.5, vw - R * 0.5), y: clamp(ty, R * 0.5, vh - R * 0.5) };
+  }
+
+  function render(sy, lensDoc) {
+    var cx = pos.x, cy = pos.y;
+    var s = scale, f = fringe;
+    // document point (cx, cy + sy) must land on the lens centre, magnified about it
+    var Tx = R - cx, Ty = lensDoc ? R - cy : R - cy - sy;
+    var X = R + s * (Tx - R), Y = R + s * (Ty - R);
+    lens.style.transform = 'translate3d(' + (cx - R) + 'px,' + (cy - R) + 'px,0)';
+    base.style.transform = 'translate(' + X + 'px,' + Y + 'px) scale(' + s + ')';
+    fringeO.style.transform = 'translate(' + (X - f) + 'px,' + (Y + f) + 'px) scale(' + s + ')';
+    fringeV.style.transform = 'translate(' + (X + f) + 'px,' + (Y - f) + 'px) scale(' + s + ')';
+    var ox = -R * 0.55 + vel.x * 0.03, oy = R * 0.8 + vel.y * 0.03;
+    var rot = -24 + clamp(vel.x * 0.006, -8, 8);
+    caustic.style.transform = 'translate3d(' + (cx + ox - causticW / 2) + 'px,' + (cy + oy - causticH / 2) + 'px,0) rotate(' + rot + 'deg)';
+  }
+
+  // --- reduced motion: the lens is fixed over the hero, nothing moves --------------------
+  if (reduce.matches) {
+    root.classList.add('lens-static');
+    function staticLens() {
+      measure();
+      var a = anchors[0] || { x: vw - R, y: vh / 2 };
+      pos.x = a.x; pos.y = a.y; vel.x = 0; vel.y = 0;
+      render(0, true);
+    }
+    staticLens();
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(staticLens);
+    win.addEventListener('load', staticLens);
+    var rsT = 0;
+    win.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(staticLens, 120); });
+    return;
+  }
+
+  root.classList.add('lens-live');
+
+  // --- the loop: runs only while something is changing ----------------------------------
+  var lastScroll = -1;
+  function frame(now) {
+    raf = 0;
+    var dt = Math.min(0.034, (now - last) / 1000) || 0.016;
+    last = now;
+    var sy = win.pageYOffset;
+    var tg = target(sy);
+    if (!started) { started = true; pos.x = tg.x; pos.y = tg.y; }
+    vel.x += ((tg.x - pos.x) * SPRING_K - vel.x * SPRING_C) * dt;
+    vel.y += ((tg.y - pos.y) * SPRING_K - vel.y * SPRING_C) * dt;
+    pos.x += vel.x * dt; pos.y += vel.y * dt;
+    scale += (scaleT - scale) * (1 - Math.exp(-dt / 0.06));
+    var speed = Math.sqrt(vel.x * vel.x + vel.y * vel.y);
+    var fringeT = FRINGE + (FRINGE_MOVING - FRINGE) * Math.min(1, speed / 900);
+    fringe += (fringeT - fringe) * (1 - Math.exp(-dt / 0.12));
+    var moving = Math.abs(tg.x - pos.x) > 0.05 || Math.abs(tg.y - pos.y) > 0.05 || speed > 0.5 ||
+      Math.abs(scaleT - scale) > 0.001 || Math.abs(fringeT - fringe) > 0.02;
+    if (!moving) { pos.x = tg.x; pos.y = tg.y; vel.x = 0; vel.y = 0; scale = scaleT; fringe = fringeT; }
+    render(sy, false);
+    lastScroll = sy; dirty = false;
+    if (moving) raf = win.requestAnimationFrame(frame);
+  }
+  function wake() {
+    if (raf || d.hidden) return;
+    last = performance.now();
+    raf = win.requestAnimationFrame(frame);
+  }
+
+  measure(); wake();
+  if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { measure(); wake(); });
+  win.addEventListener('load', function () { measure(); wake(); });
+
+  win.addEventListener('scroll', function () { if (win.pageYOffset !== lastScroll) { dirty = true; wake(); } }, { passive: true });
+  var rsT = 0;
+  win.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(function () { measure(); wake(); }, 120); });
+  if ('ResizeObserver' in win) {
+    var roT = 0;
+    new ResizeObserver(function () { clearTimeout(roT); roT = setTimeout(function () { measure(); wake(); }, 60); }).observe(page);
+  }
+  d.addEventListener('visibilitychange', function () {
+    if (d.hidden) { if (raf) { win.cancelAnimationFrame(raf); raf = 0; } }
+    else { dirty = true; wake(); }
+  });
+
+  // pointer nudges the glass; a finger carries it
+  win.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') { if (touch) { touch.x = e.clientX; touch.y = e.clientY; wake(); } return; }
+    pointer = { x: e.clientX, y: e.clientY }; wake();
+  }, { passive: true });
+  win.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch') { touch = { x: e.clientX, y: e.clientY }; wake(); }
+  }, { passive: true });
+  function endTouch(e) { if (e.pointerType === 'touch') { touch = null; wake(); } }
+  win.addEventListener('pointerup', endTouch, { passive: true });
+  win.addEventListener('pointercancel', endTouch, { passive: true });
+  d.addEventListener('mouseleave', function () { pointer = null; wake(); });
+
+  // hovering a ledger row thickens the glass
+  if (hoverable.matches) {
+    var rows = page.querySelectorAll('.row');
+    for (var r = 0; r < rows.length; r++) {
+      rows[r].addEventListener('mouseenter', function () { scaleT = MAG_HOVER; wake(); });
+      rows[r].addEventListener('mouseleave', function () { scaleT = MAG; wake(); });
+    }
+  }
+})();
+</script>
+</body>
+</html>

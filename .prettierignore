@@ -3,3 +3,4 @@ dist/
 .firebase/
 node_modules/
 package-lock.json
+design/
