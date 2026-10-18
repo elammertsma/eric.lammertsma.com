@@ -7,7 +7,7 @@ import { createMoon, drawMoon, placeMoon } from '@/scripts/dusk/moon';
 import { createNight } from '@/scripts/dusk/night';
 import { drawReeds } from '@/scripts/dusk/reeds';
 import { createTwinkle } from '@/scripts/dusk/twinkle';
-import { cssNum, cssText, find, smooth } from '@/scripts/dusk/util';
+import { clamp, cssNum, cssText, find } from '@/scripts/dusk/util';
 
 /**
  * Wires the whole evening: the sun and clock, the horizon that glides with the scroll, the flock,
@@ -90,33 +90,36 @@ export function initDusk(): void {
   const litColor = cssText('--color-lit', '#ffa640');
   const glow = cssText('--c-bloom', 'rgba(255,166,64,.6)');
 
-  // the constellation draws in as the night arrives: once the moment turns and the chart fades in, the line draws from
-  // the first week to the last over DRAW_MS and each star lights as the line reaches it. Scrolling back before the night
-  // clears it, so it draws again on the way down. (Not scroll-driven alone: the night's stop sits so close to where the
-  // moment turns, 82px at 1440x900 and 37px on a phone, that a scroll-driven draw would be over before the chart was
-  // visible.) The scroll helps, though: past the night's stop the line is also drawn by the scroll, whole DRAW_LAND land
-  // heights later, so a reader who keeps scrolling has the whole chart well before the horizon moves on, while one who
-  // arrives by the nav (which lands at the stop) or pauses to watch sees the timed draw. Whichever is further ahead
-  // shows; the draw never runs back. Reduced motion: drawn whole from the night on.
-  const DRAW_MS = 1800;
+  // the constellation draws in as the night arrives: once the moment turns and the chart fades in, it plays over
+  // night.duration (the stars one by one, the line, then the axis and labels; night.ts). Scrolling back before the night
+  // clears it, so it plays again on the way down. (Not scroll-driven alone: the night's stop sits so close to where the
+  // moment turns, 82px at 1440x900 and 37px on a phone, that a scroll-driven play would be over before the chart was
+  // visible.) The scroll helps, though: past the night's stop the play is also driven by the scroll, whole within
+  // DRAW_LAND land heights, or half the way to where the horizon starts gliding on if that comes sooner (a tall
+  // screen, where the night's text leaves little room), so a reader who keeps scrolling has the whole chart before the
+  // horizon moves on, while one who arrives by the nav (which lands at the stop) or pauses to watch sees the timed
+  // play. Whichever is further ahead shows; it never runs back. Reduced motion: drawn whole from the night on, with no
+  // twinkles.
   const DRAW_LAND = 0.3;
   let drawRaf = 0;
   let drawStart = 0;
   let drawn = false;
   let drawP = 0;
-  function drawMore(p: number): void {
+  function drawMore(p: number, spark = true): void {
     if (p <= drawP) return;
     drawP = p;
-    night.drawTo(p);
+    night.drawTo(p, spark);
   }
-  // how far the scroll has drawn the line: the night's stop is where its rule sits --stop-pad under the night horizon
+  // how far the scroll has played it: the night's stop is where its rule sits --stop-pad under the night horizon. Linear,
+  // like the timed play: the phases ease themselves
   function scrollDraw(): number {
     const stop = (layout.tops[4] ?? 0) + layout.hz0 - ev.horizonFor(4) - cssNum('--stop-pad', 72);
-    return smooth(layout.sy, stop, stop + layout.landH0 * DRAW_LAND);
+    const span = Math.min(layout.landH0 * DRAW_LAND, (ev.restEnd(4) - stop) / 2);
+    return clamp((layout.sy - stop) / Math.max(1, span), 0, 1);
   }
   function drawFrame(now: number): void {
     drawRaf = 0;
-    const p = smooth(now - drawStart, 0, DRAW_MS);
+    const p = clamp((now - drawStart) / night.duration, 0, 1);
     drawMore(p);
     if (p < 1) drawRaf = requestAnimationFrame(drawFrame);
   }
@@ -125,7 +128,7 @@ export function initDusk(): void {
       if (!drawn) {
         drawn = true;
         if (rm.matches) {
-          drawMore(1);
+          drawMore(1, false);
           return;
         }
         drawStart = performance.now();
@@ -354,7 +357,7 @@ export function initNight(): void {
     const nightLayout = { width: W, hz4: horizonAt(4, H, mobile), mobile };
     night.chart(nightLayout);
     night.field(nightLayout);
-    night.drawTo(1);
+    night.drawTo(1, false);
     placeMoon(sky, 1, W, horizonAt(5, H, mobile));
     drawMoon(sky);
   };

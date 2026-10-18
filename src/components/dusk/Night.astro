@@ -48,12 +48,4 @@ import Rule from './Rule.astro';
   #night .bul {
     margin-top: 18px;
   }
-  /* on a tall screen the land holds the whole text, and the night's rest (the chart in full view, --hold-4) would scroll
-     it away over bare slate: the text holds under the horizon through the rest instead, like the hero */
-  @media (min-width: 768px) and (min-height: 1400px) {
-    #night .night-body {
-      position: sticky;
-      top: calc(var(--horizon) + var(--stop-pad));
-    }
-  }
 </style>

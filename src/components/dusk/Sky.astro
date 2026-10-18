@@ -555,6 +555,48 @@ import Finale from './Finale.astro';
   .stars .st {
     fill: var(--color-star);
   }
+  /* a star's twinkle as it appears in the draw-in: the night sky's plus (twinkle.ts) in the warm star colour, quicker.
+     Hidden at rest; the script turns its host to a random angle and adds .on as the star lights, which plays it once:
+     from half size and clear to full size at 70% and back, a quarter turn clockwise the whole way. */
+  .stars .spark {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .stars .spark rect {
+    fill: url(#spark-bar);
+  }
+  .stars #spark-bar stop {
+    stop-color: var(--color-star-2);
+    stop-opacity: 0;
+  }
+  .stars #spark-bar stop:nth-child(2) {
+    stop-opacity: 1;
+  }
+  .stars .on > .spark {
+    animation:
+      chart-spark var(--dur-spark) ease-in-out,
+      chart-spark-turn var(--dur-spark) linear;
+  }
+  @keyframes chart-spark {
+    0%,
+    100% {
+      opacity: 0;
+      scale: 0.5;
+    }
+    50% {
+      opacity: 0.7;
+      scale: 1;
+    }
+  }
+  @keyframes chart-spark-turn {
+    from {
+      rotate: 0deg;
+    }
+    to {
+      rotate: 90deg;
+    }
+  }
   .stars text {
     font-family: var(--font-mono);
     font-size: var(--fs-chart);
@@ -581,6 +623,9 @@ import Finale from './Finale.astro';
     .stars,
     .stars .hov {
       transition: none;
+    }
+    .stars .sparks {
+      display: none;
     }
   }
   /* the chart's title and subtitle, one block at the top left of the chart box: the title in the text face, white; the
