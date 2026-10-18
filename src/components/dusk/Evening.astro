@@ -32,7 +32,8 @@
     --axis: rgb(153 161 175 / 0.3); /* the chart's x-axis: the mono ink at 30% */
 
     /* type (the families are Tailwind theme tokens in src/styles/global.css) */
-    --fs-name: clamp(72px, 11vw, 168px);
+    /* the name is about 7.2em wide on one line, so its ceiling keeps it inside the content's cap */
+    --fs-name: clamp(72px, 11vw, min(168px, var(--content-max) / 7.2));
     --fs-title: clamp(40px, 3.4vw, 56px);
     --fs-sub: 26px;
     --fs-body: 17px;
@@ -65,6 +66,15 @@
     --horizon-0: var(--hz-0); /* fixed: sets the document's rhythm, so its height never changes */
     --horizon: var(--hz-0); /* live: set from JS as the evening moves */
     --margin: 72px;
+    /* the land's text is one block that starts at --margin and stops at --content-max, so the right-hand notes (the
+       rules' annotations, the dates and places, the figures, the footer's links) stay a short look from the text they
+       belong to on a wide screen; past the cap the land beyond is left open. The cap is as narrow as two things allow:
+       the name at its full size (about 1,210px) and the panel's thirds, where the widest numeral needs about 360px and
+       the next one must stay clearly further off than the numeral's own glyphs are apart. --margin-end is the right
+       margin that does it: --margin until the screen is wider than the cap, then the rest. Its percentage is of the
+       full-width box it pads (a moment, the footer), so it is only used there */
+    --content-max: 1232px;
+    --margin-end: max(var(--margin), 100% - var(--margin) - var(--content-max));
     --panel-pad: 56px;
     --panel-pad-top: 56px;
     --panel-gap: 24px;
@@ -390,7 +400,7 @@
     padding-top: var(--horizon-0);
   }
   .moment {
-    padding: 0 var(--margin) var(--gap-moment);
+    padding: 0 var(--margin-end) var(--gap-moment) var(--margin);
   }
   /* each moment stops with its eyebrow a little under its own horizon */
   #dusk {
