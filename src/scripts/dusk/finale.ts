@@ -1,6 +1,6 @@
 import type { Layout, Presence } from '@/scripts/dusk/evening';
 import type { Moon } from '@/scripts/dusk/moon';
-import { cssNum } from '@/scripts/dusk/util';
+import { cssNum, find } from '@/scripts/dusk/util';
 
 export interface FinaleDeps {
   /** `.sky`: holds `.luna`, the moon's box the figures ride in, and the moon's custom properties */
@@ -20,29 +20,28 @@ export interface Finale {
   sync(): void;
 }
 
-/** The first element under `root` matching `selector` when it is a `type`, else null. */
-function find<T extends Element>(root: Element, selector: string, type: new () => T): T | null {
-  const el = root.querySelector(selector);
-  return el instanceof type ? el : null;
-}
-
 /** The moon's rise, 0 to 1, that the rocket waits for. */
 const UP_MIN = 0.6;
 /** The beat between the moon being up and the cue. */
 const BEAT_MS = 700;
-/** The flight is over this long after the cue (the path is redrawn while the moon still moves before then). */
-const FLIGHT_MS = 6000;
+/** The flight's keyframes in Finale.astro: the path is redrawn until this animation has ended. */
+const FLY = 'finale-fly';
+
+/** Whether the browser can fly the rocket along a motion path; without one it is shown already landed. */
+const canFly = (): boolean =>
+  typeof CSS !== 'undefined' && CSS.supports('offset-path', 'path("M0 0")');
 
 /**
  * The flight path in the moon's box's pixels: from the centre of a rocket standing on the horizon
  * behind the reeds at --pad-x-frac of the width, straight up, over in one arc and straight down
- * onto the top of the disc (one cubic, its tangents vertical at both ends). The moon's centre and
- * height are read back from the properties placeMoon sets.
+ * onto the top of the disc (one cubic, its tangents vertical at both ends). The moon's height is
+ * read back from the property placeMoon sets; its x is the share of the width placeMoon uses, not
+ * --luna-cx, which parks the moon off screen while it is down.
  */
 function flightPath(sky: HTMLElement, W: number): string {
   const d = cssNum('--luna-d', 96);
   const r = d / 2;
-  const cx = parseFloat(sky.style.getPropertyValue('--luna-cx')) || 0;
+  const cx = Math.round(W * cssNum('--luna-x-frac', 0.68));
   const by = parseFloat(sky.style.getPropertyValue('--luna-by')) || 0;
   // the nozzle sits this far under the rocket's centre, which is what rides the path
   const hc = d * cssNum('--rocket-s', 0.2) * 0.35;
@@ -62,8 +61,8 @@ function flightPath(sky: HTMLElement, W: number): string {
  * load. Under reduced motion the stylesheet shows the landed still and nothing is cued.
  */
 export function createFinale(deps: FinaleDeps): Finale | null {
-  const luna = find(deps.sky, '.luna', HTMLElement);
-  const rocket = find(deps.sky, '.luna .rocket', SVGSVGElement);
+  const luna = find('.luna', HTMLElement, deps.sky);
+  const rocket = find('.luna .rocket', SVGSVGElement, deps.sky);
   const trails = [...deps.sky.querySelectorAll('.luna .trail path')];
   if (!luna || !rocket || !trails.length) return null;
   return finaleOn(luna, rocket, trails, deps);
@@ -77,10 +76,17 @@ function finaleOn(
 ): Finale {
   let beat = 0;
   let launched = false;
-  let cuedAt = 0;
+  // from the cue until the flight's animation has ended (a held flight pauses, so its own clock is the one to go by)
+  let flying = false;
 
   const inView = (): boolean => layout.moment === 5 && presence.onscreen && !presence.hidden;
   const ready = (): boolean => inView() && moon.up() >= UP_MIN;
+
+  function flightOver(e: AnimationEvent): void {
+    if (e.animationName === FLY) flying = false;
+  }
+  rocket.addEventListener('animationend', flightOver);
+  rocket.addEventListener('animationcancel', flightOver);
 
   function cancelBeat(): void {
     if (beat) {
@@ -97,7 +103,11 @@ function finaleOn(
 
   function launch(): void {
     launched = true;
-    cuedAt = performance.now();
+    if (!canFly()) {
+      luna.dataset.finale = 'landed';
+      return;
+    }
+    flying = true;
     layPath();
     luna.dataset.finale = 'go';
   }
@@ -124,9 +134,11 @@ function finaleOn(
     }
     // motion came back after a spell of reduced motion: the rocket is already there
     if (!luna.dataset.finale) luna.dataset.finale = 'landed';
-    // the moon may still be rising under a rocket in flight: keep the pad on the land
-    if (luna.dataset.finale === 'go' && performance.now() - cuedAt < FLIGHT_MS) layPath();
-    luna.classList.toggle('hold', !inView());
+    const shown = inView();
+    // the moon may still be rising under a rocket in flight: keep the pad on the land. Only while the moonrise is in
+    // view, where the moon is placed for it; away from it the hold keeps the flight where it was, on the path it had.
+    if (shown && flying && luna.dataset.finale === 'go') layPath();
+    luna.classList.toggle('hold', !shown);
   }
 
   return { sync };
@@ -137,7 +149,7 @@ function finaleOn(
  * Under reduced motion nothing is cued; the stylesheet shows them standing.
  */
 export function landFinale(sky: HTMLElement, rm: MediaQueryList): void {
-  const luna = find(sky, '.luna', HTMLElement);
+  const luna = find('.luna', HTMLElement, sky);
   if (!luna) return;
   if (rm.matches) delete luna.dataset.finale;
   else luna.dataset.finale = 'landed';

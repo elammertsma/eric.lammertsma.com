@@ -6,13 +6,7 @@ import { createMoon, drawMoon, placeMoon } from '@/scripts/dusk/moon';
 import { createNight } from '@/scripts/dusk/night';
 import { drawReeds } from '@/scripts/dusk/reeds';
 import { createTwinkle } from '@/scripts/dusk/twinkle';
-import { cssText, smooth } from '@/scripts/dusk/util';
-
-/** The first element matching `selector` when it is a `type`, else null. */
-function find<T extends Element>(selector: string, type: new () => T): T | null {
-  const el = document.querySelector(selector);
-  return el instanceof type ? el : null;
-}
+import { cssText, find, smooth } from '@/scripts/dusk/util';
 
 /**
  * Wires the whole evening: the sun and clock, the horizon that glides with the scroll, the flock,
