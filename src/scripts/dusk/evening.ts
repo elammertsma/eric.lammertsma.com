@@ -91,6 +91,8 @@ export interface Evening {
   /** the horizon of moment `m` in pixels, from `--hz-<m>` */
   horizonFor(m: number): number;
   measure(): void;
+  /** where, in scroll pixels, the horizon begins to glide from moment `m`'s to the next (Infinity for the last) */
+  restEnd(m: number): number;
   /** --sun, the clock, the active moment, the nav's aria-current and the live horizon, from the scroll position */
   evening(): void;
 }
@@ -109,9 +111,15 @@ const FLIP = 0.45;
 /** The horizon glides from one moment's to the next over this much land height of scroll, ending at the flip. */
 const GLIDE = 0.9;
 /**
+ * The shortest glide, as a share of the horizon's travel: a smoothstep's steepest slope is 1.5 times its mean, so over
+ * 0.75 of the travel the horizon never moves more than twice as fast as the scroll, which reads as a glide, not a jump.
+ */
+const GLIDE_MIN = 0.75;
+/**
  * A moment's rest, in land heights of scroll after its flip, before the glide to the next may begin: `--hold-<m>`,
  * 0 when unset. The night has one, so the constellation stays in full view for a stretch of scroll once it has
- * drawn in; its section is sized in CSS so the scroll distance exists (#night's min-height in Evening.astro).
+ * drawn in. Its section keeps its natural height, so where the rest and a full glide do not fit (a large or tall
+ * screen, whose land is tall beside the night's text) the glide shortens, down to GLIDE_MIN, and past that the rest.
  */
 function holdAt(m: number): number {
   return Math.max(0, cssNum(`--hold-${m}`, 0));
@@ -143,27 +151,35 @@ export function createEvening(deps: EveningDeps): Evening {
     return moment;
   }
 
-  // each moment's rest after its flip, read with the layout
-  let holds: number[] = [];
+  // where each glide into moment i begins, read with the layout: GLIDE land heights before its flip, or later when the
+  // moment before rests longer, but never later than GLIDE_MIN of the horizon's travel before the flip
+  let starts: number[] = [];
+  function glideStarts(): number[] {
+    return L.tops.map((top, i) => {
+      if (i === 0) return -Infinity;
+      const flip = top - L.landH0 * FLIP;
+      const rest = (L.tops[i - 1] ?? 0) - L.landH0 * FLIP + L.landH0 * holdAt(i - 1);
+      const shortest = GLIDE_MIN * Math.abs(horizonFor(i) - horizonFor(i - 1));
+      return Math.min(Math.max(flip - L.landH0 * GLIDE, rest), flip - shortest);
+    });
+  }
 
-  // the live horizon: a continuous value, blended between consecutive moments' horizons with a smoothstep over the
-  // 0.9 land heights of scroll before each flip, so the sky glides rather than steps. A moment with a hold keeps its
-  // horizon for that much scroll after its flip first: the glide to the next begins no earlier, and ends at the next
-  // flip as always (so it shortens only if the section is shorter than the hold and the glide together, which the CSS
-  // prevents). Reduced motion keeps the step.
+  // the live horizon: a continuous value, blended between consecutive moments' horizons with a smoothstep from each
+  // glide's start to the flip, so the sky glides rather than steps. Reduced motion keeps the step.
   function horizonAtScroll(sy: number, moment: number): number {
     if (rm.matches) return horizonFor(moment);
     let hz = horizonFor(0);
     for (let i = 1; i < L.tops.length; i++) {
       const flip = (L.tops[i] ?? 0) - L.landH0 * FLIP;
-      const rest = (L.tops[i - 1] ?? 0) - L.landH0 * FLIP + L.landH0 * (holds[i - 1] ?? 0);
-      const start = Math.max(flip - L.landH0 * GLIDE, rest);
+      const start = starts[i] ?? flip;
       const t = smooth(sy, start, Math.max(start + 1, flip));
       if (t <= 0) break;
       hz += (horizonFor(i) - hz) * t;
     }
     return Math.round(hz);
   }
+
+  const restEnd = (m: number): number => starts[m + 1] ?? Infinity;
 
   function setHorizon(px: number): void {
     if (px === L.hz) return;
@@ -188,7 +204,7 @@ export function createEvening(deps: EveningDeps): Evening {
     L.tops = sections.map((s) =>
       Math.round((s.querySelector('.rule') ?? s).getBoundingClientRect().top + sy0 - L.hz0),
     );
-    holds = sections.map((_, i) => holdAt(i));
+    starts = glideStarts();
     L.docEnd = Math.max(1, root.scrollHeight - L.H);
     L.nightTop = Math.max(1, L.tops[4] ?? 0);
     root.style.setProperty('--night-y', `${L.nightTop}px`);
@@ -242,5 +258,5 @@ export function createEvening(deps: EveningDeps): Evening {
     setHorizon(horizonAtScroll(L.sy, moment));
   }
 
-  return { horizonFor, measure, evening };
+  return { horizonFor, measure, restEnd, evening };
 }
