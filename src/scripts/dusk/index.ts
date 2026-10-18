@@ -5,7 +5,7 @@ import { createMoon, drawMoon, placeMoon } from '@/scripts/dusk/moon';
 import { createNight } from '@/scripts/dusk/night';
 import { drawReeds } from '@/scripts/dusk/reeds';
 import { createTwinkle } from '@/scripts/dusk/twinkle';
-import { cssText, smooth } from '@/scripts/dusk/util';
+import { cssNum, cssText, smooth } from '@/scripts/dusk/util';
 
 /** The first element matching `selector` when it is a `type`, else null. */
 function find<T extends Element>(selector: string, type: new () => T): T | null {
@@ -90,31 +90,49 @@ export function initDusk(): void {
 
   // the constellation draws in as the night arrives: once the moment turns and the chart fades in, the line draws from
   // the first week to the last over DRAW_MS and each star lights as the line reaches it. Scrolling back before the night
-  // clears it, so it draws again on the way down. (Not scroll-driven: the night's stop sits so close to where the moment
-  // turns, 82px at 1440x900 and 37px on a phone, that a scroll-driven draw would be over before the chart was visible.)
-  // Reduced motion: drawn whole from the night on.
+  // clears it, so it draws again on the way down. (Not scroll-driven alone: the night's stop sits so close to where the
+  // moment turns, 82px at 1440x900 and 37px on a phone, that a scroll-driven draw would be over before the chart was
+  // visible.) The scroll helps, though: past the night's stop the line is also drawn by the scroll, whole DRAW_LAND land
+  // heights later, so a reader who keeps scrolling has the whole chart well before the horizon moves on, while one who
+  // arrives by the nav (which lands at the stop) or pauses to watch sees the timed draw. Whichever is further ahead
+  // shows; the draw never runs back. Reduced motion: drawn whole from the night on.
   const DRAW_MS = 1800;
+  const DRAW_LAND = 0.3;
   let drawRaf = 0;
   let drawStart = 0;
   let drawn = false;
+  let drawP = 0;
+  function drawMore(p: number): void {
+    if (p <= drawP) return;
+    drawP = p;
+    night.drawTo(p);
+  }
+  // how far the scroll has drawn the line: the night's stop is where its rule sits --stop-pad under the night horizon
+  function scrollDraw(): number {
+    const stop = (layout.tops[4] ?? 0) + layout.hz0 - ev.horizonFor(4) - cssNum('--stop-pad', 72);
+    return smooth(layout.sy, stop, stop + layout.landH0 * DRAW_LAND);
+  }
   function drawFrame(now: number): void {
     drawRaf = 0;
     const p = smooth(now - drawStart, 0, DRAW_MS);
-    night.drawTo(p);
+    drawMore(p);
     if (p < 1) drawRaf = requestAnimationFrame(drawFrame);
   }
   function drawNight(): void {
     if (layout.moment >= 4) {
-      if (drawn) return;
-      drawn = true;
-      if (rm.matches) {
-        night.drawTo(1);
-        return;
+      if (!drawn) {
+        drawn = true;
+        if (rm.matches) {
+          drawMore(1);
+          return;
+        }
+        drawStart = performance.now();
+        if (!drawRaf) drawRaf = requestAnimationFrame(drawFrame);
       }
-      drawStart = performance.now();
-      if (!drawRaf) drawRaf = requestAnimationFrame(drawFrame);
+      if (!rm.matches) drawMore(scrollDraw());
     } else if (drawn) {
       drawn = false;
+      drawP = 0;
       if (drawRaf) {
         cancelAnimationFrame(drawRaf);
         drawRaf = 0;
@@ -195,24 +213,35 @@ export function initDusk(): void {
   window.addEventListener('resize', onResize, { passive: true });
   // the falcon: the pointer wherever it is; a finger where it taps or drags, for a moment. The canvas takes no events,
   // so the window is listened to, passively, and scrolling is left alone. A touch ending leaves the page too, so only
-  // a mouse leaving takes the falcon away.
+  // a mouse leaving takes the falcon away. The same events reach the constellation while the night is up: a pointer
+  // near a star shows its labels, a tap shows them for a moment.
   window.addEventListener(
     'pointermove',
     (e) => {
       if (e.pointerType === 'touch') flock.tap(e.clientX, e.clientY);
-      else flock.pointer(e.clientX, e.clientY);
+      else {
+        flock.pointer(e.clientX, e.clientY);
+        if (layout.moment === 4) night.hover(e.clientX, e.clientY);
+        else night.leave();
+      }
     },
     { passive: true },
   );
   window.addEventListener(
     'pointerdown',
     (e) => {
-      if (e.pointerType === 'touch') flock.tap(e.clientX, e.clientY);
+      if (e.pointerType === 'touch') {
+        flock.tap(e.clientX, e.clientY);
+        if (layout.moment === 4) night.tap(e.clientX, e.clientY);
+      }
     },
     { passive: true },
   );
   document.documentElement.addEventListener('pointerleave', (e) => {
-    if (e.pointerType !== 'touch') flock.pointerLeft();
+    if (e.pointerType !== 'touch') {
+      flock.pointerLeft();
+      night.leave();
+    }
   });
   document.addEventListener('visibilitychange', () => {
     presence.hidden = document.hidden;

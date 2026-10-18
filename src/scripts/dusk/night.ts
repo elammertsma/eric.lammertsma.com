@@ -25,6 +25,12 @@ export interface Night {
    * draws from the first day to the last and each star lights, with its labels, as the line reaches it.
    */
   drawTo(p: number): void;
+  /** The pointer at viewport (x, y): shows the labels of the lit star within HOVER_R of it, if any, and hides the rest. */
+  hover(x: number, y: number): void;
+  /** A finger at viewport (x, y): shows the labels of the lit star within TAP_R of it for TAP_MS, if any. */
+  tap(x: number, y: number): void;
+  /** The pointer left the page: no star's labels are shown. */
+  leave(): void;
 }
 
 interface Node {
@@ -55,6 +61,28 @@ const WINDOW = 0.08;
 /** The gap kept between two date labels under the axis. */
 const DATE_GAP = 8;
 
+/** How near, in viewport pixels, the pointer must be to a star to show its labels; a finger gets a wider target. */
+const HOVER_R = 36;
+const TAP_R = 44;
+/** How long a tap shows a star's labels. */
+const TAP_MS = 2000;
+
+/**
+ * A star as the pointer's target: its centre in the chart's box, when the draw-in lights it, and the group of its
+ * on-demand labels (none for a star whose labels always stand).
+ */
+interface Target {
+  g: Element | null;
+  x: number;
+  y: number;
+  t: number;
+}
+
+/** Whether two centred boxes overlap, with `gap` kept between them. */
+function overlaps(a: Box, b: Box, gap: number): boolean {
+  return Math.abs(a.x - b.x) < (a.w + b.w) / 2 + gap && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + gap;
+}
+
 /** The night sky: the constellation (NJT Tracker's real monthly active users, one star a day) and the field of stars around it. */
 export function createNight(els: NightElements): Night {
   const daily = njt.points;
@@ -65,6 +93,10 @@ export function createNight(els: NightElements): Night {
   let linkLen = 0;
   let reveal: Reveal[] = [];
   let progress = 0;
+  // the labels shown on demand: every star as a target for the pointer, the group showing, and the timer of a tap
+  let targets: Target[] = [];
+  let shown: Element | null = null;
+  let tapTimer = 0;
 
   // the text above the chart: the subtitle's `.caps` block, which holds the title too, or the subtitle alone
   const caps = (): Element => els.cap.closest('.caps') ?? els.cap;
@@ -135,11 +167,10 @@ export function createNight(els: NightElements): Night {
       s += `<g class="pt" data-t="${at(i)}"><circle class="st" cx="${f1(p.x)}" cy="${f1(p.y)}" r="${p.r.toFixed(2)}" opacity="${p.o.toFixed(2)}"/></g>`;
     });
     s += `</g><g class="labels">`;
-    const boxes: Box[] = [];
-    let prev: { x: number; y: number; flip: number } | null = null;
-    for (const i of labelOn) {
-      const p = nodes[i];
-      if (!p) continue;
+    // a value label's centre on the `flip` side (1 below the rising line, -1 above) of node i, along the local normal,
+    // 12px off the star (4px on a phone, where the label hugs its node)
+    const valAt = (i: number, flip: number, lw: number): { cx: number; cy: number } => {
+      const p = nodes[i] ?? { x: 0, y: 0, r: 0 };
       const a = nodes[Math.max(0, i - 1)] ?? p;
       const b = nodes[Math.min(n - 1, i + 1)] ?? p;
       let dx = b.x - a.x;
@@ -154,20 +185,24 @@ export function createNight(els: NightElements): Night {
         nx = -nx;
         ny = -ny;
       }
+      const ext = (Math.abs(nx) * lw + Math.abs(ny) * fs) / 2 + p.r + (m ? 4 : 12);
+      return { cx: p.x + nx * flip * ext, cy: p.y + ny * flip * ext };
+    };
+    const boxes: Box[] = [];
+    let prev: { x: number; y: number; flip: number } | null = null;
+    for (const i of labelOn) {
+      const p = nodes[i];
+      if (!p) continue;
       const txt = fmt(p.v);
       const lw = txt.length * ch;
       const lh = fs;
-      // on a phone the label hugs its node so it fits inside the lens
-      const ext = (Math.abs(nx) * lw + Math.abs(ny) * lh) / 2 + p.r + (m ? 4 : 12);
       let flip = 1;
       if (prev && Math.hypot(p.x - prev.x, p.y - prev.y) < 60) flip = -prev.flip; // crowded: alternate above and below
-      let cx = p.x + nx * flip * ext;
-      let cy = p.y + ny * flip * ext;
+      let { cx, cy } = valAt(i, flip, lw);
       if (cx + lw / 2 > w + 1) {
         // the last node: up and left, inside the hairline width
         flip = -flip;
-        cx = p.x + nx * flip * ext;
-        cy = p.y + ny * flip * ext;
+        ({ cx, cy } = valAt(i, flip, lw));
       }
       if (cx - lw / 2 < 0) cx = lw / 2;
       if (i === 0) {
@@ -196,10 +231,45 @@ export function createNight(els: NightElements): Night {
       const maxCx = next.cx - next.shift - next.lw / 2 - DATE_GAP - d.lw / 2;
       if (d.cx > maxCx) d.shift = Math.min(d.cx - maxCx, d.cx - d.lw / 2);
     }
+    const dateY = axisY + 22;
+    const dateBoxes: Box[] = [];
     for (const d of dates) {
-      s += `<text class="date" data-t="${at(d.i)}" x="${f1(d.p.x - d.shift)}" y="${f1(axisY + 22)}" text-anchor="${d.anchor}">${d.p.label}</text>`;
-      boxes.push({ x: d.cx - d.shift, y: axisY + 22 - fsd * 0.36, w: d.lw, h: fsd });
+      s += `<text class="date" data-t="${at(d.i)}" x="${f1(d.p.x - d.shift)}" y="${f1(dateY)}" text-anchor="${d.anchor}">${d.p.label}</text>`;
+      dateBoxes.push({ x: d.cx - d.shift, y: dateY - fsd * 0.36, w: d.lw, h: fsd });
     }
+    boxes.push(...dateBoxes);
+    s += `</g><g class="hovs">`;
+    // the other stars' labels, shown while the pointer is near one (a tap shows them for a moment): a value on whichever
+    // side of the line is clear of the standing labels, and a date under the axis at the star, slid aside to clear a
+    // standing date; where the axis has no room (a phone), the date sits under the value instead
+    const hoverBoxes: Box[] = [];
+    nodes.forEach((p, i) => {
+      if (labelOn.includes(i)) return;
+      const txt = fmt(p.v);
+      const lw = txt.length * ch;
+      const place = (flip: number): Box => {
+        const { cx, cy } = valAt(i, flip, lw);
+        return { x: clamp(cx, lw / 2, w - lw / 2), y: cy, w: lw, h: fs };
+      };
+      const below = place(1);
+      const clear = (b: Box): boolean => !boxes.some((o) => overlaps(b, o, 2));
+      let val = clear(below) ? below : place(-1);
+      if (!clear(val)) val = below;
+      const dw = p.label.length * chd;
+      let d: Box = { x: clamp(p.x, dw / 2, w - dw / 2), y: dateY - fsd * 0.36, w: dw, h: fsd };
+      const hit = dateBoxes.find((o) => overlaps(d, o, DATE_GAP));
+      if (hit) {
+        const side = p.x >= hit.x ? 1 : -1;
+        d = { ...d, x: clamp(hit.x + side * ((hit.w + dw) / 2 + DATE_GAP), dw / 2, w - dw / 2) };
+      }
+      if (dateBoxes.some((o) => overlaps(d, o, DATE_GAP))) {
+        // no room on the axis: under the value (above it when the value sits above the line)
+        const up = val.y < p.y ? -1 : 1;
+        d = { x: val.x, y: val.y + up * ((fs + fsd) / 2 + 3), w: dw, h: fsd };
+      }
+      hoverBoxes.push(val, d);
+      s += `<g class="hov" data-i="${i}"><text class="val" x="${f1(val.x)}" y="${f1(val.y + fs * 0.36)}" text-anchor="middle">${txt}</text><text class="date" x="${f1(d.x)}" y="${f1(d.y + fsd * 0.36)}" text-anchor="middle">${p.label}</text></g>`;
+    });
     s += `</g>`;
     els.chart.setAttribute('viewBox', `0 0 ${f1(w)} ${f1(h)}`);
     els.chart.innerHTML = s;
@@ -209,16 +279,77 @@ export function createNight(els: NightElements): Night {
       el,
       t: parseFloat(el.getAttribute('data-t') ?? '0') || 0,
     }));
+    shown = null;
+    targets = nodes.map((p, i) => ({
+      g: els.chart.querySelector(`.hov[data-i="${i}"]`),
+      x: p.x,
+      y: p.y,
+      t: parseFloat(at(i)),
+    }));
     apply();
     // the title and subtitle as one box, so no field star sits under either line
     const cap = block.getBoundingClientRect();
     geom = {
       nodes: nodes.map((p) => ({ x: p.x + side, y: p.y + top, r: p.r })),
       boxes: [
-        ...boxes.map((b) => ({ x: b.x + side, y: b.y + top, w: b.w, h: b.h })),
+        ...[...boxes, ...hoverBoxes].map((b) => ({ x: b.x + side, y: b.y + top, w: b.w, h: b.h })),
         { x: (cap.left + cap.right) / 2, y: top + cap.height / 2, w: cap.width, h: cap.height },
       ],
     };
+  }
+
+  // the on-demand labels of the star nearest to viewport (x, y), within `r` of it, once the draw-in has lit it: none when
+  // that star's labels always stand, so a finger on it does not pop its neighbour's (on a phone the stars sit closer
+  // than a finger's reach). The chart's box maps its viewBox 1:1 in page pixels (xMinYMax meet), read when asked, never
+  // per frame.
+  function nearest(x: number, y: number, r: number): Element | null {
+    if (targets.length === 0) return null;
+    const cb = els.chart.getBoundingClientRect();
+    const vb = els.chart.viewBox.baseVal;
+    if (y < cb.top - r || y > cb.bottom + r || x < cb.left - r || x > cb.right + r) return null;
+    const sc =
+      vb.width > 0 && vb.height > 0 ? Math.min(cb.width / vb.width, cb.height / vb.height) : 1;
+    const oy = cb.top + (cb.height - (vb.height > 0 ? vb.height : cb.height) * sc);
+    let best: Target | null = null;
+    let bestD = r;
+    for (const s of targets) {
+      const d = Math.hypot(s.x * sc + cb.left - x, s.y * sc + oy - y);
+      if (d < bestD) {
+        bestD = d;
+        best = s;
+      }
+    }
+    return best && progress >= best.t + WINDOW ? best.g : null;
+  }
+
+  function show(g: Element | null): void {
+    if (g === shown) return;
+    shown?.classList.remove('show');
+    shown = g;
+    g?.classList.add('show');
+  }
+
+  function hover(x: number, y: number): void {
+    if (tapTimer) return; // a tap's labels stay their moment
+    show(nearest(x, y, HOVER_R));
+  }
+
+  function tap(x: number, y: number): void {
+    const g = nearest(x, y, TAP_R);
+    if (tapTimer) clearTimeout(tapTimer);
+    tapTimer = 0;
+    show(g);
+    if (g) {
+      tapTimer = window.setTimeout(() => {
+        tapTimer = 0;
+        show(null);
+      }, TAP_MS);
+    }
+  }
+
+  function leave(): void {
+    if (tapTimer) return;
+    show(null);
   }
 
   // the draw at `progress`: the line is revealed to that share of its length, and each star and label fades in over WINDOW
@@ -269,5 +400,5 @@ export function createNight(els: NightElements): Night {
     els.field.innerHTML = out;
   }
 
-  return { chart, field, drawTo };
+  return { chart, field, drawTo, hover, tap, leave };
 }

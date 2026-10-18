@@ -57,6 +57,11 @@
     --hz-3: 26vh;
     --hz-4: 62vh;
     --hz-5: 40vh;
+    /* the night's rest: after its flip the horizon keeps --hz-4 for this many land heights (100vh minus --hz-0) of scroll
+       before the glide to the moonrise begins, so the constellation stays in full view once it has drawn in; evening.ts
+       reads it, and #night below is sized so the distance exists. Longer would leave the land under the chart empty
+       before the rest ends on a tall or large screen (the night's text is about 550px) */
+    --hold-4: 1.2;
     --horizon-0: var(--hz-0); /* fixed: sets the document's rhythm, so its height never changes */
     --horizon: var(--hz-0); /* live: set from JS as the evening moves */
     --margin: 72px;
@@ -212,6 +217,7 @@
       --hz-3: 22vh;
       --hz-4: 56vh;
       --hz-5: 36vh;
+      --hold-4: 1;
       --margin: 20px;
       --panel-pad: 32px;
       --panel-pad-top: 32px;
@@ -377,9 +383,12 @@
   #lights {
     scroll-margin-top: calc(var(--hz-3) + var(--stop-pad));
   }
+  /* the night is at least its rest and the glide to the moonrise (0.9 land heights, GLIDE in evening.ts) tall, so the
+     horizon can keep --hz-4 for the whole rest before it glides on */
   #night {
     padding-top: var(--pad-night);
     scroll-margin-top: calc(var(--hz-4) + var(--stop-pad) - var(--pad-night));
+    min-height: calc((var(--hold-4) + 0.9) * (100vh - var(--hz-0)));
   }
   #moonrise {
     scroll-margin-top: calc(var(--hz-5) + var(--stop-pad));
@@ -448,7 +457,6 @@
     color: var(--color-hover);
   }
   @media (prefers-reduced-motion: reduce) {
-    .stars,
     .field,
     .sky,
     .land,
