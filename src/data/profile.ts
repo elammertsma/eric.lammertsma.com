@@ -266,7 +266,8 @@ export const njt = {
 };
 
 export const personal = {
-  place: 'Kinderdijk, Zuid-Holland',
+  /** the moonrise rule's right-hand note: the person once the evening's clock has run out on work */
+  meta: 'Off the clock',
   starlings: 'https://starlingsart.com',
   before:
     "I'm a Dutch-American and lived in the Netherlands for 20 years, so windmills and starlings feel cozy and familiar. Out of nostalgia I built a simulation of the starlings I used to watch from my dorm window, a murmuration of up to 260,000 birds flapping over the windmills of Kinderdijk, at ",
