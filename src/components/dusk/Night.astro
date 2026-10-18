@@ -1,0 +1,51 @@
+---
+/** 05 · Night: NJT Tracker; its real monthly active users are the constellation in the sky above. */
+import { njt } from '@/data/profile';
+import Rule from './Rule.astro';
+---
+
+<section class="moment" id="night" data-moment="night" aria-labelledby="night-h">
+  <Rule eyebrow="05 · Night" meta={njt.meta} />
+  <div class="night-body">
+    <div class="entry-head">
+      <h2 class="title night-title" id="night-h">
+        {njt.name}
+      </h2>
+      <p class="mono">
+        <span>{njt.role}</span>
+        <span class="sep"> · </span>
+        <span>{njt.dates}</span>
+        <span class="sep">· </span>
+        <span>
+          <a href={njt.url} rel="noopener">
+            {njt.host}
+          </a>
+        </span>
+      </p>
+    </div>
+    <p class="lede night-lede">{njt.summary}</p>
+    <ul class="bul">
+      {njt.bullets.map((b) => (
+        <li>
+          <span class="lead">{b.lead}</span> {b.text}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  /* 05 night */
+  #night .entry-head {
+    margin-top: 22px;
+  }
+  #night .night-title {
+    margin-top: 0;
+  }
+  #night .night-lede {
+    margin-top: 12px;
+  }
+  #night .bul {
+    margin-top: 18px;
+  }
+</style>

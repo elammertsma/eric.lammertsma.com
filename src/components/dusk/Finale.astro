@@ -1,0 +1,431 @@
+---
+/**
+ * The finale over the moon: a small rocket that rises from under the horizon behind the reeds,
+ * arcs over and lands upright on the top of the moon's disc, and a tiny astronaut that climbs out
+ * and wanders the limb, now one way, now the other, stopping to stand a while or to wave, a shade
+ * darker on the moon's night side. Rendered inside .luna so everything rides with the moon, and
+ * sized by --luna-d. The cue comes from src/scripts/dusk/finale.ts, which sets data-finale on .luna
+ * ("go" runs the launch, "landed" starts with the rocket already there), writes the flight path and
+ * drives the walks and the shade; the flight is CSS keyframes on transforms and opacity. With
+ * reduced motion the stylesheet shows the still: the rocket landed and the astronaut standing
+ * beside it.
+ */
+---
+
+<div class="finale">
+  <!-- the exhaust: two dashes that follow the rocket along its own path, one long and faint, one short and brighter -->
+  <svg class="trail" xmlns="http://www.w3.org/2000/svg">
+    <path class="t-far" pathLength="100"></path>
+    <path class="t-near" pathLength="100"></path>
+  </svg>
+  <!-- the rocket: the one from the owner's unleashing.tech badge (design/references/unleashing-tech-rocket-logo.svg), in its
+       own units moved to a box starting at 0 0 (a view box with a negative origin puts a percentage transform origin in the
+       wrong place): a rounded hull with a lighter stripe, two swept fins, a nozzle, the peach port with its purple pane, and
+       the red-orange flame with a peach core under the nozzle; the hull turns over inside its box at the top of the arc -->
+  <svg class="rocket" viewBox="0 0 168 252" xmlns="http://www.w3.org/2000/svg">
+    <g class="hull">
+      <g class="flame">
+        <path class="fl-out" d="M84 292C62 252 58 230 84 216C110 230 106 252 84 292Z"></path>
+        <path class="fl-in" d="M84 262C71 238 69 228 84 218C99 228 97 238 84 262Z"></path>
+      </g>
+      <path class="fin" d="M40 146L0 220L40 198Z"></path>
+      <path class="fin" d="M128 146L168 220L128 198Z"></path>
+      <path class="skin" d="M84 0C116 36 128 82 128 134V198H40V134C40 82 52 36 84 0Z"></path>
+      <path class="stripe" d="M84 0C94 36 98 82 98 134V198H70V134C70 82 74 36 84 0Z"></path>
+      <rect class="fin" x="64" y="198" width="40" height="16" rx="3"></rect>
+      <circle class="port" cx="84" cy="90" r="23"></circle>
+      <circle class="port-in" cx="84" cy="90" r="14"></circle>
+    </g>
+  </svg>
+  <!-- the puff of dust at touchdown -->
+  <span class="puff"></span>
+  <!-- the astronaut stands on a box the moon's size that turns about its centre, so the figure walks the limb with its feet on the rim and its head out; last, so he passes in front of the rocket -->
+  <div class="walker">
+    <svg class="astro" viewBox="0 0 8 12" xmlns="http://www.w3.org/2000/svg">
+      <rect class="pack" x="1.3" y="4.7" width="1.4" height="3" rx="0.4"></rect>
+      <g class="legs legs-s">
+        <path d="M3.1 8.1v3.9"></path>
+        <path d="M4.9 8.1v3.9"></path>
+      </g>
+      <g class="legs legs-w">
+        <path class="leg" d="M3.4 8.1v3.9"></path>
+        <path class="leg" d="M4.6 8.1v3.9"></path>
+      </g>
+      <rect class="torso" x="2.4" y="4.2" width="3.2" height="4.1" rx="0.9"></rect>
+      <path class="arm arm-s" d="M5.4 4.9l0.7 2.9"></path>
+      <path class="arm arm-w" d="M5.4 4.9l1.3-3.2"></path>
+      <circle class="helmet" cx="4" cy="2.3" r="2"></circle>
+      <ellipse class="visor" cx="4.9" cy="2.3" rx="0.9" ry="1.1"></ellipse>
+    </svg>
+  </div>
+</div>
+
+<style is:global>
+  /* ---------- the finale: a rocket to the moon and an astronaut on it ---------- */
+  /* the layer is the moon's box, over the disc's canvas, and hidden until the script cues it */
+  .finale {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    visibility: hidden;
+  }
+  .luna[data-finale] .finale {
+    visibility: visible;
+  }
+
+  /* the rocket at rest: standing on the top of the disc, its nozzle (85% down its box; the flame hangs below) half a pixel
+     into the rim. In flight the box is laid at the moon's box's origin and the path the script sets carries its centre, the
+     nose along the tangent (the figure points up, so a quarter turn on top of the path's own). */
+  .rocket {
+    position: absolute;
+    left: 50%;
+    top: 0.5px;
+    width: calc(var(--luna-d) * var(--rocket-s) * 168 / 252);
+    height: calc(var(--luna-d) * var(--rocket-s));
+    translate: -50% -85%;
+    overflow: visible;
+    offset-rotate: auto 90deg;
+    offset-distance: 0%;
+  }
+  .rocket .skin,
+  .rocket .fin {
+    fill: var(--c-rocket);
+    stroke: var(--c-rim);
+    stroke-width: 0.75px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .rocket .fin {
+    fill: var(--c-rocket-dark);
+  }
+  .rocket .stripe {
+    fill: var(--c-rocket-stripe);
+    opacity: 0.85;
+  }
+  .rocket .port {
+    fill: var(--c-rocket-port);
+  }
+  .rocket .port-in {
+    fill: var(--c-rocket-port-in);
+  }
+  .rocket .hull {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+  }
+  .rocket .flame {
+    opacity: 0;
+    transform-box: view-box;
+    transform-origin: 84px 214px;
+  }
+  .rocket .fl-out {
+    fill: var(--c-flame);
+  }
+  .rocket .fl-in {
+    fill: var(--c-flame-core);
+    transform-box: view-box;
+    transform-origin: 84px 214px;
+  }
+
+  /* the trail: the path in the moon's box's pixels, normalised to 100 so the dashes are shares of it; each dash ends 3 behind
+     the rocket's centre and is 34 (the faint one) or 9 (the bright one) long, both starting under the horizon, drawn by
+     sliding the dash offset in step with the flight (literal offsets per dash: a calc() of a custom property would not
+     interpolate here). The gap is longer than the path, so the pattern's next dash never shows at the far end. */
+  .trail {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .trail path {
+    fill: none;
+    stroke: var(--color-star);
+    stroke-linecap: round;
+    opacity: 0;
+  }
+  .trail .t-far {
+    --a: 0.22;
+    stroke-width: 1;
+    stroke-dasharray: 34 200;
+    stroke-dashoffset: 37;
+  }
+  .trail .t-near {
+    --a: 0.5;
+    stroke-width: 1.4;
+    stroke-dasharray: 9 200;
+    stroke-dashoffset: 12;
+  }
+  .puff {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: calc(var(--luna-d) * 0.16);
+    height: calc(var(--luna-d) * 0.06);
+    border-radius: 50%;
+    background: var(--color-hover);
+    translate: -50% -50%;
+    opacity: 0;
+  }
+
+  /* the astronaut: feet on the rim at the top of the walker, which rests 16 degrees round from the rocket; pale suit, a
+     dark visor, a darker pack behind. The figure faces right, the way a clockwise walk takes him; walking the other way
+     he is mirrored. The script turns the walker and sets the classes that swap the striding legs and the waving arm in
+     for the standing legs and the hanging arm, and dims him by a filter on the moon's night side. */
+  .walker {
+    position: absolute;
+    inset: 0;
+    transform: rotate(16deg);
+  }
+  .astro {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 0.5px);
+    height: calc(var(--luna-d) * var(--astro-s));
+    width: auto;
+    translate: -50% 0;
+    overflow: visible;
+  }
+  .astro .helmet,
+  .astro .torso {
+    fill: var(--c-suit);
+    stroke: var(--color-sil);
+    stroke-width: 0.35;
+  }
+  .astro .pack {
+    fill: var(--c-suit-2);
+  }
+  .astro .visor {
+    fill: var(--color-sil);
+  }
+  .astro .legs path,
+  .astro .arm {
+    fill: none;
+    stroke: var(--c-suit);
+    stroke-width: 1.05;
+    stroke-linecap: round;
+  }
+  .astro .leg {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+  }
+  /* the waving arm is drawn raised and turned down to hang; a wave swings it up, twice to and fro, and down again */
+  .astro .arm-w {
+    transform-box: fill-box;
+    transform-origin: 0 100%;
+    transform: rotate(144deg);
+  }
+  .astro .legs-w,
+  .astro .arm-w {
+    opacity: 0;
+  }
+
+  /* the launch: the rocket starts wholly under the horizon behind the reeds, its nose just below it and its flame already
+     lit, and lifts 0.2 s after the cue, 6 s on the path: an ease-in a little gentler than the original take-off's (about
+     0.7 of its speed at the same distance from the start), so it rises into view through the reed line and gathers
+     speed to the same top speed as the flight always had, then over the arc and down to a soft touchdown as before. The
+     flame goes out at that top speed, just before the hull turns over at the top of the arc (about 4.1 s into the flight,
+     whatever the width) and the retro-flame burns down to the rim. The trail follows and fades after touchdown, the puff
+     rises at 6.15 s and the astronaut climbs out at 6.7 s, when the script starts his walks. "landed" skips to the walks. */
+  /* the flight needs a motion path; without one (Safari before 16, Firefox before 72) these rules stay out, the rocket keeps
+     its landed spot and the script cues "landed" instead of "go" */
+  @supports (offset-path: path('M0 0')) {
+    .luna[data-finale='go'] .rocket {
+      left: 0;
+      top: 0;
+      translate: none;
+      animation: finale-fly 6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both;
+    }
+    .luna[data-finale='go'] .hull {
+      animation: finale-turn 0.9s ease-in-out 3.75s both;
+    }
+    .luna[data-finale='go'] .flame {
+      animation: finale-burn 6s linear 0.2s both;
+    }
+    .luna[data-finale='go'] .fl-in {
+      animation: finale-flicker 0.14s ease-in-out 0.2s 43 alternate;
+    }
+    .luna[data-finale='go'] .trail .t-far {
+      animation:
+        finale-trail-far 6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both,
+        finale-fade 7.5s linear 0.2s both;
+    }
+    .luna[data-finale='go'] .trail .t-near {
+      animation:
+        finale-trail-near 6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both,
+        finale-fade 7.5s linear 0.2s both;
+    }
+    .luna[data-finale='go'] .puff {
+      animation: finale-puff 0.7s ease-out 6.15s forwards;
+    }
+  }
+  .luna[data-finale='go'] .astro {
+    animation: finale-appear 0.6s ease-out 6.7s both;
+  }
+  /* the walks: striding legs on a one-second step (each walk lasts whole seconds, so it ends on the rest pose), mirrored
+     for a walk to the left; a stop is either standing or one wave of the raised arm */
+  .walker.walking .legs-s {
+    opacity: 0;
+  }
+  .walker.walking .legs-w {
+    opacity: 1;
+  }
+  .walker.walking .leg {
+    animation: finale-stride 1s ease-in-out infinite;
+  }
+  .walker.walking .leg + .leg {
+    animation-delay: -0.5s;
+  }
+  .walker.left .astro {
+    scale: -1 1;
+  }
+  .walker.waving .arm-s {
+    opacity: 0;
+  }
+  .walker.waving .arm-w {
+    opacity: 1;
+    animation: finale-wave 1.5s ease-in-out;
+  }
+  /* the figures hold still while the moment is out of view or the tab hidden (the script pauses the walk itself) */
+  .sky .luna.hold .finale,
+  .sky .luna.hold .finale * {
+    animation-play-state: paused;
+  }
+
+  @keyframes finale-fly {
+    from {
+      offset-distance: 0%;
+    }
+    to {
+      offset-distance: 100%;
+    }
+  }
+  @keyframes finale-turn {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(180deg);
+    }
+  }
+  /* lit under the horizon and burning through the climb, out as it tops it and for the turn, the retro-flame down to the
+     rim, out at touchdown */
+  @keyframes finale-burn {
+    0%,
+    51% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    55% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    69% {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    73% {
+      opacity: 1;
+      transform: scale(0.8);
+    }
+    96% {
+      opacity: 1;
+      transform: scale(0.65);
+    }
+    99%,
+    100% {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+  }
+  @keyframes finale-flicker {
+    from {
+      transform: scale(0.8, 0.85);
+    }
+    to {
+      transform: scale(1.1, 1.15);
+    }
+  }
+  @keyframes finale-trail-far {
+    from {
+      stroke-dashoffset: 37;
+    }
+    to {
+      stroke-dashoffset: -63;
+    }
+  }
+  @keyframes finale-trail-near {
+    from {
+      stroke-dashoffset: 12;
+    }
+    to {
+      stroke-dashoffset: -88;
+    }
+  }
+  @keyframes finale-fade {
+    0%,
+    80% {
+      opacity: var(--a);
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes finale-puff {
+    from {
+      opacity: 0.7;
+      transform: scale(0.3);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.8);
+    }
+  }
+  @keyframes finale-appear {
+    from {
+      opacity: 0;
+      translate: -50% -40%;
+    }
+    to {
+      opacity: 1;
+      translate: -50% 0;
+    }
+  }
+  @keyframes finale-stride {
+    0%,
+    50%,
+    100% {
+      transform: rotate(0deg);
+    }
+    25% {
+      transform: rotate(24deg);
+    }
+    75% {
+      transform: rotate(-24deg);
+    }
+  }
+  @keyframes finale-wave {
+    0%,
+    100% {
+      transform: rotate(144deg);
+    }
+    22%,
+    80% {
+      transform: rotate(0deg);
+    }
+    38%,
+    66% {
+      transform: rotate(-28deg);
+    }
+    52% {
+      transform: rotate(18deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* the still at the moonrise moment: the rocket landed, the astronaut standing beside it; the script sets no cue */
+    html[data-moment='5'] .luna .finale {
+      visibility: visible;
+    }
+  }
+</style>

@@ -35,6 +35,10 @@ jobs:
 
       - name: Validate and build
         run: npm run validate
+        env:
+          # Optional: with a PostHog personal API key the build refreshes the homepage's
+          # monthly-active-users chart (scripts/fetch-mau.mjs); without it the committed snapshot is used.
+          POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
 
       - name: Deploy
         uses: FirebaseExtended/action-hosting-deploy@v0

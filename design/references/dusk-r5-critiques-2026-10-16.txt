@@ -1,0 +1,109 @@
+##### dusk r5: median 7 scores [7, 7, 7.5] rules ['5/5', '5/5', '5/5'] verdicts ['POLISH', 'POLISH', 'POLISH']
+
+--- critic 1: score 7 (desktop 8, mobile 7) rules 5/5 POLISH
+
+FIRST IMPRESSION: Starlings spell a name over Kinderdijk, genuinely new.
+AESTHETIC ON SCREEN: A scroll-long Dutch evening (vector sunset to starfield, pinned horizon with mills and reeds) carrying a printed-resume grammar in Plex Sans/Mono, with LED dot-matrix numbers as the data voice.  |  INTENT MATCH: strong
+STUDIO VERSION: The best studio would open with nothing but sky and the birds writing the name, let the horizon sink to reveal the name in type as the flock roosts, and keep every number on the page in one voice (dot-matrix) with the three panel numerals as the only big ones. The lens would actually refract: a magnified segment of the chart line with a hairline of orange-violet fringe, not a ring with a crescent. The moon would be a real object with a limb and a terminator, and the finale would feel as crafted as the opening. Everything below the horizon would stay exactly this matte and ruled.
+SCORE: 7/10  (desktop 8, mobile 7)
+TOP GAPS, by impact:
+1. The ending is the weakest frame: the moon (desktop-late, ~96px disc at 980,240) is a flat peach circle with a soft halo and reads as a placeholder -> give it a limb: a 2-3% darker terminator on the lower-left, a faint surface texture (or draw it in #ffa640 dots at the same pitch as the numerals so it closes the LED motif), and shrink the halo to ~1.5x the disc.
+2. Mobile has four real defects: "Eric" in birds is clipped on the right edge (mobile-scroll1, the "c" is cut at x=390); the "02 · DUSK" eyebrow is missing (only "18:21 · sun down" remains at y=399); the "968" lens label sits on top of the chart line (mobile-night, 205,270); and the eyebrow/meta pair stacks as two lines with opposite alignments ("05 · NIGHT" left, "31x weekly visitors…" right) -> scale the bird word to 86% of viewport width; restore the eyebrow above the meta, both left-aligned; move the lens label below the dot as on desktop; set mobile meta as a second left-aligned mono line in #99a1af.
+3. Focus dilution in the resume: seven dot-matrix numbers (15+, 15M+, 2 in the panel, then 7x, 99.5%, 50+, 200+ per role) make the device a pattern instead of a moment -> keep the per-role stats but make them a single consistent size (~32px), dim the halo to half the panel's, and set their captions at 12px on one line; the three panel numerals stay the only ones at display scale.
+4. The roosting birds on the hairlines (desktop-scroll1, y=432 and y=752) render at ~6px and read as dust on the screen -> set them at 10-12px, one cluster per rule, placed where the rule meets the right-column stat, so they clearly perch.
+5. "The lights are on" offers two different link labels for the same action ("Email" / "Write me") in 12px mono -> one label, one voice ("Write me →"), 14px, and let it be the single orange call to action the brief permits.
+6. First screen carries five text elements (nav, name, tagline line, two-line bio, CTA) and the sun is nearly invisible behind the reeds at 430,525 -> fold the tagline into the bio's first sentence, and either make the sun the one light (larger disc, halo that warms the reeds) or remove it; the sky gradient's horizontal streaks at the top (y=60-130) read as banding, add 1-2% noise or make them deliberate cloud strokes.
+DETAILS:
+- Name at ~130px bold with tight tracking against 12px letterspaced mono eyebrows is the right ratio; body ~17px/1.5 at ~680px measure is comfortable.
+- Role titles with the second half in grey ("Independent · Head of Product & Product Coach") are a smart single-line solution; the mono date at y≈482 sits 4px below the title baseline at 478, nudge to true baseline.
+- Right-column stat captions ("cloud users in 6 weeks · SurfSense") are 11px grey over two lines, too small for the information they carry.
+- The per-section clock in the nav (17:42 → 21:44) and the active section label in orange is a lovely wayfinding detail; keep it.
+- The dusk stat panel at #0f172b full-bleed with three left-aligned thirds mirrors the printed panel exactly; the third column leaves ~340px empty on the right, which is fine as print rhythm.
+- Night chart: axis ticks and date labels are quiet and correct; the stars around the line are what make it a constellation rather than a line chart, do not add gridlines.
+- The windmill's windows lighting up at "The lights are on" is the best copy-to-picture tie on the page.
+- Portrait as a hard-edged grayscale square matches the print material; keep it ungradiented and unrounded.
+- Footer "v0.2.0" is a developer artefact; if it stays, it is fine in 11px mono but it adds nothing for a recruiter.
+- Copy is specific and numerate throughout, no buzzwords.
+GENERATED-LOOKING PATTERNS: none of consequence; the two-column "two ways to work with me" block (eyebrow, heading, paragraph, link ×2) is the only template-shaped unit, and it is kept in the resume grammar rather than in cards.
+INTENT ADHERENCE: consistent. The horizon moves (bottom of frame at 01, mid-frame at 02, pinned 235px band through the resume, 560px for the night chart), the sky goes gold to violet to night, the murmuration writes the name and roosts, the numbers are dot-matrix, the moon ends it. The two departures from the brief's own picture are the lens, which is a ring with a crescent rather than a refracting device, and the moon, which is too flat to end the evening on a high. "Whoa" lands on the dusk and night screens; the final screen does not keep the surprise building.
+RULES CHECK:
+- Rule 1: pass: only orange, violet (the "FOR FOUNDERS" label), warm highlight on stars and moon, white and slate appear; the sky gradient is the only saturated area; no blue, teal, green or pink in type, rules or panels.
+- Rule 2: pass: every heading, eyebrow, paragraph and list sits on the 72px left margin on desktop and 20px on mobile; the bird-written "Eric" is a figure in the sky, not a text block.
+- Rule 3: pass: "03 · ROOST" letterspaced orange mono eyebrow with a 1px hairline to the right margin; bold role titles left with mono date and place right on (near) the same baseline; no cards, chips or pills anywhere in the section.
+- Rule 4: pass: a murmuration of flat dot silhouettes on screens 01 and 02, and dot-matrix numerals in #ffa640 on a #0f172b panel (15+, 15M+, 2) plus per-role stats; the windmill, reeds, stars and moon are the direction's horizon device, and no icon set or fill pattern appears.
+- Rule 5: pass: no frosted or blurred surface; depth is read by the #020618 to #0f172b step and hairlines; glow is confined to the orange dot-matrix halos, the sun, stars, moon and the chart points in the sky, and the lens ring.
+ACCESSIBILITY RED FLAGS: 11px mono captions in the resume right column and 12px underlined links ("Email", "Write me", footer) are small as touch targets on mobile; inactive nav numbers in dim grey over the violet sky band are near the contrast floor; the perched birds and stars should be aria-hidden; a scroll-driven sky needs a prefers-reduced-motion path that still shows a fixed evening.
+KEEP: The murmuration that writes the name and then roosts as birds on the hairlines; the dot-matrix numerals and the printed-resume grammar (eyebrow + hairline, role left, mono date right, orange lead-ins); the windmill windows lighting up under "The lights are on" and the per-section clock in the nav.
+VERDICT: POLISH
+
+--- critic 2: score 7 (desktop 8, mobile 7) rules 5/5 POLISH
+
+FIRST IMPRESSION: Starlings spell his name. Whoa.
+AESTHETIC ON SCREEN: A scroll-long Kinderdijk evening with a persistent horizon, a vector sunset-to-night sky, and a printed-resume grammar on matte slate below it, punctuated by LED dot numerals, a star chart and a moon.  |  INTENT MATCH: strong
+STUDIO VERSION: The best studio would keep exactly this skeleton (fixed horizon, clock in the nav, chapters named by light) and spend its remaining effort on three things: making the first second richer than a smooth gradient (subtle atmospheric variation in the sky, a sun that actually lights the reed tips), making the lens a real optical object that bends the chart line and fringes at its rim, and rationing the dot-matrix voice so the Dusk panel is the one lit moment and everything else stays matte print. It would treat mobile as its own composition: sky at 40%, eyebrow and meta on one line, nothing swallowed by the fixed layer.
+SCORE: 7/10  (desktop 8, mobile 7)
+TOP GAPS, by impact:
+1. The lens (05 · Night) is a reticle, not glass: a 120px hairline ring with a crescent, the chart line passes through unrefracted and "968" sits below centre. -> Make it optical: magnify the star and its two neighbouring segments ~1.6x inside the ring, displace the line by 6–8px at the rim, add a 1px orange-outside/violet-inside fringe on the ring edge, and set "968" inside the glass on the star's baseline.
+2. Dot-matrix numerals appear seven times (15+, 15M+, 2, then 7x, 99.5%, 50+, 200+ in the Experience right column), so the Dusk panel is no longer the single display-size data moment. -> Keep the panel glowing at full size; set per-role stats as flat orange dots at half the size without the LED halo, or replace them with bold orange sans numerals in the resume's keyword voice.
+3. Mobile: the fixed horizon layer swallows the "02 · DUSK" eyebrow (only "18:21 · sun down" survives right-aligned under the sky), and stacked eyebrow/meta pairs zigzag left-right-left in 05 and 06. -> Give content a top padding equal to the land fade (≈48px) so nothing sits under the sky, and on mobile keep eyebrow and meta on one 12px line or stack both left.
+4. Dusk stat panel columns are not on a grid: numerals start at x=72, 453, 943 on a 1296px measure (thirds would be 72, 504, 936). -> Three equal cells, numerals left-aligned within each; let "2" sit alone in its third rather than pulling "15M+" left.
+5. Two calls to action in 04 · Windows ("Email" and "Write me") both in orange underline do the same job. -> One orange CTA under the column that matters most to the visitor the section addresses; the other column gets a plain grey mono link or none.
+6. The moon is a flat peach sticker with a soft halo. -> Keep it matte but give it limb darkening (a radial step from #e8c9b0 to #c9a88f at the edge) and shift the halo so it reads as light on haze, not a drop-shadow glow.
+DETAILS:
+- Type system is rigorous: heavy sans name at ~130px, mono eyebrows at ~13px with 0.08em tracking, 17px body at ~1.5; the company-in-white / role-in-grey split on role titles is a nice weight-only hierarchy.
+- Hero carries five text elements (name, mono subtitle line, two-line bio, link, nav) against the brief's four; the mono subtitle and the bio compete to be the statement. Cut the bio to one line or drop the subtitle.
+- Experience: role title and mono date share a baseline (478/482), hairlines run to the margin, the roosting birds on the rules are the best small idea on the page.
+- Right-column stat captions wrap badly: "cloud users in 6 weeks ·" / "SurfSense" leaves a dangling separator; use a non-breaking space or a line break before the source.
+- The "1" in "15+" occupies a full cell and leaves a visible gap before "5"; kern the dot grid by column, not by cell.
+- 04 · Windows lit windmill windows at the moment the section says "The lights are on" is exactly the kind of surprise the brief asks for; keep it.
+- Night chart: axis labels, the "95 → 2,964" summary and the starfield are all well-judged; the chart line in slate grey is the right weight.
+- Moonrise: portrait is greyscale (correct, no third hue), but the section is thin; the bio measure at ~680px beside a 158px square leaves the right 30% empty.
+- Footer: hairline, perched birds at the right, mono links, version tag; quiet and correct.
+- Sky in screens 03 is near-identical between 19:04 and 19:47; the evening could step a little more visibly across the resume.
+GENERATED-LOOKING PATTERNS: none
+INTENT ADHERENCE: consistent. The emotional target is met: the murmuration writing "Eric" is a first-three-seconds moment, and each chapter lands a new surprise (LED panel, roosting birds, windows lighting, star chart, moon). The one soft spot is the very first frame at 17:42, where the flock is still a cloud and the sky is a smooth gradient; the awe depends on motion the screenshot cannot show, so the static sky should carry more texture than it does.
+RULES CHECK:
+- Rule 1: pass: only orange, violet (one label in 04), #ffd8b8-class highlights on moon and stars, white and slate; night sky is the sunset-to-night gradient; orange coverage outside the sky is ~3–4% on the Dusk panel, less elsewhere.
+- Rule 2: pass: every heading, paragraph and list sits on the 72px left margin; only mono meta is right-aligned, as the resume grammar allows; the centred "Eric" is the flock, not a text block.
+- Rule 3: pass: "03 · ROOST" mono orange caps plus hairline to the margin, bold title left with mono date and place right on the same baseline, orange lead-ins on bullets, no cards or chips anywhere in the section.
+- Rule 4: pass: murmuration in screens 01–02, three dot-matrix numerals (15+, 15M+, 2) on a #0f172b panel; the windmill, reeds, moon and star chart are the direction's own horizon and data, not a decorative pattern.
+- Rule 5: pass: no translucent or blurred surfaces; depth by tonal step (panel #0f172b on #020618) and hairlines; glow only on the dot numerals, sun, moon and stars; the lens is the single ring.
+ACCESSIBILITY RED FLAGS: violet "FOR FOUNDERS, STARTUPS AND PMS" at 13px caps on #020618 is roughly 4:1, borderline for small caps; mobile nav chapter numbers are ~12px with ~20px gaps, under a 44px target; the whole page is scroll-driven motion, so a prefers-reduced-motion state (static sky, flock already roosted) must exist and cannot be verified from stills.
+KEEP: the murmuration spelling the name over a fixed horizon with a clock that advances in the nav; the printed-resume grammar below the horizon with birds roosting on the hairlines; the windmill windows lighting up at "The lights are on" and the visitor chart drawn as a constellation.
+VERDICT: POLISH
+
+--- critic 3: score 7.5 (desktop 8, mobile 7) rules 5/5 POLISH
+
+FIRST IMPRESSION: Starlings writing a name over Kinderdijk. New.
+AESTHETIC ON SCREEN: A vector evening over the mills (gradient sky, reed horizon, silhouettes) with a flock that spells the name, and beneath it a dark printed resume with LED-dot numerals, mono meta and hairlines; scroll advances a clock from 17:42 to 21:44.  |  INTENT MATCH: strong
+STUDIO VERSION: The best studio would make exactly this page and spend its remaining budget on the three physical devices: the sky would carry one real light (a sun that sinks and warms the horizon band, faint cloud grain), the lens would actually bend the constellation line and fringe orange/violet at its rim so it reads as glass and not a reticle, and the moon would be a lit body with a terminator instead of a peach disc. They would cut section 04 to one statement and one call to action so the only screen without a surprise disappears, and they would end the evening on the moon and the roosting flock rather than on a paragraph and 130px of air.
+SCORE: 7.5/10  (desktop 8, mobile 7)
+TOP GAPS, by impact:
+1. The lens (screen 05) is a 120px hairline ring with a crescent highlight; the chart line passes through it unchanged, so the direction's named device reads as a chart reticle -> inside the ring, draw the line and points magnified ~1.5x and offset 3–4px, add a 1px orange-then-violet fringe at the rim, and let a faint warm caustic fall on the reeds below; keep the 968 label outside the ring.
+2. Section 04 "The lights are on" is the one screen with no surprise: two symmetrical columns, each eyebrow + hairline + title + paragraph + underlined link, with two CTAs ("Email", "Write me") that do the same thing -> collapse to a single left-column statement and one orange CTA; set the two audiences as two ruled rows (role left, "full-time" / "1:1 · fractional" mono right) in the resume grammar, and make the windmill windows the event (land goes fully dark, the only warm light is the windows, at 2x their current size).
+3. The moon (screen 06) is a flat #e9c4a8 disc with a radial glow; it looks like a div -> give it a tonal body (limb darkening of ~15%, a soft terminator on the left, two or three faint maria at 6% darker) and size it to 96–110px; keep the glow.
+4. The ending peters out: portrait + paragraph, then ~130px of empty slate, then a utilitarian footer -> pull the footer rule up to 64px under the bio, and let the final flock land on that rule as the closing move (the five birds already there are the right idea; make them 10–12 and 8px tall), with the clock ticking to "22:00 · roost" in the nav.
+5. Mobile letters and sticky sky: the bird-written "Eric" spans x=15 to x=385 of a 390px viewport with no margin, and the "02 · DUSK" eyebrow is hidden under the sticky sky (only "18:21 · sun down" shows at y≈398) -> scale the flock letters to 85% of viewport width, and offset section headers by the sticky sky height or let the header stack above the meta line as it does in 05.
+6. Small mono captions in the resume right column ("cloud users in 6 weeks · SurfSense", "app stability, from 92%") are ~11px #6b7280 on #020618 and right-aligned under 40px dot numerals -> 12.5–13px at #99a1af, 1.4 leading, max 22ch.
+DETAILS:
+- Hero name at ~130px heavy grotesk, tight tracking, on the land: exactly right; the hairline under it and the mono descriptor line is the resume's header grammar transposed. Keep.
+- Hero bio runs ~95 characters per line at 17px; cap the measure at 70–72ch (~620px).
+- Experience body measure ~680px at 17px (~85ch); tighten to 620–640px, which also gives the stat column breathing room.
+- Role title and mono date sit on nearly the same baseline (date ~4px high); align by baseline, not by cap top.
+- The three hero numerals (15+, 15M+, 2) are correctly the only display-size data; the "2" leaves its third column 70% empty, which is honest, but the dot grid of "M" is denser than the digits; use one 5x7 cell for every glyph.
+- The dim horizontal cloud bands in the sky are a good restraint; the sun is a faint disc at the horizon that nobody will notice; let it be the light source and drop a warm gradient band 40px tall at the horizon.
+- Nav: six numbers at ~12px mono with the active one orange, plus a clock that advances with scroll; this is a signature detail. On mobile the numbers are ~12px tap targets 20px apart.
+- Birds roosting on the section rules (6px, right half of the rule) are the best small idea on the page; make them 8px and let them appear across the whole rule, denser toward the right.
+- Copy voice is concrete and numeric ("~590 releases in 3.5 months, about 6 a day"); no filler words. Keep.
+- Portrait is a 158px B&W square with no ring or radius; correct for the matte material.
+GENERATED-LOOKING PATTERNS: section 04, two mirrored columns each with eyebrow + rule + title + paragraph + link (the only generic layout on the page); none elsewhere.
+INTENT ADHERENCE: Consistent in structure and material. The first three seconds deliver "never seen this" on desktop when the birds move; in the static first frame the sky reads as a clean vector gradient and the flock as mid-formation smudge, so the sun and horizon light need to carry more of the first impression. Awe builds section by section (lit numerals, horizon rising, roosting birds, windows, constellation, moon) with one flat step at 04 and one under-delivered device at 05 (the lens).
+RULES CHECK:
+- Rule 1: pass: only orange, violet (second eyebrow in 04), white, slate greys, the sky gradient and the warm moon/stars; no blue, teal, green or pink; orange dots and labels cover well under 10% of any viewport outside the sky.
+- Rule 2: pass: every heading, paragraph, eyebrow and stat sits on the 72px left margin; nothing centered, including the hero name and section titles.
+- Rule 3: pass: "03 · ROOST" letterspaced orange mono caps with a hairline to the right margin; role titles bold left with mono date and place right on (nearly) the same baseline; orange bold lead-ins on dashed bullets; no cards, chips, pills or borders.
+- Rule 4: pass: the murmuration is the moving figure in screens 01–02 and becomes orange #ffa640 dot-matrix numerals (15+, 15M+, 2 plus 7x, 99.5%, 50+, 200+) on the #0f172b panel; the mills, reeds, moon and stars are the direction's horizon device, not a decorative pattern, and no icon set or grid appears.
+- Rule 5: pass: no blurred or translucent surface besides the single lens ring; depth is tonal (#020618 land, #0f172b stat panel) and hairline; glow appears only on the dot numerals, the chart points, the moon and the sky.
+ACCESSIBILITY RED FLAGS: 11px grey mono captions and nav numbers fall below AA on #020618; nav items are ~12px tap targets on mobile; the whole page is scroll-driven motion (sky, flock, clock) and must honour reduced motion with a static night-or-dusk frame; the bird-written name must have a text equivalent for screen readers.
+KEEP: the murmuration writing "Eric" over the mills and then roosting on the resume rules; the hero name on the land with the resume's hairline-and-mono header grammar and the advancing clock in the nav; the dot-matrix numerals as the only lit element on matte slate.
+VERDICT: POLISH

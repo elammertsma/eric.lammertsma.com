@@ -1,1 +1,32 @@
 @import 'tailwindcss';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans-condensed/latin-700.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+
+/*
+ * Design tokens for the Dusk direction (design/briefs/direction-dusk.md). The palette is the
+ * printed resume's: matte slate land, white and grey ink, orange rationed to eyebrows, lead-ins and
+ * the one call to action, lit orange only for emissive things (dot numerals, lit windows, lit birds,
+ * stars), violet only in the dusk sky. One type superfamily, self-hosted.
+ */
+@theme {
+  --font-display: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+  --font-text: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --color-land: #020618;
+  --color-band: #0f172b;
+  --color-hair: #1d293d;
+  --color-link: #334155;
+  --color-head: #ffffff;
+  --color-body: #99a1af;
+  --color-orange: #f97316;
+  --color-lit: #ffa640;
+  --color-violet: #8b5cf6;
+  --color-hover: #ffd8b8;
+  --color-sil: #0b0a14;
+  --color-star: #ffd8b8;
+  --color-star-2: #ffa640;
+  --color-roost: #334155;
+}
