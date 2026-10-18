@@ -10,6 +10,16 @@ export function smooth(v: number, a: number, b: number): number {
 
 export const pad = (n: number): string => String(n).padStart(2, '0');
 
+/** The first element under `root` (the document by default) matching `selector` when it is a `type`, else null. */
+export function find<T extends Element>(
+  selector: string,
+  type: new () => T,
+  root: ParentNode = document,
+): T | null {
+  const el = root.querySelector(selector);
+  return el instanceof type ? el : null;
+}
+
 let styles: CSSStyleDeclaration | undefined;
 /** The live computed style of `<html>`, read once: custom properties come back current on every call. */
 function rootStyles(): CSSStyleDeclaration {
