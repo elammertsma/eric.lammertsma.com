@@ -276,6 +276,48 @@ export const personal = {
 };
 
 /**
+ * A field-guide plate's caption: the pose's name, then a note on it, read as "Glide · Sturnus vulgaris, …". A note
+ * may carry one link, on the words `link.text`.
+ */
+export interface PlateCaption {
+  name: string;
+  note: string;
+  link?: { text: string; href: string };
+}
+
+/**
+ * The field-guide plates, one per moment, in the land's right margin on screens wide enough to leave one beside the
+ * text: the starling of starlingsart.com in poses of its own wing rig, drawn by scripts/plates/build.mjs into
+ * src/assets/plates/<key>.svg. The figures in the notes are measured on the posed model.
+ */
+export const plates = {
+  glide: {
+    name: 'Glide',
+    note: 'Sturnus vulgaris, the common starling from my starlingsart.com model: fully extended with the short square tail closed.',
+    link: { text: 'starlingsart.com', href: personal.starlings },
+  },
+  wingbeat: { name: 'One wing-stroke', note: 'Flying to the left.' },
+  flare: {
+    name: 'Flare',
+    note: 'Braking for the roost: wrists pushed forward, the body pitched up, and the tail fanned out.',
+  },
+  pair: {
+    name: 'Point and wing',
+    note: "A pair in the fast glide pose, one off the other's wingtip, with hands swept 27° back.",
+  },
+  climb: {
+    name: 'Climb',
+    note: 'Pitched up and flapping hard: the tip hyperextends upward past the arm as the downstroke begins.',
+  },
+  turn: {
+    name: 'Banked turn',
+    note: 'Heading home, rolling 30°: the inner shoulder tucked back, the outer wing reaching forward.',
+  },
+} satisfies Record<string, PlateCaption>;
+
+export type PlateArt = keyof typeof plates;
+
+/**
  * The six moments of the evening, in order. The nav shows the number and, when active, the word;
  * its accessible name adds what the moment holds, for a reader looking for "experience".
  */
