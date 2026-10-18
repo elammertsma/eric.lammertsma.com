@@ -87,6 +87,12 @@ interface Bird {
   /** perched: the end of its flutter (0 when it is not fluttering), and no new flutter before this time */
   flutT: number;
   flutC: number;
+  /**
+   * on its way to its perch: how far it was when it set off (0 while it is not roosting), and how far it has grown from
+   * its size on the wing toward its size on the perch, 0 to 1
+   */
+  rd0: number;
+  gr: number;
 }
 
 interface Phases {
@@ -158,6 +164,15 @@ const ARMPIT_X = -0.12;
 const ARMPIT_Y = 0.12;
 const TAIL_X = -0.52;
 const TAIL_Y = 0.09;
+/**
+ * a perched starling's bill-to-tail length per unit of its height, over a flying one's per unit of its length: a bird on
+ * its way to its perch is drawn at this many times its perched height when it lands, so the two silhouettes are the same
+ * length and the landing changes only its pose
+ */
+const PERCH_TO_WING =
+  (Math.max(...BIRD.map((p) => p.x)) - Math.min(...BIRD.map((p) => p.x))) / (HEAD - TAIL_X);
+/** a bird leaving its perch shrinks back to its size on the wing over this many seconds */
+const SHRINK_S = 0.8;
 
 /**
  * A mill's geometry in its 120 by 140 viewBox (see Sky.astro): the hub and the sails' length; the lattice on each
@@ -376,6 +391,8 @@ export function createFlock({
       cell: 0,
       flutT: 0,
       flutC: 0,
+      rd0: 0,
+      gr: 0,
     });
   }
 
@@ -683,6 +700,8 @@ export function createFlock({
       b.perched = false;
       b.stay = false;
       b.rI = -1;
+      b.rd0 = 0;
+      b.gr = 0;
       b.lit = Math.random() < 0.025;
       b.bsz = ROOST_H * (0.85 + Math.random() * 0.35);
       b.bfc = Math.random() < 0.7 ? -1 : 1;
@@ -1246,6 +1265,16 @@ export function createFlock({
       const dx = tx - b.x;
       const dy = ty - b.y;
       const dist = Math.hypot(dx, dy) + 0.001;
+      // on its way in it grows from its size on the wing to its size on the perch, eased over the whole flight from the
+      // distance it set off at (never shrinking if a scroll moves its perch away); back on the wing it shrinks again
+      if (rb > 0 && !leaving) {
+        if (b.rd0 <= 0) b.rd0 = dist;
+        const kk = clamp(1 - dist / b.rd0, 0, 1);
+        b.gr = Math.max(b.gr, kk * kk * (3 - 2 * kk));
+      } else if (rb === 0) {
+        b.rd0 = 0;
+        if (b.gr > 0) b.gr = Math.max(0, b.gr - dt / SHRINK_S);
+      }
       // final approach: no flocking, no wander, just settle
       const landing = rb > 0 && !leaving && dist < 48;
       let sx = 0;
@@ -1517,8 +1546,9 @@ export function createFlock({
         }
         if (x < -10 || x > W + 10 || y < -10 || y > H + 10) continue;
         if (pass !== (b.lit ? 2 : y < hz ? 0 : 1)) continue;
-        // on the wing: the heading from its velocity, the wings from its beat, their span from its bank
-        const u = b.u;
+        // on the wing: the heading from its velocity, the wings from its beat, their span from its bank; its length
+        // between its own size on the wing and its perched size, by how far it has come on its way to its perch
+        const u = b.gr > 0 ? b.u + (b.bsz * PERCH_TO_WING - b.u) * b.gr : b.u;
         let c = b.vx;
         let s = b.vy;
         const sp = Math.sqrt(c * c + s * s);
@@ -1611,6 +1641,7 @@ export function createFlock({
     for (const b of birds) {
       b.perched = true;
       b.flutT = 0;
+      b.gr = 1;
       perchPos(b, tmp);
       b.x = tmp.x;
       b.y = tmp.y;
