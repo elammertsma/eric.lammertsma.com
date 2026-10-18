@@ -102,6 +102,7 @@ interface Point {
 }
 
 // a perched starling at unit height, feet at the origin, bill toward +x: tail, back, nape, crown, bill, throat, breast, belly, feet, vent
+// (traced clockwise, as the flutter's wing must be too, so the two fill as one under the nonzero rule)
 const BIRD: readonly Point[] = [
   { x: -0.62, y: 0.08 },
   { x: -0.44, y: 0.26 },
@@ -119,6 +120,19 @@ const BIRD: readonly Point[] = [
   { x: -0.56, y: 0 },
 ];
 
+/**
+ * The perched starling's wing when it flutters, seen from the side at the bird's scale: the near wing from its shoulder
+ * on the back, FLAP_FRONT to FLAP_BACK, out to a tip that swings through four phases of a beat: raised over the back,
+ * out and back, down behind the tail, out and back again.
+ */
+const FLAP_FRONT: Point = { x: 0.06, y: 0.64 };
+const FLAP_BACK: Point = { x: -0.3, y: 0.46 };
+const FLAP_TIP: readonly Point[] = [
+  { x: -0.38, y: 1.55 },
+  { x: -1.15, y: 0.92 },
+  { x: -0.95, y: 0.12 },
+  { x: -1.15, y: 0.92 },
+];
 /**
  * A starling on the wing, seen from below at unit length, heading +x: a short head and bill forward, a spindle body,
  * two pointed triangular wings and a short square tail behind. The body is fixed; only the wing tips move through
@@ -209,7 +223,7 @@ const TARGET_SP = 122;
 const TARGET_SP_M = 72;
 const TURN_MAX = 0.6;
 const TURN_MAX_M = 0.7;
-const TURN_HARD = 1.3;
+const TURN_HARD = 1.2;
 const TURN_HARD_M = 1.2;
 const TURN_WALK = 0.55;
 /**
@@ -244,11 +258,19 @@ const SIDE_URGENT = 0.25;
 const PULSE_T = 8.5;
 const PULSE_AMP = 0.3;
 /**
- * the target's pull, px/s²: level beyond ATTRACT_R, so a body circling it at full speed keeps a tight orbit, and
- * easing off inside; about what the arriving band's place pulls with
+ * the target's pull, px/s²: level beyond ATTRACT_R, so a body circling the target at full speed keeps a tight orbit (at
+ * the cruise speed, v² / a is some 160 px: the body's centre wanders that far round the target; a firmer pull would
+ * hold it closer but packs the body), and easing off inside; firmer on a phone, where the body is wider than the sky's
+ * turns and would otherwise slosh; about what the arriving band's place pulls with
  */
 const ATTRACT = 120;
+const ATTRACT_M = 156;
 const ATTRACT_R = 40;
+/**
+ * the target's leash: it flies at full pace while the body's centre is within LEASH px of it, and slackens beyond, to a
+ * third of its pace, so a body flung wide by a turn catches up rather than being towed along a bound and off the screen
+ */
+const LEASH = 160;
 /** the arriving band's pull on a bird's place in it: a spring, px/s² a px, strongest at the far end */
 const STREAM_K = 0.45;
 /** a bird with this few in its cell is on the fringe and drawn into the body; with this many it is in the core */
@@ -268,7 +290,9 @@ const GROUND_FIRM = 1500;
 /**
  * a flutter: a perched bird beats its wings in place for FLUT_S s, then not again for FLUT_COOL s. One starts somewhere
  * about every FLUT_EVERY s, on a hairline bird with probability FLUT_HAIR, else in the landscape; and the pointer moving
- * within FLUT_R px of perched birds (a tap within FLUT_R_TAP) starts them there, at most FLUT_CAP at once
+ * within FLUT_R px of perched birds (a tap within FLUT_R_TAP) starts them there, at most FLUT_CAP at once. It hops up by
+ * FLUT_HOP of its height; a reed bird, which sits in a crowd of silhouettes, by FLUT_HOP_REED, clear of them; a bird on
+ * a mill, perched over the dark of the sails and cap, by FLUT_HOP_MILL, up against the sky
  */
 const FLUT_S = 1;
 const FLUT_COOL = 1.5;
@@ -277,6 +301,9 @@ const FLUT_HAIR = 0.7;
 const FLUT_R = 40;
 const FLUT_R_TAP = 44;
 const FLUT_CAP = 8;
+const FLUT_HOP = 0.2;
+const FLUT_HOP_REED = 1.1;
+const FLUT_HOP_MILL = 2.2;
 /** the falcon: birds flee within FALCON_R; within THREAT_R the flock closes and aligns for a second */
 const FALCON_R = 70;
 const THREAT_R = 140;
@@ -285,9 +312,15 @@ const TOUCH_S = 1.5;
 /** the roost's flight speed, px/s: a bird flies to its perch however far it is, never faster */
 const ROOST_SP = 340;
 const ROOST_SP_M = 260;
-/** off screen is allowed; past this share of the width outside the viewport a straggler is drawn back, px/s² a px */
-const STRAY_AT = 0.25;
-const STRAY_K = 0.5;
+/**
+ * the screen's top and sides are open: a bird on the wing may fly off and come back, pushed back the more firmly the
+ * farther out it is, by EDGE_FIRM px/s² at EDGE_ZONE px beyond the edge (EDGE_ZONE_M on a phone) and growing with the
+ * square of the way out, so the body's edge crosses the screen's and curves back out of sight while its heart never
+ * leaves
+ */
+const EDGE_ZONE = 150;
+const EDGE_ZONE_M = 100;
+const EDGE_FIRM = 700;
 /** the neighbour grid reaches this share of the width beyond the viewport at the sides and above */
 const GRID_MAR = 0.3;
 
@@ -438,11 +471,14 @@ export function createFlock({
   // the target flies on: at a constant speed, turning at a rate that aims, every 1.5 to 5 s, at a new intended rate (a
   // straight run, or a firm turn to either side, more often the other side than the last) and random-walks around it,
   // so it traces S-curves, figures and straight runs across the whole sky, never reversing and never one loop. Its
-  // range is inset from the sides by about the body's half-width (the body spreads some 150 px around it on a desktop
-  // and 120 px on a phone), so the body reaches the edge of the screen and its leading edge may cross it on a turn
-  // and come back, never the whole body; from the top by a quarter of the sky's live height, sinking as the sun sets
-  // (to 45% of the sky by --sun 0.4) so the body gathers low over the reeds before the roost; and from the horizon by
-  // 22% of the sky (18% on a phone), so the body's centre never sits on the ground.
+  // range is inset from the sides by 14% of the width (the body spreads some 150 px around the target on a desktop and
+  // swings wider when the target turns about), so the body reaches the edge of the screen and its leading edge may
+  // cross it on a turn and come back, never the whole body; from the top by a third of the sky's live height, sinking
+  // as the sun sets (to 45% of the sky by --sun 0.4) so the body gathers low over the reeds before the roost; and from
+  // the horizon by 22% of the sky (18% on a phone), so the body's centre never sits on the ground. The range holds the
+  // body's centre as well as the target: the body wanders up to some 160 px round the target (see ATTRACT) and swings
+  // wider through a turn, so each bound is measured from whichever of the two is nearer it, and a body hanging above
+  // or beside the target turns it away in time.
   // A bound is met with a look-ahead: from the heading and the distance to each bound ahead, the turn rate either
   // sense would need to arc the target along the bound just before it; the sense the bounds ask less of steers, up to
   // TURN_HARD, and a steer that has held a moment switches sense when the other is clearly easier or once it has
@@ -451,14 +487,18 @@ export function createFlock({
   function steerTarget(dt: number): void {
     const { W, hz, sun } = layout;
     const m = mobileQ.matches;
-    // it idles while the stream pours in, so the body gathers and swirls where it arrives, then moves off over 8 s
+    // it idles while the stream pours in, so the body gathers and swirls where it arrives, then moves off over 8 s; and
+    // it slackens on the leash while the body's centre is far behind
+    const lag = Math.hypot(cenX - atX, cenY - atY);
     const sp =
-      (m ? TARGET_SP_M : TARGET_SP) * (0.3 + 0.7 * Math.min(1, Math.max(0, tNow - tSeed - 3) / 8));
+      (m ? TARGET_SP_M : TARGET_SP) *
+      (0.3 + 0.7 * Math.min(1, Math.max(0, tNow - tSeed - 3) / 8)) *
+      clamp(1.5 - (0.5 * lag) / LEASH, 0.35, 1);
     const hard = m ? TURN_HARD_M : TURN_HARD;
     const r = sp / hard;
-    const xLo = W * (m ? 0.22 : 0.09);
+    const xLo = W * (m ? 0.22 : 0.14);
     const xHi = W - xLo;
-    const yLo = hz * clamp((1 - sun) * (0.45 / 0.6), 0.25, 0.45);
+    const yLo = hz * clamp((1 - sun) * (0.45 / 0.6), 0.34, 0.45);
     const yHi = hz * (m ? 0.82 : 0.78);
     if (tNow >= atAimT) {
       atAimT = tNow + AIM_MIN + trnd() * (AIM_MAX - AIM_MIN);
@@ -475,57 +515,76 @@ export function createFlock({
     if (atSide === 0) atTurn += (atAim - atTurn) * Math.min(1, dt / AIM_BLEND);
     const hx = Math.cos(atH);
     const hy = Math.sin(atH);
-    // how far the range reaches from the target along a direction
+    // the target and the body's centre together: their nearest approach to each bound
+    const bxLo = Math.min(atX, cenX);
+    const bxHi = Math.max(atX, cenX);
+    const byLo = Math.min(atY, cenY);
+    const byHi = Math.max(atY, cenY);
+    // how far the range reaches from them along a direction
     const room = (tx: number, ty: number): number =>
       Math.min(
-        tx > 0 ? (xHi - atX) / tx : tx < 0 ? (atX - xLo) / -tx : Infinity,
-        ty > 0 ? (yHi - atY) / ty : ty < 0 ? (atY - yLo) / -ty : Infinity,
+        tx > 0 ? (xHi - bxHi) / tx : tx < 0 ? (bxLo - xLo) / -tx : Infinity,
+        ty > 0 ? (yHi - byHi) / ty : ty < 0 ? (byLo - yLo) / -ty : Infinity,
       );
     // what each turning sense would have to do: for every bound ahead, the rate an arc of sp / rate needs to run along
     // it just before it, turning toward the side the heading leans to ((1 - s) radii further out, s the share of the
     // heading along the bound) or against it ((1 + s) radii). The most pressing bound sets each sense's need; the
-    // corners' diagonals make the sense that turns into a corner the dearer one.
+    // corners' diagonals make the sense that turns into a corner the dearer one. A bound already crossed (by the
+    // target, or by the body hanging out past it) asks for a turn inward whatever the heading, firmer the more the
+    // heading points out and nothing once it points well in, least of the sense that brings it round the short way.
     let needCw = 0;
     let needCcw = 0;
     const bound = (dist: number, nx: number, ny: number): void => {
-      const out = -(hx * nx + hy * ny);
-      if (out <= 0) return;
-      const tx = -ny;
-      const ty = nx;
-      const s = hx * tx + hy * ty;
-      // the sense that turns toward the tangent, from the cross of heading and tangent
-      const cross = hx * ty - hy * tx;
-      const toward = cross > 0 || (cross === 0 && atTurn >= 0) ? 1 : -1;
-      // a bound already crossed asks more than the hard rate of both senses, least of the one whose heading comes
-      // back inward sooner: the steer turns back in the short way
-      const along = dist > 1 ? (sp * (1 - s)) / dist : hard * (2 - s);
-      const against = dist > 1 ? (sp * (1 + s)) / dist : hard * (2 + s);
-      if (toward > 0) {
-        needCw = Math.max(needCw, along);
-        needCcw = Math.max(needCcw, against);
+      const inw = hx * nx + hy * ny;
+      if (dist > 1) {
+        if (inw >= 0) return;
+        const tx = -ny;
+        const ty = nx;
+        const s = hx * tx + hy * ty;
+        // the sense that turns toward the tangent, from the cross of heading and tangent
+        const cross = hx * ty - hy * tx;
+        const toward = cross > 0 || (cross === 0 && atTurn >= 0) ? 1 : -1;
+        const along = (sp * (1 - s)) / dist;
+        const against = (sp * (1 + s)) / dist;
+        if (toward > 0) {
+          needCw = Math.max(needCw, along);
+          needCcw = Math.max(needCcw, against);
+        } else {
+          needCcw = Math.max(needCcw, along);
+          needCw = Math.max(needCw, against);
+        }
+        return;
+      }
+      const need = hard * clamp(0.5 - inw, 0, 2);
+      if (need <= 0) return;
+      const towardIn = hx * ny - hy * nx > 0 ? 1 : -1;
+      if (towardIn > 0) {
+        needCw = Math.max(needCw, need);
+        needCcw = Math.max(needCcw, need + hard);
       } else {
-        needCcw = Math.max(needCcw, along);
-        needCw = Math.max(needCw, against);
+        needCcw = Math.max(needCcw, need);
+        needCw = Math.max(needCw, need + hard);
       }
     };
-    bound(atX - xLo, 1, 0);
-    bound(xHi - atX, -1, 0);
-    bound(atY - yLo, 0, 1);
-    bound(yHi - atY, 0, -1);
+    bound(bxLo - xLo, 1, 0);
+    bound(xHi - bxHi, -1, 0);
+    bound(byLo - yLo, 0, 1);
+    bound(yHi - byHi, 0, -1);
     // the corners are cut off by a turn's radius, so the target meets a diagonal and arcs round rather than running
     // into a corner and turning back
-    const c = r * 0.6;
+    const c = r * 0.9;
     const q = Math.SQRT1_2;
-    bound((atX - xLo + (atY - yLo) - c) * q, q, q);
-    bound((xHi - atX + (atY - yLo) - c) * q, -q, q);
-    bound((atX - xLo + (yHi - atY) - c) * q, q, -q);
-    bound((xHi - atX + (yHi - atY) - c) * q, -q, -q);
+    bound((bxLo - xLo + (byLo - yLo) - c) * q, q, q);
+    bound((xHi - bxHi + (byLo - yLo) - c) * q, -q, q);
+    bound((bxLo - xLo + (yHi - byHi) - c) * q, q, -q);
+    bound((xHi - bxHi + (yHi - byHi) - c) * q, -q, -q);
     // the sky is wide and short: the sense that flattens a steep heading is favoured a little, so the target runs
     // along the band rather than across it
     if (Math.abs(hy) > 0.3) {
       if (hx * hy < 0) needCw *= 0.85;
       else needCcw *= 0.85;
     }
+    // the target itself inside its range: room to wheel the other way
     const inside = atX >= xLo && atX <= xHi && atY >= yLo && atY <= yHi;
     const needOf = (side: number): number => (side > 0 ? needCw : needCcw);
     // a steer starts once clearing the bounds would take an arc tighter than 3.3 turning radii (1.3 on a phone, whose
@@ -571,9 +630,10 @@ export function createFlock({
     else if (atH < -TAU) atH += TAU;
     atX += Math.cos(atH) * sp * dt;
     atY += Math.sin(atH) * sp * dt;
-    // a resize can leave it far outside: never more than a turn's radius beyond its range
+    // a resize can leave it far outside: never more than a turn's radius beyond its range, and never down to the
+    // horizon, where it would lead the body into the ground (a short sky's band is less than a turn tall)
     atX = clamp(atX, xLo - r, xHi + r);
-    atY = clamp(atY, yLo - r, yHi + r);
+    atY = clamp(atY, yLo - r, Math.min(yHi + r, hz * 0.9));
   }
 
   function seed(): void {
@@ -902,6 +962,29 @@ export function createFlock({
     }
     g.closePath();
   }
+  // the same bird fluttering: its wing at phase `ph` of a beat, as a second subpath traced in the body's sense (the tip
+  // may fall either side of the shoulder line, so the shoulder's two points are taken in the order that keeps it so)
+  function flapPoly(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    s: number,
+    f: number,
+    ph: number,
+  ): void {
+    perchedPoly(g, x, y, s, f);
+    const tip = FLAP_TIP[(ph * 4) | 0] ?? FLAP_TIP[0];
+    if (!tip) return;
+    const cross =
+      (FLAP_BACK.x - FLAP_FRONT.x) * (tip.y - FLAP_FRONT.y) -
+      (FLAP_BACK.y - FLAP_FRONT.y) * (tip.x - FLAP_FRONT.x);
+    const a = cross < 0 ? FLAP_FRONT : FLAP_BACK;
+    const b = cross < 0 ? FLAP_BACK : FLAP_FRONT;
+    g.moveTo(x + a.x * f * s, y - a.y * s);
+    g.lineTo(x + b.x * f * s, y - b.y * s);
+    g.lineTo(x + tip.x * f * s, y - tip.y * s);
+    g.closePath();
+  }
 
   // the landscape's perched birds live in a layer of their own, its bottom on the horizon, so a frame composes one
   // image wherever the sky's height puts it instead of filling thousands of overlapping silhouettes: a bird is added
@@ -959,7 +1042,7 @@ export function createFlock({
     lctx.restore();
   }
 
-  // a flutter: a perched bird beats its wings in place for a second, drawn live (a landscape bird is cut out of the layer
+  // a flutter: a perched bird beats its wing in place for a second, drawn live (a landscape bird is cut out of the layer
   // until it settles back in), then it is a perched silhouette again; not while it is fluttering or cooling down
   function flutter(b: Bird): boolean {
     if (b.flutT > tNow || tNow < b.flutC) return false;
@@ -973,18 +1056,31 @@ export function createFlock({
   function seen(b: Bird): boolean {
     return b.perched && (!b.stay || (b.y > layout.hz + 2 && b.y < layout.H));
   }
+  // a random flutter on a hairline bird that can be seen (one of the few, so they are listed and one is drawn), or on
+  // a landscape bird (one of thousands, so a few draws find one); each says whether it found one
+  const seenStay: Bird[] = [];
+  function flutterHair(): boolean {
+    seenStay.length = 0;
+    for (const b of stayBirds) if (seen(b) && b.flutT <= tNow && tNow >= b.flutC) seenStay.push(b);
+    const b = seenStay[(Math.random() * seenStay.length) | 0];
+    return b !== undefined && flutter(b);
+  }
+  function flutterLand(): boolean {
+    for (let tries = 0; tries < 12; tries++) {
+      const b = birds[(Math.random() * N) | 0];
+      if (b && !b.stay && seen(b) && flutter(b)) return true;
+    }
+    return false;
+  }
   // the flutters a frame starts: about one every 3 s somewhere, on a hairline bird 70% of the time, else in the
-  // landscape; and, when the pointer has moved (or a finger tapped), the perched birds within its reach, a few at most
+  // landscape (the other place when the chosen one has no bird to spare, so the rate holds); and, when the pointer has
+  // moved (or a finger tapped), the perched birds within its reach, a few at most
   function flutters(): void {
     if (tNow >= flutNext) {
       flutNext = tNow + FLUT_EVERY * (0.5 + Math.random());
-      for (let tries = 0; tries < 8; tries++) {
-        const hair = Math.random() < FLUT_HAIR;
-        const b = hair
-          ? stayBirds[(Math.random() * stayBirds.length) | 0]
-          : birds[(Math.random() * N) | 0];
-        if (b && (hair || !b.stay) && seen(b) && flutter(b)) break;
-      }
+      if (Math.random() < FLUT_HAIR) {
+        if (!flutterHair()) flutterLand();
+      } else if (!flutterLand()) flutterHair();
     }
     if (!ptrFlut) return;
     ptrFlut = false;
@@ -1048,9 +1144,8 @@ export function createFlock({
     const minSp = m ? 35 : 45;
     // a starling cruises: on the wing the speed is pulled toward this each frame, so the body never stalls or sprints
     const cruise = m ? 105 : 140;
-    // the target's pull, firmer on a phone, where the body is wider than the sky's turns and would otherwise slosh
-    const attract = m ? ATTRACT * 1.3 : ATTRACT;
-    const far = W * STRAY_AT;
+    const attract = m ? ATTRACT_M : ATTRACT;
+    const edge = m ? EDGE_ZONE_M : EDGE_ZONE;
     const { x: czx, y: czy, r: czr } = layout.clockZone;
     const czr2 = czr * czr;
     const { x: nzx, y: nzy, r: nzr } = layout.navZone;
@@ -1285,17 +1380,26 @@ export function createFlock({
       }
       // keep the flock off the land before it roosts: the ground pushes a bird up from a fifth of the sky over the
       // horizon, gently at first and growing with the square of the way down, firm at the reed tips, so a bird that dips
-      // curves away well above the reeds rather than bouncing off a line. The sides and the top are open, a bird may fly
-      // off the screen and come back; only a straggler more than a quarter of the width out is drawn back, very softly
+      // curves away well above the reeds rather than bouncing off a line. The sides and the top are open: a bird in the
+      // murmuration may fly off the screen and come back, pushed back the same way the farther out it is, so the body's
+      // edge crosses the screen's and turns back out of sight (the arriving stream is still on its way in)
       if (rb === 0) {
         const over = b.y - (hz - zone);
         if (over > 0) {
           const q = over / zoneFirm;
           fy -= GROUND_FIRM * q * q;
         }
-        if (b.x < -far) fx += (-far - b.x) * STRAY_K;
-        else if (b.x > W + far) fx -= (b.x - W - far) * STRAY_K;
-        if (b.y < -far) fy += (-far - b.y) * STRAY_K;
+        if (g >= 1) {
+          const outX = b.x < 0 ? -b.x : b.x > W ? b.x - W : 0;
+          if (outX > 0) {
+            const q = Math.min(2, outX / edge);
+            fx += (b.x < 0 ? 1 : -1) * EDGE_FIRM * q * q;
+          }
+          if (b.y < 0) {
+            const q = Math.min(2, -b.y / edge);
+            fy += EDGE_FIRM * q * q;
+          }
+        }
       }
       const ovx = b.vx;
       const ovy = b.vy;
@@ -1393,22 +1497,15 @@ export function createFlock({
         const y = b.y;
         if (b.perched) {
           if (b.flutT > tNow) {
-            // fluttering: the flying silhouette beating in place over its perch, pointing up and leaning the way it
-            // faces so the wings lie along the ground, lifted by a hop of a px or two; a landscape bird is out of the
-            // layer meanwhile and drawn here in the layer's colour
+            // fluttering: the perched silhouette with its wing beating, hopped up for the second (quickly up, settling
+            // back as the flutter ends); a landscape bird is out of the layer meanwhile and drawn here in the layer's
+            // colour, lifted clear of the crowd or the sail it sits on
             if (b.stay && (y < hz + 2 || y > H + 6)) continue;
             if (pass !== (b.stay ? (b.lit ? 2 : 1) : 0)) continue;
-            const u = b.bsz * 0.9;
-            const a = -Math.PI / 2 + b.bfc * 0.45;
-            const hop = 2 * Math.sin(Math.PI * (1 - (b.flutT - tNow) / FLUT_S));
-            wingPoly(
-              x,
-              y - 0.5 * u - hop,
-              Math.cos(a) * u,
-              Math.sin(a) * u,
-              1,
-              (tNow * b.rate) % 1,
-            );
+            const f = 1 - (b.flutT - tNow) / FLUT_S;
+            const lift = b.stay ? FLUT_HOP : b.rI < nReed ? FLUT_HOP_REED : FLUT_HOP_MILL;
+            const hop = b.bsz * lift * Math.sqrt(Math.sin(Math.PI * f));
+            flapPoly(ctx, x, y - hop, b.bsz, b.bfc, (tNow * b.rate) % 1);
             continue;
           }
           // a perched starling on a hairline: a recognisable silhouette, its size and facing its own, on the land only
