@@ -79,9 +79,9 @@
     --tap: 44px;
     --nav-h: 28px;
     --sky-shade: 24px;
-    --sun-d: 64px;
-    --sun-x: 30%;
-    --sun-glow: 260px;
+    --sun-d: 128px;
+    --sun-x: 29%;
+    --sun-glow: 340px;
     --mill-h: 124px;
     --mill-s-h: 50px;
     --reeds-h: 26px;
@@ -107,11 +107,13 @@
     --chart-top: 80px;
     --chart-side: 72px;
     --chart-bottom: calc(var(--mill-h) + 6px);
+    /* the slim cloud banks' bottom edge above the live horizon: just over the big mill's sails */
+    --cloud-low: calc(var(--mill-h) + 12px);
     --grain-a: 0.08;
     --night-y: 300vh;
 
     /* the moon: a plain pale disc that rises behind the land at the right third and settles a third of the way up the last sky */
-    --luna-d: 96px;
+    --luna-d: 115px;
     --luna-x-frac: 0.68;
     --luna-rest: 0.3333;
     --luna-a: 0.9;
@@ -147,6 +149,10 @@
     --p1: clamp(0, calc((var(--sun) - 0.4) / 0.6), 1);
     --p2: clamp(0, calc(var(--sun) / 0.4), 1);
     --lit: clamp(0, calc((var(--sun) - 0.5) / 0.5), 1);
+    /* the silhouettes (the mills): black against the lit sky, lightened to a moonlit navy as the sky goes dark under them
+       (--p2 is 1 until the sun is at 0.4 and 0 at night), so they still read against the starfield */
+    --c-sil-night: #232e4c;
+    --sil: color-mix(in oklab, var(--color-sil) calc(var(--p2) * 100%), var(--c-sil-night));
     /* the clouds: a violet-grey body toned toward the sky of the moment, a lit underside that follows the sun (yellow-orange
        at golden hour, a darker peach as it goes), and a drift that parts them toward the sides and fades them out as the
        stars come out (0 until the sun is at 0.55, 1 by 0.15) */
@@ -225,9 +231,9 @@
       --fs-chart-date: 11px;
       --stop-pad: 56px;
       --pad-night: 0px;
-      --sun-d: 44px;
-      --sun-x: 34%;
-      --sun-glow: 170px;
+      --sun-d: 88px;
+      --sun-x: 30%;
+      --sun-glow: 230px;
       --mill-h: 70px;
       --mill-s-h: 30px;
       --reeds-h: 16px;
@@ -241,8 +247,8 @@
       --sky-shade: 36px;
       --chart-top: 60px;
       --chart-side: 46px;
-      --chart-bottom: 38px;
-      --luna-d: 64px;
+      --chart-bottom: 76px; /* the big mill's height plus 6, as on a desktop, so its sails stay under the axis dates; a plain length, which the script reads */
+      --luna-d: 77px;
       --luna-x-frac: 0.7;
       --fs-meta: 12px;
       --track-meta: -0.02em;

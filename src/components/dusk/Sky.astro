@@ -12,56 +12,82 @@
 
 <div class="sky" aria-hidden="true">
   <div class="sun"></div>
-  <!-- the clouds: four long, low bodies over the polder, each a violet-grey body with a lit underside that follows the sun; they part toward the sides and fade as the stars come out -->
-  <svg
-    class="clouds"
-    viewBox="0 0 1440 320"
-    preserveAspectRatio="xMidYMin meet"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <defs>
-      <!-- the body colour down to the last 12%, where it turns to the lit colour; the rim is that colour fading out at the tips -->
-      <linearGradient id="cloud-g" x1="0" y1="0" x2="0" y2="1">
-        <stop class="g-body" offset="0"></stop>
-        <stop class="g-body" offset="0.88"></stop>
-        <stop class="g-lit" offset="1"></stop>
-      </linearGradient>
-      <linearGradient id="cloud-rim-g" x1="0" y1="0" x2="1" y2="0">
-        <stop class="g-lit" offset="0" stop-opacity="0"></stop>
-        <stop class="g-lit" offset="0.15" stop-opacity="0.7"></stop>
-        <stop class="g-lit" offset="0.85" stop-opacity="0.7"></stop>
-        <stop class="g-lit" offset="1" stop-opacity="0"></stop>
-      </linearGradient>
-    </defs>
-    <g class="cloud c1">
+  <!-- the clouds: four slim banks low over the polder, just above the big mill's sails, and three cumulus banks that get fluffier and taller toward the top of the sky; each a violet-grey body with a lit underside that follows the sun. They part toward the sides and fade as the stars come out. -->
+  <div class="clouds">
+    <svg
+      class="cloud-low"
+      viewBox="0 94 1440 128"
+      preserveAspectRatio="xMidYMax meet"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <!-- the body colour down to the last 12%, where it turns to the lit colour; the rim is that colour fading out at the tips -->
+        <linearGradient id="cloud-g" x1="0" y1="0" x2="0" y2="1">
+          <stop class="g-body" offset="0"></stop>
+          <stop class="g-body" offset="0.88"></stop>
+          <stop class="g-lit" offset="1"></stop>
+        </linearGradient>
+        <linearGradient id="cloud-rim-g" x1="0" y1="0" x2="1" y2="0">
+          <stop class="g-lit" offset="0" stop-opacity="0"></stop>
+          <stop class="g-lit" offset="0.15" stop-opacity="0.7"></stop>
+          <stop class="g-lit" offset="0.85" stop-opacity="0.7"></stop>
+          <stop class="g-lit" offset="1" stop-opacity="0"></stop>
+        </linearGradient>
+      </defs>
+      <g class="cloud c1">
+        <path
+          class="body"
+          d="M8 170 C8.7 169.4 10 167.3 12 166.3 C14 165.2 13.3 164.7 20 163.8 C26.7 162.9 44 162.3 52 161 C60 159.7 62 157.3 68 155.8 C74 154.3 79.7 153 88 152 C96.3 151 108 150.1 118 150 C128 149.9 141.3 153 148 151.5 C154.7 150 154.3 143.8 158 141.1 C161.7 138.3 165.7 136.1 170 135.1 C174.3 134 179.3 133.8 184 134.6 C188.7 135.4 194.7 140.5 198 139.7 C201.3 139 201.7 132.3 204 130 C206.3 127.7 209.3 126 212 126 C214.7 126 217.7 127.8 220 130 C222.3 132.2 220.7 137.9 226 139.2 C231.3 140.6 243.7 138 252 138 C260.3 138 270 142 276 139.4 C282 136.9 285 126.2 288 122.8 C291 119.5 292 120 294 119.2 C296 118.4 297.3 117.6 300 118 C302.7 118.4 306.7 119.2 310 121.3 C313.3 123.4 317.3 130.1 320 130.4 C322.7 130.7 324 124.6 326 123.3 C328 121.9 329.7 121.1 332 122.3 C334.3 123.5 333.7 129 340 130.4 C346.3 131.8 359 129.4 370 130.8 C381 132.3 398.7 136.8 406 139 C413.3 141.1 411.7 141.7 414 143.7 C416.3 145.7 414 149.9 420 151 C426 152.1 440.7 149.7 450 150.3 C459.3 150.9 468.7 152.4 476 154.4 C483.3 156.4 489 160.3 494 162.1 C499 163.8 503 163.6 506 164.9 C509 166.2 511 169.1 512 170 C360.8 173 159.2 173 8 170 Z"
+        ></path>
+        <path class="rim" d="M481.8 170 C348.7 173 171.3 173 38.2 170"></path>
+      </g>
+      <g class="cloud c2">
+        <path
+          class="body"
+          d="M112 214 C112.7 213.5 114 211.8 116 210.9 C118 210.1 116.7 209.7 124 209 C131.3 208.4 151.7 208.1 160 207.1 C168.3 206 169 203.8 174 202.6 C179 201.4 183.7 200.6 190 200 C196.3 199.4 204.3 198.9 212 199 C219.7 199.1 231 201.2 236 200.5 C241 199.8 239.7 196.3 242 194.6 C244.3 192.9 246.3 191.3 250 190.2 C253.7 189.1 259.7 187.9 264 188.1 C268.3 188.2 273 191.6 276 191 C279 190.4 280 186 282 184.5 C284 183 286 182 288 182 C290 182 292 182.9 294 184.5 C296 186 295.7 190.4 300 191.3 C304.3 192.2 313 190 320 190 C327 190 337 192.5 342 191.1 C347 189.7 347 183.8 350 181.6 C353 179.5 356.7 178 360 178 C363.3 178 367.3 179.9 370 181.6 C372.7 183.3 374.3 185.8 376 188.2 C377.7 190.6 379 194.5 380 195.9 C381 197.3 378 196.8 382 196.5 C386 196.2 396.7 194.3 404 194.1 C411.3 193.8 420 194.5 426 195.2 C432 195.8 435.3 196.6 440 197.9 C444.7 199.3 446.3 201.8 454 203 C461.7 204.3 476.7 204.4 486 205.7 C495.3 207.1 505.3 209.7 510 211.1 C514.7 212.5 513.3 213.5 514 214 C393.4 217 232.6 217 112 214 Z"
+        ></path>
+        <path class="rim" d="M489.9 214 C383.8 217 242.2 217 136.1 214"></path>
+      </g>
+      <g class="cloud c3">
+        <path
+          class="body"
+          d="M694 192 C695.3 191.3 696 188.8 702 187.6 C708 186.4 723 186 730 184.7 C737 183.4 738.7 181.3 744 179.9 C749.3 178.6 754.3 177.5 762 176.7 C769.7 175.8 780.7 175 790 175 C799.3 175 811.7 177.6 818 176.7 C824.3 175.7 824.3 171.2 828 169.3 C831.7 167.3 835.7 165.9 840 165 C844.3 164.2 849.3 163.8 854 164.2 C858.7 164.5 864.7 167.9 868 167.2 C871.3 166.5 872 161.6 874 160.1 C876 158.5 878 158 880 158 C882 158 883.7 158.4 886 160.1 C888.3 161.7 888.3 167 894 168 C899.7 169 911 166.2 920 166 C929 165.9 941.7 169.3 948 167.3 C954.3 165.2 955.3 156.7 958 153.8 C960.7 150.9 961.7 150.8 964 149.8 C966.3 148.8 969.3 148 972 148 C974.7 148 977 148.5 980 149.8 C983 151.1 987.7 155.6 990 155.9 C992.3 156.2 992.3 152.3 994 151.4 C995.7 150.5 997.3 148.8 1000 150.3 C1002.7 151.9 1005.3 159.1 1010 160.8 C1014.7 162.4 1022 159.8 1028 160.2 C1034 160.6 1040.7 161.8 1046 163.2 C1051.3 164.7 1056 166.7 1060 168.8 C1064 170.9 1064.7 174 1070 175.8 C1075.3 177.6 1086 177.8 1092 179.5 C1098 181.2 1101 184.6 1106 186.2 C1111 187.7 1118.7 187.8 1122 188.8 C1125.3 189.8 1125.3 191.5 1126 192 C996.4 195 823.6 195 694 192 Z"
+        ></path>
+        <path class="rim" d="M1100.1 192 C986 195 834 195 719.9 192"></path>
+      </g>
+      <g class="cloud c4">
+        <path
+          class="body"
+          d="M962 146 C962.3 145.6 962.3 144.4 964 143.5 C965.7 142.6 965.7 141.6 972 140.7 C978.3 139.8 994.3 139.3 1002 138 C1009.7 136.7 1012 134.4 1018 132.9 C1024 131.5 1029.3 130.4 1038 129.5 C1046.7 128.7 1059.7 127.9 1070 128 C1080.3 128.2 1093.3 131.3 1100 130.3 C1106.7 129.3 1106.3 124.1 1110 121.9 C1113.7 119.7 1117.7 118.1 1122 117.1 C1126.3 116.2 1131.7 115.9 1136 116.2 C1140.3 116.5 1144.7 120 1148 119 C1151.3 118 1153.7 112.1 1156 110.3 C1158.3 108.5 1160 108 1162 108 C1164 108 1165.7 108.4 1168 110.3 C1170.3 112.2 1169.7 118.2 1176 119.5 C1182.3 120.8 1196 117.9 1206 118 C1216 118.1 1229.3 122 1236 119.8 C1242.7 117.7 1243.3 108.1 1246 105 C1248.7 101.9 1250 102 1252 101.2 C1254 100.4 1255.3 99.6 1258 100 C1260.7 100.4 1265 101.4 1268 103.4 C1271 105.5 1273.7 111.8 1276 112.2 C1278.3 112.5 1280.3 106.8 1282 105.4 C1283.7 104 1284.3 103.7 1286 104 C1287.7 104.3 1290.3 105.6 1292 107.2 C1293.7 108.8 1291.7 112.8 1296 113.6 C1300.3 114.4 1310.7 111.9 1318 112 C1325.3 112.1 1333.3 113 1340 114.3 C1346.7 115.6 1352.3 117.3 1358 119.6 C1363.7 121.9 1366.7 126.1 1374 128 C1381.3 129.9 1394 129.1 1402 130.9 C1410 132.8 1415.7 137.3 1422 139.1 C1428.3 141 1436 140.7 1440 141.8 C1444 142.9 1445 145.3 1446 146 C1300.8 149 1107.2 149 962 146 Z"
+        ></path>
+        <path class="rim" d="M1417 146 C1289.2 149 1118.8 149 991 146"></path>
+      </g>
+    </svg>
+    <!-- the lowest cumulus: a long low bank with one gentle dome, right of centre -->
+    <svg class="cumulus k1" viewBox="0 0 240 73" xmlns="http://www.w3.org/2000/svg">
       <path
         class="body"
-        d="M8 150 C8.7 149.4 10 147.3 12 146.3 C14 145.2 13.3 144.7 20 143.8 C26.7 142.9 44 142.3 52 141 C60 139.7 62 137.3 68 135.8 C74 134.3 79.7 133 88 132 C96.3 131 108 130.1 118 130 C128 129.9 141.3 133 148 131.5 C154.7 130 154.3 123.8 158 121.1 C161.7 118.3 165.7 116.1 170 115.1 C174.3 114 179.3 113.8 184 114.6 C188.7 115.4 194.7 120.5 198 119.7 C201.3 119 201.7 112.3 204 110 C206.3 107.7 209.3 106 212 106 C214.7 106 217.7 107.8 220 110 C222.3 112.2 220.7 117.9 226 119.2 C231.3 120.6 243.7 118 252 118 C260.3 118 270 122 276 119.4 C282 116.9 285 106.2 288 102.8 C291 99.5 292 100 294 99.2 C296 98.4 297.3 97.6 300 98 C302.7 98.4 306.7 99.2 310 101.3 C313.3 103.4 317.3 110.1 320 110.4 C322.7 110.7 324 104.6 326 103.3 C328 101.9 329.7 101.1 332 102.3 C334.3 103.5 333.7 109 340 110.4 C346.3 111.8 359 109.4 370 110.8 C381 112.3 398.7 116.8 406 119 C413.3 121.1 411.7 121.7 414 123.7 C416.3 125.7 414 129.9 420 131 C426 132.1 440.7 129.7 450 130.3 C459.3 130.9 468.7 132.4 476 134.4 C483.3 136.4 489 140.3 494 142.1 C499 143.8 503 143.6 506 144.9 C509 146.2 511 149.1 512 150 C360.8 153 159.2 153 8 150 Z"
+        d="M0 68A20.3 20.3 0 0 1 -1 47.3A5.9 5.9 0 0 1 1.9 38.8A7 7 0 0 1 9.8 34.6A7.6 7.6 0 0 1 21.1 36.9A20.3 20.3 0 0 1 26.6 38.9A30.5 30.5 0 0 1 29.2 33.5A8.4 8.4 0 0 1 39.5 21.6A9.6 9.6 0 0 1 50 14.7A10.6 10.6 0 0 1 61.8 16.7A9.3 9.3 0 0 1 61.9 16.6A13.7 13.7 0 0 1 81.1 6.8A38.1 38.1 0 0 1 117.9 5.4A11.2 11.2 0 0 1 134.9 12.6A9.8 9.8 0 0 1 138.6 14.5A33 33 0 0 1 172.5 26.1A27.9 27.9 0 0 1 190.7 24A7.7 7.7 0 0 1 203.2 30.4A27.9 27.9 0 0 1 208.6 36.9A22.9 22.9 0 0 1 221.1 33.7A6 6 0 0 1 232.2 37.1A22.9 22.9 0 0 1 240 68C168 70.9 72 70.9 0 68Z"
       ></path>
-      <path class="rim" d="M481.8 150 C348.7 153 171.3 153 38.2 150"></path>
-    </g>
-    <g class="cloud c2">
+      <path class="rim" d="M226.8 68.5C161 70.7 79 70.7 13.2 68.5"></path>
+    </svg>
+    <!-- the middle cumulus: a shoulder on the left and a higher dome right of it -->
+    <svg class="cumulus k2" viewBox="0 0 220 103" xmlns="http://www.w3.org/2000/svg">
       <path
         class="body"
-        d="M112 214 C112.7 213.5 114 211.8 116 210.9 C118 210.1 116.7 209.7 124 209 C131.3 208.4 151.7 208.1 160 207.1 C168.3 206 169 203.8 174 202.6 C179 201.4 183.7 200.6 190 200 C196.3 199.4 204.3 198.9 212 199 C219.7 199.1 231 201.2 236 200.5 C241 199.8 239.7 196.3 242 194.6 C244.3 192.9 246.3 191.3 250 190.2 C253.7 189.1 259.7 187.9 264 188.1 C268.3 188.2 273 191.6 276 191 C279 190.4 280 186 282 184.5 C284 183 286 182 288 182 C290 182 292 182.9 294 184.5 C296 186 295.7 190.4 300 191.3 C304.3 192.2 313 190 320 190 C327 190 337 192.5 342 191.1 C347 189.7 347 183.8 350 181.6 C353 179.5 356.7 178 360 178 C363.3 178 367.3 179.9 370 181.6 C372.7 183.3 374.3 185.8 376 188.2 C377.7 190.6 379 194.5 380 195.9 C381 197.3 378 196.8 382 196.5 C386 196.2 396.7 194.3 404 194.1 C411.3 193.8 420 194.5 426 195.2 C432 195.8 435.3 196.6 440 197.9 C444.7 199.3 446.3 201.8 454 203 C461.7 204.3 476.7 204.4 486 205.7 C495.3 207.1 505.3 209.7 510 211.1 C514.7 212.5 513.3 213.5 514 214 C393.4 217 232.6 217 112 214 Z"
+        d="M0 98A16 16 0 0 1 1.5 79.8A3.3 3.3 0 0 1 6.4 75.8A16 16 0 0 1 8.2 75A5.2 5.2 0 0 1 15.4 72.3A9.3 9.3 0 0 1 12.7 64.3A11.2 11.2 0 0 1 21.3 53.5A10.4 10.4 0 0 1 34 52.6A27.7 27.7 0 0 1 35.6 52.1A8.2 8.2 0 0 1 49 49.6A34.1 34.1 0 0 1 55.2 40.4A7.1 7.1 0 0 1 66.4 32.5A34.1 34.1 0 0 1 75.4 30A14.2 14.2 0 0 1 94 14A9.2 9.2 0 0 1 94.5 13.3A15.4 15.4 0 0 1 118.2 4.3A11.7 11.7 0 0 1 130.5 9.7A11 11 0 0 1 146.2 17.6A12.8 12.8 0 0 1 155 39.6A40.5 40.5 0 0 1 156.2 44.3A29.9 29.9 0 0 1 166.7 46.8A9.6 9.6 0 0 1 180.2 49.6A9.5 9.5 0 0 1 184.8 63.9A21.3 21.3 0 0 1 199.9 70.4A6.8 6.8 0 0 1 208.7 77.2A13.9 13.9 0 0 1 209.5 77.3A4.2 4.2 0 0 1 216.8 80.3A13.9 13.9 0 0 1 220 98C154 100.6 66 100.6 0 98Z"
       ></path>
-      <path class="rim" d="M489.9 214 C383.8 217 242.2 217 136.1 214"></path>
-    </g>
-    <g class="cloud c3">
+      <path class="rim" d="M207.9 98.4C147.6 100.5 72.4 100.5 12.1 98.4"></path>
+    </svg>
+    <!-- the top cumulus: a towering head left of centre and a long trailing shoulder -->
+    <svg class="cumulus k3" viewBox="0 0 200 108" xmlns="http://www.w3.org/2000/svg">
       <path
         class="body"
-        d="M694 192 C695.3 191.3 696 188.8 702 187.6 C708 186.4 723 186 730 184.7 C737 183.4 738.7 181.3 744 179.9 C749.3 178.6 754.3 177.5 762 176.7 C769.7 175.8 780.7 175 790 175 C799.3 175 811.7 177.6 818 176.7 C824.3 175.7 824.3 171.2 828 169.3 C831.7 167.3 835.7 165.9 840 165 C844.3 164.2 849.3 163.8 854 164.2 C858.7 164.5 864.7 167.9 868 167.2 C871.3 166.5 872 161.6 874 160.1 C876 158.5 878 158 880 158 C882 158 883.7 158.4 886 160.1 C888.3 161.7 888.3 167 894 168 C899.7 169 911 166.2 920 166 C929 165.9 941.7 169.3 948 167.3 C954.3 165.2 955.3 156.7 958 153.8 C960.7 150.9 961.7 150.8 964 149.8 C966.3 148.8 969.3 148 972 148 C974.7 148 977 148.5 980 149.8 C983 151.1 987.7 155.6 990 155.9 C992.3 156.2 992.3 152.3 994 151.4 C995.7 150.5 997.3 148.8 1000 150.3 C1002.7 151.9 1005.3 159.1 1010 160.8 C1014.7 162.4 1022 159.8 1028 160.2 C1034 160.6 1040.7 161.8 1046 163.2 C1051.3 164.7 1056 166.7 1060 168.8 C1064 170.9 1064.7 174 1070 175.8 C1075.3 177.6 1086 177.8 1092 179.5 C1098 181.2 1101 184.6 1106 186.2 C1111 187.7 1118.7 187.8 1122 188.8 C1125.3 189.8 1125.3 191.5 1126 192 C996.4 195 823.6 195 694 192 Z"
+        d="M0 103A13.4 13.4 0 0 1 0.1 89.4A5 5 0 0 1 8 83.4A13.4 13.4 0 0 1 11.7 82.9A24.9 24.9 0 0 1 16.7 65.4A5.3 5.3 0 0 1 24.4 58.8A24.9 24.9 0 0 1 29.3 56.7A38.4 38.4 0 0 1 31.8 36.7A10.9 10.9 0 0 1 32.7 21.3A10.2 10.2 0 0 1 36.6 17.4A12.3 12.3 0 0 1 51.9 16.1A38.4 38.4 0 0 1 52.4 15.8A8.3 8.3 0 0 1 52.6 15.3A11.1 11.1 0 0 1 70.1 9.7A13 13 0 0 1 91.5 5.1A10.7 10.7 0 0 1 103.5 9.6A6.9 6.9 0 0 1 109.8 18.3A32.6 32.6 0 0 1 114.1 23.8A7.2 7.2 0 0 1 117.2 23.7A11.8 11.8 0 0 1 130.5 33.7A11.6 11.6 0 0 1 144.3 49.1A10 10 0 0 1 154.8 55.5A7.8 7.8 0 0 1 165.3 65.5A6.9 6.9 0 0 1 172.5 75.5A17.3 17.3 0 0 1 186.6 85.6A3.9 3.9 0 0 1 193.2 86.2A11.5 11.5 0 0 1 200 103C140 105.4 60 105.4 0 103Z"
       ></path>
-      <path class="rim" d="M1100.1 192 C986 195 834 195 719.9 192"></path>
-    </g>
-    <g class="cloud c4">
-      <path
-        class="body"
-        d="M962 106 C962.3 105.6 962.3 104.4 964 103.5 C965.7 102.6 965.7 101.6 972 100.7 C978.3 99.8 994.3 99.3 1002 98 C1009.7 96.7 1012 94.4 1018 92.9 C1024 91.5 1029.3 90.4 1038 89.5 C1046.7 88.7 1059.7 87.9 1070 88 C1080.3 88.2 1093.3 91.3 1100 90.3 C1106.7 89.3 1106.3 84.1 1110 81.9 C1113.7 79.7 1117.7 78.1 1122 77.1 C1126.3 76.2 1131.7 75.9 1136 76.2 C1140.3 76.5 1144.7 80 1148 79 C1151.3 78 1153.7 72.1 1156 70.3 C1158.3 68.5 1160 68 1162 68 C1164 68 1165.7 68.4 1168 70.3 C1170.3 72.2 1169.7 78.2 1176 79.5 C1182.3 80.8 1196 77.9 1206 78 C1216 78.1 1229.3 82 1236 79.8 C1242.7 77.7 1243.3 68.1 1246 65 C1248.7 61.9 1250 62 1252 61.2 C1254 60.4 1255.3 59.6 1258 60 C1260.7 60.4 1265 61.4 1268 63.4 C1271 65.5 1273.7 71.8 1276 72.2 C1278.3 72.5 1280.3 66.8 1282 65.4 C1283.7 64 1284.3 63.7 1286 64 C1287.7 64.3 1290.3 65.6 1292 67.2 C1293.7 68.8 1291.7 72.8 1296 73.6 C1300.3 74.4 1310.7 71.9 1318 72 C1325.3 72.1 1333.3 73 1340 74.3 C1346.7 75.6 1352.3 77.3 1358 79.6 C1363.7 81.9 1366.7 86.1 1374 88 C1381.3 89.9 1394 89.1 1402 90.9 C1410 92.8 1415.7 97.3 1422 99.1 C1428.3 101 1436 100.7 1440 101.8 C1444 102.9 1445 105.3 1446 106 C1300.8 109 1107.2 109 962 106 Z"
-      ></path>
-      <path class="rim" d="M1417 106 C1289.2 109 1118.8 109 991 106"></path>
-    </g>
-  </svg>
+      <path class="rim" d="M189 103.4C134.2 105.3 65.8 105.3 11 103.4"></path>
+    </svg>
+  </div>
   <div class="grain"></div>
   <!-- the twinkles: plus-shaped sparks on the stars, painted by script on a canvas the size of the night sky, under the stars, the moon, the mills and the reeds -->
   <canvas class="twinkles"></canvas>
@@ -226,20 +252,22 @@
     z-index: 6;
     background: linear-gradient(to bottom, var(--c-shade), transparent);
   }
-  /* the clouds: drawn in a 1440-wide box hung from the sky's top, so they keep their shape as the horizon moves; the box
-     rides up at half the horizon's rate, so a short sky keeps them in its upper part and off the big mill's sails. Each
-     body takes the shared vertical gradient (the body colour, then the lit colour over the last 12%) and a 1.5px rim
-     along its underside. The sun model drives all of it: the colours, the drift that parts the outer clouds 18% and the
-     inner ones 8% of the width toward the sides, and the layer's fade, gone before night. Scroll-driven, no transitions. */
+  /* the clouds, one layer the sun model fades out before night (gone by --sun 0.15) and parts toward the sides on the way.
+     The four slim banks are drawn in a 1440-wide box whose bottom hangs --cloud-low above the live horizon, just over the
+     big mill's sails, so they ride up with the horizon and stay in view when the sky shrinks for the dusk and most of them
+     for the roost. The cumulus banks sit above them at fractions of the golden-hour sky's height, so a tall portrait screen
+     has its upper sky filled too, each sized by that height (capped by the width) and bigger and more towering the higher
+     it sits; they ride with the horizon as well. Every body takes the shared vertical gradient (the body colour, then the
+     lit colour over the last 12%) and a 1.5px rim along its underside. Scroll-driven, no transitions. */
   .clouds {
     position: absolute;
-    left: 0;
-    top: calc((var(--horizon) - var(--horizon-0)) * 0.5);
-    width: 100%;
-    height: auto;
+    inset: 0;
+    opacity: calc(1 - var(--cloud-drift));
+  }
+  .clouds svg {
+    position: absolute;
     display: block;
     overflow: visible;
-    opacity: calc(1 - var(--cloud-drift));
   }
   .clouds .g-body {
     stop-color: var(--cloud-body);
@@ -257,6 +285,12 @@
     stroke-linecap: round;
     vector-effect: non-scaling-stroke;
   }
+  .cloud-low {
+    left: 0;
+    bottom: var(--cloud-low);
+    width: 100%;
+    height: auto;
+  }
   .clouds .c1 {
     transform: translateX(calc(var(--cloud-drift) * -260px));
   }
@@ -269,11 +303,48 @@
   .clouds .c4 {
     transform: translateX(calc(var(--cloud-drift) * 260px));
   }
+  .cumulus {
+    width: auto;
+  }
+  .cumulus.k1 {
+    left: 62%;
+    bottom: calc(var(--cloud-low) + var(--horizon-0) * 0.24);
+    height: min(calc(var(--horizon-0) * 0.17), 11vw);
+    transform: translateX(calc(var(--cloud-drift) * 200px));
+  }
+  .cumulus.k2 {
+    left: 8%;
+    bottom: calc(var(--cloud-low) + var(--horizon-0) * 0.36);
+    height: min(calc(var(--horizon-0) * 0.26), 15vw);
+    transform: translateX(calc(var(--cloud-drift) * -200px));
+  }
+  .cumulus.k3 {
+    left: 36%;
+    bottom: calc(var(--cloud-low) + var(--horizon-0) * 0.5);
+    height: min(calc(var(--horizon-0) * 0.36), 24vw);
+    transform: translateX(calc(var(--cloud-drift) * 60px));
+  }
   @media (max-width: 767px) {
-    /* on a phone the box is drawn wider than the screen, so the clouds keep their size and the sides fall off the edges */
-    .clouds {
+    /* on a phone the slim banks' box is drawn wider than the screen, so they keep their size and the sides fall off the
+       edges; the cumulus are set by hand for the short sky, under the nav's row */
+    .cloud-low {
       left: -40%;
       width: 180%;
+    }
+    .cumulus.k1 {
+      left: 58%;
+      bottom: calc(var(--cloud-low) + 68px);
+      height: 44px;
+    }
+    .cumulus.k2 {
+      left: 6%;
+      bottom: calc(var(--cloud-low) + 108px);
+      height: 58px;
+    }
+    .cumulus.k3 {
+      left: 42%;
+      bottom: calc(var(--cloud-low) + 140px);
+      height: 64px;
     }
   }
   .grain {
@@ -301,13 +372,13 @@
     );
     transform: translate(-50%, calc(50% + (1 - var(--sun)) * var(--sun-d) * 1.7));
   }
-  /* the mills: a tapered body with a cap and tail pole, four thin spars carrying latticed trapezoid sails (the sail is one symbol, used four times) */
+  /* the mills: a tapered body with a cap and tail pole, four thin spars carrying latticed trapezoid sails (the sail is one symbol, used four times); black silhouettes that turn a moonlit navy at night (--sil) */
   .mill {
     position: absolute;
     bottom: 0;
     z-index: 2;
-    fill: var(--color-sil);
-    stroke: var(--color-sil);
+    fill: var(--sil);
+    stroke: var(--sil);
     stroke-width: 0;
     overflow: visible;
     transition: opacity var(--dur-stars) var(--ease);
@@ -382,13 +453,6 @@
     opacity: calc(var(--lit) * 0.5);
     background: linear-gradient(to top, transparent, var(--color-hover) 50%, transparent);
   }
-  @media (max-width: 767px) {
-    /* the night sky on a phone belongs to the data; the mill returns, windows lit, for the moon */
-    html[data-moment='4'] .mill {
-      opacity: 0;
-    }
-  }
-
   /* the land's solid base: one flat, opaque band under the reeds, then a short tonal fade, so copy scrolling under the
      horizon dims into the land over --base-fade instead of being cut. Its warm tint at golden hour sits only in the first
      --lit-strip under the reeds. */
