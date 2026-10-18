@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current version is in
 [`.VERSION`](./.VERSION). See [`CLAUDE.md`](./CLAUDE.md#versioning) for when to bump which part.
 
+## [0.2.1] - 2026-10-18
+
+### Changed
+
+- The section on working together is titled "Flying point or on your wing": leading a product
+  team from the front, or coaching alongside, where "The lights are on" spoke of the mills' lights
+  rather than the work.
+
 ## [0.2.0] - 2026-10-16
 
 ### Added
