@@ -293,25 +293,25 @@ export interface PlateCaption {
 export const plates = {
   glide: {
     name: 'Glide',
-    note: 'Sturnus vulgaris, after my starlingsart.com model: full span, the short square tail closed.',
+    note: 'Sturnus vulgaris, the common starling from my starlingsart.com model: fully extended with the short square tail closed.',
     link: { text: 'starlingsart.com', href: personal.starlings },
   },
-  wingbeat: { name: 'One wingbeat', note: 'read right to left' },
+  wingbeat: { name: 'One wing-stroke', note: 'Flying to the left.' },
   flare: {
     name: 'Flare',
-    note: 'Braking for the roost: wrists thrown forward, the body pitched up, the tail fanned wide.',
+    note: 'Braking for the roost: wrists pushed forward, the body pitched up, and the tail fanned out.',
   },
   pair: {
     name: 'Point and wing',
-    note: "A pair in fast glide, one off the other's wingtip, the hands swept 27° back.",
+    note: "A pair in the fast glide pose, one off the other's wingtip, with hands swept 27° back.",
   },
   climb: {
     name: 'Climb',
-    note: 'Pitched up and beating hard: the tip whips up past the arm as the downstroke begins.',
+    note: 'Pitched up and flapping hard: the tip hyperextends upward past the arm as the downstroke begins.',
   },
   turn: {
     name: 'Banked turn',
-    note: 'Heading home, rolled 30°: the inner hand tucked back, the outer wing reaching forward.',
+    note: 'Heading home, rolling 30°: the inner shoulder tucked back, the outer wing reaching forward.',
   },
 } satisfies Record<string, PlateCaption>;
 
