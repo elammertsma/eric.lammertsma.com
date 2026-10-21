@@ -479,6 +479,35 @@ preview:
   land's birds, all but its link. The dusk caption is one line, on the numerals' grey caption
   line.
 
+Headlining NJT Tracker (2026-10-21). The owner asked how to headline NJT Tracker's numbers while
+keeping the evening's progression; the constellation, its real users, can only come out at night,
+five moments in. The answer keeps the chart as the night's payoff and says the number earlier where
+the hour does not matter, and lets the sky tease it as the hour allows:
+- The dusk panel, the page's only display figures and the second thing anyone reads, holds 15+
+  years in product, 15M+ monthly users and now 11K+ monthly riders in 3½ months (NJT Tracker,
+  built solo, $0 on marketing). The owner chose to drop "2 acquired startups", which the opening
+  summary already names. "0→11K" would sell the speed better, but five glyphs overflow a third of
+  the panel; the label's "in 3½ months" and the caption's "built solo" carry the speed instead,
+  since a bare 11K reads small beside 15M.
+- The evening star: NJT Tracker's latest day is the first star out. From the dusk until the night
+  (the moments 1 to 3) one star shines, with a soft halo and a slow glint, where the constellation
+  will put its newest point at night: placed by night.ts from the chart's own layout and anchored
+  to the sky's top, so it holds its place while the horizon rises over the roost and the lights
+  (the chart, anchored to the horizon, would carry it off the top). The sun model brings it out
+  ahead of every other star, in full by --sun 0.88, so it is out at the dusk's stop on every
+  screen (0.82 to 0.87 there). A pointer within 36 px, or a tap within 44, shows its figure,
+  "11,384 monthly riders / NJT Tracker · Oct 16", light on a dark halo for the dusk's light sky.
+  At the night it fades while the chart fades in, and the draw-in lights the latest day's star
+  first, at the same pixel (measured at 1440x900, 1920x1080 and on a phone), with its twinkle; the
+  rest come in around it in a random order.
+- Every NJT figure the page writes (the panel's, the night's rule and summary, the chart's
+  subtitle) is derived from src/data/njt-mau.json, so a snapshot refreshed from PostHog at build
+  time moves the words with the chart; the dot font gained the digits it lacked (3, 4, 6, 8) and a
+  K, since it skips a glyph it lacks and a 13K+ would have read 1K+.
+- Offered and not taken: a "Now" sentence in the hero's summary (direct, but weight on a quiet
+  first screen); moving the night earlier (the chart needs the dark); swapping the lights and the
+  night (one section gained for the lit windows' meaning lost).
+
 The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; px/s² unless said):
 - Separation: 900 / d² from each of up to 8 neighbours inside the separation radius (about 8 px,
   breathing ±30% on the 8.5 s pulse; the core keeps a little more room).

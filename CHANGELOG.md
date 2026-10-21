@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current version is in
 [`.VERSION`](./.VERSION). See [`CLAUDE.md`](./CLAUDE.md#versioning) for when to bump which part.
 
+## [0.4.0] - 2026-10-21
+
+### Added
+
+- NJT Tracker's latest day is the first star of the evening: from the dusk on, a single star
+  shines where the night's constellation will put its newest point, and a pointer or a tap shows
+  its figure (11,384 monthly riders on Oct 16). At the night it hands over to the chart's own
+  star, which now lights first as the rest of the constellation draws in around it.
+
+### Changed
+
+- The dusk panel headlines NJT Tracker: 11K+ monthly riders in 3½ months, built solo with $0 on
+  marketing, in place of the two acquired startups, which the opening summary already names.
+- NJT Tracker's figures on the panel, in the night's notes and in the chart's subtitle come from
+  its monthly-active-users data, so a refreshed snapshot moves them together with the chart. The
+  dot font has every digit for it.
+
 ## [0.3.0] - 2026-10-18
 
 ### Added

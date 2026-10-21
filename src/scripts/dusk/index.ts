@@ -27,6 +27,7 @@ export function initDusk(): void {
   const chartSvg = find('.stars .chart', SVGSVGElement);
   const fieldSvg = find('.field', SVGSVGElement);
   const capEl = find('.stars .cap', HTMLElement);
+  const firstStar = find('.sky .first-star', HTMLElement);
   const sections = [...document.querySelectorAll('section[data-moment]')];
   // the hero's height, for the dissolve of the summary while the name stays; independent of the rest of the evening
   const golden = find('#golden', HTMLElement);
@@ -83,7 +84,7 @@ export function initDusk(): void {
     rm,
     mobileQ,
   });
-  const night = createNight({ chart: chartSvg, field: fieldSvg, cap: capEl });
+  const night = createNight({ chart: chartSvg, field: fieldSvg, cap: capEl, first: firstStar });
   const moon = createMoon({ sky, layout, presence, rm, horizonFor: ev.horizonFor });
   // the rocket and the astronaut over the moon: cued once the moon is up, held while the moment is out of view
   const finale = createFinale({ sky, layout, presence, rm, moon });
@@ -173,16 +174,20 @@ export function initDusk(): void {
   // the mouse's last place, so the constellation's labels follow a scroll that moves the chart under a still pointer
   let mouseX = -1e4;
   let mouseY = -1e4;
+  // the pointer over the sky's stars: the constellation's while the night is up; before it, from the dusk on, the evening
+  // star's (NJT Tracker's latest day, out alone where the night will put it)
+  function starsAt(x: number, y: number): void {
+    if (layout.moment === 4) night.hover(x, y);
+    else if (layout.moment >= 1 && layout.moment <= 3) night.hoverFirst(x, y);
+    else night.leave();
+  }
   function onScroll(): void {
     // a jump (a nav click, a dragged scrollbar): fast-forward the evening so no bird is caught mid-air over text
     const jumped = Math.abs(window.scrollY - prevSy) > layout.H * 0.6;
     prevSy = window.scrollY;
     ev.evening();
     drawNight();
-    if (mouseX > -1e3) {
-      if (layout.moment === 4) night.hover(mouseX, mouseY);
-      else night.leave();
-    }
+    if (mouseX > -1e3) starsAt(mouseX, mouseY);
     syncTwinkle();
     if (rm.matches) {
       flock.stillSoon(() => {
@@ -230,8 +235,8 @@ export function initDusk(): void {
   window.addEventListener('resize', onResize, { passive: true });
   // the falcon: the pointer wherever it is; a finger where it taps or drags, for a moment. The canvas takes no events,
   // so the window is listened to, passively, and scrolling is left alone. A touch ending leaves the page too, so only
-  // a mouse leaving takes the falcon away. The same events reach the constellation while the night is up: a pointer
-  // near a star shows its labels, a tap shows them for a moment.
+  // a mouse leaving takes the falcon away. The same events reach the stars: a pointer near the constellation's stars
+  // while the night is up, or near the evening star before it, shows their labels; a tap shows them for a moment.
   window.addEventListener(
     'pointermove',
     (e) => {
@@ -240,8 +245,7 @@ export function initDusk(): void {
         mouseX = e.clientX;
         mouseY = e.clientY;
         flock.pointer(e.clientX, e.clientY);
-        if (layout.moment === 4) night.hover(e.clientX, e.clientY);
-        else night.leave();
+        starsAt(e.clientX, e.clientY);
       }
     },
     { passive: true },
@@ -252,6 +256,7 @@ export function initDusk(): void {
       if (e.pointerType === 'touch') {
         flock.tap(e.clientX, e.clientY);
         if (layout.moment === 4) night.tap(e.clientX, e.clientY);
+        else if (layout.moment >= 1 && layout.moment <= 3) night.tapFirst(e.clientX, e.clientY);
       }
     },
     { passive: true },
