@@ -112,7 +112,7 @@ export interface Numeral {
 }
 
 export const numerals: Numeral[] = [
-  { text: '15+', label: 'years in product', caption: 'biomedical scientist first' },
+  { text: '15+', label: 'years in product', caption: 'two-time founder, then Head of Product' },
   { text: '15M+', label: 'monthly users', caption: 'Parkmobile, from 10K in two years' },
   // NJT Tracker's latest monthly active users, in thousands, and how long it took from launch: from its data, so a
   // refreshed snapshot moves the headline with the chart

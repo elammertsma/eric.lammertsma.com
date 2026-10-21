@@ -645,11 +645,12 @@ import Finale from './Finale.astro';
   }
   /* the evening star: NJT Tracker's latest day, the first star out. It stands where the night will put the latest day's
      star in the constellation (--fs-x, --fs-y, set by night.ts), anchored to the sky's top so it holds its place while the
-     horizon rises over the roost and the lights, and meets the chart there when the night's horizon comes. It shows from
-     the dusk until the night (the moments 1 to 3) and comes out with the sun model ahead of every other star, in full by
-     --sun 0.88, so it is out at the dusk's stop on every screen (night.ts counts it out from half way); at the night it
-     fades as the chart's own star lights first in the draw-in. A soft halo and a faint glint, so it reads as a star on the dusk's light sky; its figure on a pointer
-     or a tap, light, with a dark halo for the same sky. */
+     horizon rises over the roost and the lights, and meets the chart there when the night's horizon comes. It comes out
+     through the experience, the roost: faded in by the sky's own --sun from the roost's stop (--fs-from) to the lights'
+     stop (--fs-to), the range index.ts measures for the screen; out of sight on the dusk's bright sky, where a lone star
+     read as a fault. It shows in the moments 2 and 3, and night.ts counts it out from half way. At the night it fades
+     as the chart's own star lights first in the draw-in. A soft halo and a faint glint, so it reads as a star on the
+     roost's still-light sky; its figure on a pointer or a tap, light, with a dark halo for the same sky. */
   .first-star {
     position: absolute;
     left: 0;
@@ -659,11 +660,15 @@ import Finale from './Finale.astro';
     opacity: 0;
     transition: opacity var(--dur-stars) var(--ease);
   }
-  html:is([data-moment='1'], [data-moment='2'], [data-moment='3']) .first-star {
+  html:is([data-moment='2'], [data-moment='3']) .first-star {
     opacity: 1;
   }
   .first-star .fs-in {
-    opacity: clamp(0, calc((0.94 - var(--sun)) / 0.06), 1);
+    opacity: clamp(
+      0,
+      calc((var(--fs-from, 0.6) - var(--sun)) / (var(--fs-from, 0.6) - var(--fs-to, 0.1))),
+      1
+    );
   }
   .first-star :is(.fs-glow, .fs-glint, .fs-dot) {
     position: absolute;

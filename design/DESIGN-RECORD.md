@@ -489,17 +489,19 @@ the hour does not matter, and lets the sky tease it as the hour allows:
   summary already names. "0→11K" would sell the speed better, but five glyphs overflow a third of
   the panel; the label's "in 3½ months" and the caption's "built solo" carry the speed instead,
   since a bare 11K reads small beside 15M.
-- The evening star: NJT Tracker's latest day is the first star out. From the dusk until the night
-  (the moments 1 to 3) one star shines, with a soft halo and a slow glint, where the constellation
-  will put its newest point at night: placed by night.ts from the chart's own layout and anchored
-  to the sky's top, so it holds its place while the horizon rises over the roost and the lights
-  (the chart, anchored to the horizon, would carry it off the top). The sun model brings it out
-  ahead of every other star, in full by --sun 0.88, so it is out at the dusk's stop on every
-  screen (0.82 to 0.87 there). A pointer within 36 px, or a tap within 44, shows its figure,
-  "11,384 monthly riders / NJT Tracker · Oct 16", light on a dark halo for the dusk's light sky.
-  At the night it fades while the chart fades in, and the draw-in lights the latest day's star
-  first, at the same pixel (measured at 1440x900, 1920x1080 and on a phone), with its twinkle; the
-  rest come in around it in a random order.
+- The evening star: NJT Tracker's latest day is the first star out. Through the roost and the
+  lights (the moments 2 and 3) one star shines, with a soft halo and a slow glint, where the
+  constellation will put its newest point at night: placed by night.ts from the chart's own layout
+  and anchored to the sky's top, so it holds its place while the horizon rises over the roost and
+  the lights (the chart, anchored to the horizon, would carry it off the top). It fades in through
+  the experience: the sky's own --sun carries it from none at the roost's stop to full at the
+  lights' stop, a --sun range index.ts measures for each layout (a quarter, a half and three
+  quarters of the way through the roost at 1440x900, 1920x1080 and on a phone; a step at the roost
+  under reduced motion). A pointer within 36 px, or a tap within 44, shows its figure, "11,384
+  monthly riders / NJT Tracker · Oct 16", light on a dark halo for the roost's still-light sky. At
+  the night it fades while the chart fades in, and the draw-in lights the latest day's star first,
+  at the same pixel (measured at 1440x900, 1920x1080 and on a phone), with its twinkle; the rest
+  come in around it in a random order.
 - Every NJT figure the page writes (the panel's, the night's rule and summary, the chart's
   subtitle) is derived from src/data/njt-mau.json, so a snapshot refreshed from PostHog at build
   time moves the words with the chart; the dot font gained the digits it lacked (3, 4, 6, 8) and a
@@ -507,6 +509,10 @@ the hour does not matter, and lets the sky tease it as the hour allows:
 - Offered and not taken: a "Now" sentence in the hero's summary (direct, but weight on a quiet
   first screen); moving the night earlier (the chart needs the dark); swapping the lights and the
   night (one section gained for the lit windows' meaning lost).
+- Owner review of the preview (2026-10-21): the star came out at the dusk, alone on a bright sky,
+  and read as a fault rather than a teaser; it now fades in through the experience, as the sky
+  darkens toward the first field stars. The years in product no longer read "biomedical scientist
+  first", nearly twenty years past, but "two-time founder, then Head of Product".
 
 The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; px/s² unless said):
 - Separation: 900 / d² from each of up to 8 neighbours inside the separation radius (about 8 px,

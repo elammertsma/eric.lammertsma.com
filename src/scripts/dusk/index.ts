@@ -160,6 +160,19 @@ export function initDusk(): void {
     else twinkle.stop();
   }
 
+  // the evening star comes out through the experience, the roost: from its stop, where its rule sits --stop-pad under
+  // its horizon, to the lights' stop. Written as the --sun range that scroll spans (the sunset runs linearly from the
+  // top to the night's rule), so the sky's own scroll-driven --sun fades it in, measured for each layout
+  function measure(): void {
+    ev.measure();
+    const stopAt = (m: number): number =>
+      (layout.tops[m] ?? 0) + layout.hz0 - ev.horizonFor(m) - cssNum('--stop-pad', 72);
+    const sunAt = (sy: number): number => clamp(1 - sy / layout.nightTop, 0, 1);
+    const from = sunAt(stopAt(2));
+    root.style.setProperty('--fs-from', from.toFixed(4));
+    root.style.setProperty('--fs-to', Math.min(sunAt(stopAt(3)), from - 0.01).toFixed(4));
+  }
+
   // what is drawn once per layout: the reeds, the numerals, the constellation, the star field and the moon's disc
   const drawStatic = (): void => {
     drawReeds(reedsEl, layout.W);
@@ -174,11 +187,12 @@ export function initDusk(): void {
   // the mouse's last place, so the constellation's labels follow a scroll that moves the chart under a still pointer
   let mouseX = -1e4;
   let mouseY = -1e4;
-  // the pointer over the sky's stars: the constellation's while the night is up; before it, from the dusk on, the evening
-  // star's (NJT Tracker's latest day, out alone where the night will put it)
+  // the pointer over the sky's stars: the constellation's while the night is up; before it, through the roost and the
+  // lights, the evening star's (NJT Tracker's latest day, out alone where the night will put it)
+  const firstUp = (): boolean => layout.moment === 2 || layout.moment === 3;
   function starsAt(x: number, y: number): void {
     if (layout.moment === 4) night.hover(x, y);
-    else if (layout.moment >= 1 && layout.moment <= 3) night.hoverFirst(x, y);
+    else if (firstUp()) night.hoverFirst(x, y);
     else night.leave();
   }
   function onScroll(): void {
@@ -202,7 +216,7 @@ export function initDusk(): void {
     finale?.sync();
   }
   function onResize(): void {
-    ev.measure();
+    measure();
     ev.evening();
     drawStatic();
     drawNight();
@@ -256,7 +270,7 @@ export function initDusk(): void {
       if (e.pointerType === 'touch') {
         flock.tap(e.clientX, e.clientY);
         if (layout.moment === 4) night.tap(e.clientX, e.clientY);
-        else if (layout.moment >= 1 && layout.moment <= 3) night.tapFirst(e.clientX, e.clientY);
+        else if (firstUp()) night.tapFirst(e.clientX, e.clientY);
       }
     },
     { passive: true },
@@ -301,7 +315,7 @@ export function initDusk(): void {
     });
   }
 
-  ev.measure();
+  measure();
   flock.seedIfFresh();
   ev.evening();
   drawStatic();
@@ -319,7 +333,7 @@ export function initDusk(): void {
     document.fonts
       .load('700 100px "IBM Plex Sans Condensed"')
       .then(() => {
-        ev.measure();
+        measure();
         ev.evening();
         moon.place();
         if (rm.matches) flock.still();
@@ -327,7 +341,7 @@ export function initDusk(): void {
       .catch(() => undefined);
   }
   window.addEventListener('load', () => {
-    ev.measure();
+    measure();
     ev.evening();
     moon.place();
     if (rm.matches) flock.still();
