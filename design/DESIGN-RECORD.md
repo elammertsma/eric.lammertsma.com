@@ -499,9 +499,9 @@ the hour does not matter, and lets the sky tease it as the hour allows:
   quarters of the way through the roost at 1440x900, 1920x1080 and on a phone; a step at the roost
   under reduced motion). A pointer within 36 px, or a tap within 44, shows its figure, "11,384
   monthly riders / NJT Tracker · Oct 16", light on a dark halo for the roost's still-light sky. At
-  the night it fades while the chart fades in, and the draw-in lights the latest day's star first,
-  at the same pixel (measured at 1440x900, 1920x1080 and on a phone), with its twinkle; the rest
-  come in around it in a random order.
+  the night the draw-in lights the latest day's star first, beneath it at the same pixel, with its
+  twinkle, and the evening star fades once that star is wholly in; the rest come in around it in a
+  random order.
 - Every NJT figure the page writes (the panel's, the night's rule and summary, the chart's
   subtitle) is derived from src/data/njt-mau.json, so a snapshot refreshed from PostHog at build
   time moves the words with the chart; the dot font gained the digits it lacked (3, 4, 6, 8) and a
@@ -513,6 +513,15 @@ the hour does not matter, and lets the sky tease it as the hour allows:
   and read as a fault rather than a teaser; it now fades in through the experience, as the sky
   darkens toward the first field stars. The years in product no longer read "biomedical scientist
   first", nearly twenty years past, but "two-time founder, then Head of Product".
+- Owner review of the preview, on a phone (2026-10-22): the star did not stand where the chart's
+  latest star appears; it faded early, lower, and the point lit above where it had been. The chart
+  box is sized in CSS vh, which on a phone with its toolbar showing is taller than the script's
+  horizon (from innerHeight), and the star was measured down from the box's top, so it sat 0.56 of
+  the toolbar's height too low (33.6 px for a 60 px toolbar). It is now measured up from the box's
+  bottom, where the stars are anchored: the same pixel with a toolbar or without (checked with
+  innerHeight 60 and 90 px short of 100vh). And at the night it holds until the chart's star is
+  wholly in beneath it, about 0.65 s into the draw-in, then fades over 0.5 s (night.ts marks it
+  handed), so one or the other is always at full brightness.
 
 The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; px/s² unless said):
 - Separation: 900 / d² from each of up to 8 neighbours inside the separation radius (about 8 px,

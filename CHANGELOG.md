@@ -12,8 +12,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current 
 
 - NJT Tracker's latest day is the first star of the evening: it comes out through the experience
   section where the night's constellation will put its newest point, and a pointer or a tap shows
-  its figure (11,384 monthly riders on Oct 16). At the night it hands over to the chart's own
-  star, which now lights first as the rest of the constellation draws in around it.
+  its figure (11,384 monthly riders on Oct 16). At the night it holds while the chart's own star,
+  now the first to light, comes in beneath it at the same spot, then fades, so the hand-over has
+  no gap.
 
 ### Changed
 

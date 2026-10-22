@@ -386,14 +386,16 @@ export function createNight(els: NightElements): Night {
       i,
     }));
     apply(false);
-    // the evening star stands where the night will put the latest day's star: the chart box's top is --chart-top
-    // under the sky's top when the horizon is the night's, and the box maps the viewBox at its rendered scale (1:1 but
-    // for a sub-pixel, xMinYMax meet), which the box's size gives whatever the horizon is now
+    // the evening star stands where the night will put the latest day's star. The chart box sits `bottom` over the
+    // night's horizon and maps the viewBox xMinYMax meet at its rendered scale, so the star is measured up from the
+    // box's bottom, where the stars are anchored. Not down from --chart-top: the box's height is in CSS vh, which on a
+    // phone with its toolbar showing is taller than the script's horizon (from innerHeight), and the star would sit
+    // that much lower than its point
     const lastNode = nodes[n - 1];
     if (els.first && lastNode) {
       const cb = els.chart.getBoundingClientRect();
       const sc = cb.width > 0 && cb.height > 0 ? Math.min(cb.width / w, cb.height / h) : 1;
-      firstAt = { x: side + lastNode.x * sc, y: top + (cb.height - h * sc) + lastNode.y * sc };
+      firstAt = { x: side + lastNode.x * sc, y: hz4 - bottom - (h - lastNode.y) * sc };
       els.first.style.setProperty('--fs-x', `${f1(firstAt.x)}px`);
       els.first.style.setProperty('--fs-y', `${f1(firstAt.y)}px`);
       els.first.style.setProperty('--fs-r', `${lastNode.r.toFixed(2)}px`);
@@ -531,6 +533,9 @@ export function createNight(els: NightElements): Night {
     const o = smooth(progress, LINE_B, 1).toFixed(3);
     axis?.setAttribute('opacity', o);
     labels?.setAttribute('opacity', o);
+    // the evening star holds its place until the latest day's star is wholly in beneath it, then fades (Sky.astro), so
+    // the hand-over has no gap
+    els.first?.classList.toggle('handed', n > 0 && progress >= starAt(n - 1) + STAR_IN);
   }
 
   function drawTo(p: number, spark = true): void {

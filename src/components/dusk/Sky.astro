@@ -648,9 +648,10 @@ import Finale from './Finale.astro';
      horizon rises over the roost and the lights, and meets the chart there when the night's horizon comes. It comes out
      through the experience, the roost: faded in by the sky's own --sun from the roost's stop (--fs-from) to the lights'
      stop (--fs-to), the range index.ts measures for the screen; out of sight on the dusk's bright sky, where a lone star
-     read as a fault. It shows in the moments 2 and 3, and night.ts counts it out from half way. At the night it fades
-     as the chart's own star lights first in the draw-in. A soft halo and a faint glint, so it reads as a star on the
-     roost's still-light sky; its figure on a pointer or a tap, light, with a dark halo for the same sky. */
+     read as a fault. It shows in the moments 2 to 4, and night.ts counts it out from half way. At the night it holds
+     while the chart's own star lights first in the draw-in, beneath it, and fades once that star is wholly in (night.ts
+     marks it .handed), so the hand-over has no gap. A soft halo and a faint glint, so it reads as a star on the roost's
+     still-light sky; its figure on a pointer or a tap, light, with a dark halo for the same sky. */
   .first-star {
     position: absolute;
     left: 0;
@@ -660,8 +661,11 @@ import Finale from './Finale.astro';
     opacity: 0;
     transition: opacity var(--dur-stars) var(--ease);
   }
-  html:is([data-moment='2'], [data-moment='3']) .first-star {
+  html:is([data-moment='2'], [data-moment='3'], [data-moment='4']) .first-star {
     opacity: 1;
+  }
+  html:is([data-moment]) .first-star.handed {
+    opacity: 0;
   }
   .first-star .fs-in {
     opacity: clamp(
