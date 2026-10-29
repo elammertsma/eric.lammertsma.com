@@ -53,9 +53,14 @@ interface Bird {
   y: number;
   vx: number;
   vy: number;
+  /** its depth, px toward the viewer (0 is the plane of the perches), and its speed in depth */
+  z: number;
+  vz: number;
   /** its place in the arriving stream: how far along it (0 at the far end, 1 at the murmuration) and how far across */
   sf: number;
   lat: number;
+  /** and how far in front of or behind the band's middle */
+  zl: number;
   /** perch slot: which hairline, and where along it */
   wireI: number;
   wireF: number;
@@ -74,7 +79,7 @@ interface Bird {
   /** a perched bird's height and the way it faces (most face the text) */
   bsz: number;
   bfc: number;
-  /** on the wing: its size (its tier of --bird-h), its wingbeat phase (0 to 1) and rate (beats a second), and the time a glide ends */
+  /** on the wing: its size at the perches' depth (about --bird-h), its wingbeat phase (0 to 1) and rate (beats a second), and the time a glide ends */
   u: number;
   ph: number;
   rate: number;
@@ -221,6 +226,8 @@ const REED_SCALE = 0.62;
 const MILL_SCALE = 0.5;
 
 const CELL = 26;
+/** a bird looks at no more than this many of its cell's birds */
+const NEIGH = 12;
 /** the shares of the landscape roost: the reed bed, the big mill, the small mills */
 const REED_SHARE = 0.55;
 const BIG_SHARE = 0.3;
@@ -273,6 +280,40 @@ const SIDE_URGENT = 0.25;
 const PULSE_T = 8.5;
 const PULSE_AMP = 0.3;
 /**
+ * The murmuration has depth: a body in three dimensions seen from the side, its birds flocking in depth as well as
+ * across the sky, so birds in front and behind cross over one another rather than spacing out evenly on the screen
+ * like a weave, and the body thickens and thins. Places on the screen are as seen from afar (no parallax); a bird's
+ * depth z (px toward the viewer, 0 at the perches) shows in its size, FOCAL / (FOCAL - z) times its size at the
+ * perches, and in its length, foreshortened while it flies toward or away from the viewer. The target ranges DEPTH px
+ * in front and behind (less on a phone), the birds Z_OUT times that, pushed back beyond it as at the screen's edges.
+ */
+const DEPTH = 90;
+const DEPTH_M = 60;
+const FOCAL = 420;
+const FOCAL_M = 300;
+const Z_OUT = 1.3;
+/** a bird flying straight at the viewer still shows this share of its length */
+const FORE_MIN = 0.35;
+/** the birds' room: the separation's reach in three dimensions, px (less on a phone), and its weight */
+const SEP_R = 24;
+const SEP_R_M = 16;
+const SEP_W = 1800;
+/** a neighbour more than this far in front or behind is in another layer of the body: it neither aligns nor coheres */
+const Z_WIN = 60;
+/**
+ * the target's dive: its heading tips toward or away from the viewer by up to DIVE_MAX rad; every DIVE_MIN to
+ * DIVE_MAX_T s a new aim, level with probability DIVE_LEVEL, blended over DIVE_BLEND s and bent back toward the middle
+ * of its depth near either end. Tipped, it crosses the screen slower and the body strung out behind it foreshortens
+ * into a dense, dark knot; level, it stretches out again
+ */
+const DIVE_MAX = 1;
+const DIVE_MIN = 2;
+const DIVE_MAX_T = 5;
+const DIVE_LEVEL = 0.3;
+const DIVE_BLEND = 0.8;
+/** the turning wave also tips its birds toward or away from the viewer, by up to KICK_Z px/s at its centre */
+const KICK_Z = 90;
+/**
  * the target's pull, px/s²: level beyond ATTRACT_R, so a body circling the target at full speed keeps a tight orbit (at
  * the cruise speed, v² / a is some 160 px: the body's centre wanders that far round the target; a firmer pull would
  * hold it closer but packs the body), and easing off inside; firmer on a phone, where the body is wider than the sky's
@@ -291,6 +332,12 @@ const STREAM_K = 0.45;
 /** a bird with this few in its cell is on the fringe and drawn into the body; with this many it is in the core */
 const FRINGE_N = 3;
 const CORE_N = 8;
+/**
+ * the crowd packs: the more birds a cell holds on the screen, the closer a bird lets its neighbours come, down to
+ * CROWD_MIN of its room (squared) at CROWD_N, so a dense part grows denser into a dark core and the body thins to its edges
+ */
+const CROWD_N = 24;
+const CROWD_MIN = 0.35;
 /** the turning wave: every KICK_MIN to KICK_MAX s the birds within KICK_R px of a core bird veer sideways, by KICK px/s at its centre */
 const KICK = 130;
 const KICK_R = 120;
@@ -340,8 +387,8 @@ const EDGE_FIRM = 700;
 const GRID_MAR = 0.3;
 
 /**
- * The boids: a stream that pours in from the right and flies as a murmuration over the sky until, at the roost, it
- * settles on the ledger's hairlines and in the landscape.
+ * The boids: a stream that pours in from the right and flies as a murmuration over the sky, a body in three
+ * dimensions seen from the side, until, at the roost, it settles on the ledger's hairlines and in the landscape.
  */
 export function createFlock({
   ctx,
@@ -358,7 +405,7 @@ export function createFlock({
   const ROOST_H = cssNum('--roost-h', 12);
   const BIRD_H = cssNum('--bird-h', 7);
   const REED_H = cssNum('--reed-h', 22);
-  const N = mobileQ.matches ? 900 : 3000;
+  const N = mobileQ.matches ? 550 : 1500;
   const SZ = mobileQ.matches ? 0.75 : 1;
 
   const birds: Bird[] = [];
@@ -368,8 +415,11 @@ export function createFlock({
       y: 0,
       vx: 0,
       vy: 0,
+      z: 0,
+      vz: 0,
       sf: 0,
       lat: 0,
+      zl: 0,
       wireI: 0,
       wireF: 0,
       rI: -1,
@@ -411,6 +461,11 @@ export function createFlock({
   let atAim = 0;
   let atAimT = 0;
   let atAimSense = 1;
+  // its depth, its dive (the tip of its heading toward the viewer), the dive it is heading for and when the next is drawn
+  let atZ = 0;
+  let atDive = 0;
+  let atDiveAim = 0;
+  let atDiveT = 0;
   let trnd = seededRandom(2718);
   let streamX0 = 0;
   let streamY0 = 0;
@@ -418,6 +473,7 @@ export function createFlock({
   let sny = 1;
   let cenX = 0;
   let cenY = 0;
+  let cenZ = 0;
   let tSeed = 0;
   let kickT = 0;
   // the sky's height at the last step: when it changes, the birds in the sky keep their height as a share of it
@@ -483,6 +539,10 @@ export function createFlock({
     atSpun = 0;
     atAim = 0;
     atAimT = tNow + 3;
+    atZ = 0;
+    atDive = 0;
+    atDiveAim = 0;
+    atDiveT = tNow + 4;
   }
 
   // the target flies on: at a constant speed, turning at a rate that aims, every 1.5 to 5 s, at a new intended rate (a
@@ -506,11 +566,23 @@ export function createFlock({
     const m = mobileQ.matches;
     // it idles while the stream pours in, so the body gathers and swirls where it arrives, then moves off over 8 s; and
     // it slackens on the leash while the body's centre is far behind
-    const lag = Math.hypot(cenX - atX, cenY - atY);
-    const sp =
+    const lag = Math.hypot(cenX - atX, cenY - atY, cenZ - atZ);
+    const sp3 =
       (m ? TARGET_SP_M : TARGET_SP) *
       (0.3 + 0.7 * Math.min(1, Math.max(0, tNow - tSeed - 3) / 8)) *
       clamp(1.5 - (0.5 * lag) / LEASH, 0.35, 1);
+    // the dive: a fresh aim now and then, bent back toward the middle of the depth near either end; across the sky the
+    // target flies at what the dive leaves of its pace
+    const zr = m ? DEPTH_M : DEPTH;
+    if (tNow >= atDiveT) {
+      atDiveT = tNow + DIVE_MIN + trnd() * (DIVE_MAX_T - DIVE_MIN);
+      atDiveAim = trnd() < DIVE_LEVEL ? 0 : (trnd() * 2 - 1) * DIVE_MAX;
+    }
+    const zq = clamp(atZ / zr, -1, 1);
+    const diveTo = clamp(atDiveAim - 1.5 * DIVE_MAX * zq * zq * zq, -DIVE_MAX, DIVE_MAX);
+    atDive += (diveTo - atDive) * Math.min(1, dt / DIVE_BLEND);
+    atZ = clamp(atZ + Math.sin(atDive) * sp3 * dt, -zr, zr);
+    const sp = sp3 * Math.cos(atDive);
     const hard = m ? TURN_HARD_M : TURN_HARD;
     const r = sp / hard;
     const xLo = W * (m ? 0.22 : 0.14);
@@ -653,6 +725,13 @@ export function createFlock({
     atY = clamp(atY, yLo - r, Math.min(yHi + r, hz * 0.9));
   }
 
+  // the arriving band's depth at `f` along it (0 at the far end, 1 at the murmuration) for a bird `zl` off its middle:
+  // the far end deep in the distance, the band as thick as the body where it arrives
+  function streamZ(f: number, zl: number): number {
+    const zr = mobileQ.matches ? DEPTH_M : DEPTH;
+    return atZ + (-zr - atZ) * (1 - f) + zl * (0.4 + 0.6 * (1 - f));
+  }
+
   function seed(): void {
     const m = mobileQ.matches;
     tSeed = performance.now() / 1000;
@@ -665,13 +744,12 @@ export function createFlock({
       b.flutT = 0;
       b.flutC = 0;
       // its wingbeat, 4.5 to 6.5 a second from its own phase (a real starling beats faster, but on a screen four wing
-      // phases at ten a second strobe rather than flap), and its size: most small, a few large, so the flock has depth
+      // phases at ten a second strobe rather than flap), and its size, a little its own (its depth does the rest)
       b.rate = 4.5 + Math.random() * 2;
       b.ph = Math.random();
       b.glide = 0;
       b.bank = 1;
-      const tier = Math.random();
-      b.u = BIRD_H * SZ * (tier < 0.6 ? 0.8 : tier < 0.9 ? 1 : 1.25);
+      b.u = BIRD_H * SZ * (0.82 + Math.random() * 0.18);
       // when the roost begins it peels off with one of five groups, over 2.5 s
       b.delay = Math.min(2.5, ((Math.random() * 5) | 0) * 0.55 + Math.random() * 0.35);
     }
@@ -681,8 +759,9 @@ export function createFlock({
     placeTarget();
     cenX = atX;
     cenY = atY;
-    // the stream: it enters from the right, high in the sky, and runs to the target, where the murmuration gathers.
-    // A third of it is already in the sky; the rest pours in over the first five seconds.
+    cenZ = atZ;
+    // the stream: it enters from the right, high in the sky and far off, and runs to the target, where the murmuration
+    // gathers. A third of it is already in the sky; the rest pours in over the first five seconds.
     streamX0 = W * 1.3;
     streamY0 = hz * 0.2;
     const dx = atX - streamX0;
@@ -696,13 +775,14 @@ export function createFlock({
     // across the stream: wide where the band fans out of the distance, narrower as it arrives
     const lat0 = hz * (m ? 0.26 : 0.22);
     const lat1 = hz * 0.12;
+    const zr = m ? DEPTH_M : DEPTH;
     for (const b of birds) {
       b.perched = false;
       b.stay = false;
       b.rI = -1;
       b.rd0 = 0;
       b.gr = 0;
-      b.lit = Math.random() < 0.025;
+      b.lit = Math.random() < 0.012;
       b.bsz = ROOST_H * (0.85 + Math.random() * 0.35);
       b.bfc = Math.random() < 0.7 ? -1 : 1;
       // a band of starlings, not a line: three overlapping lobes along the stream, each a soft clump
@@ -712,6 +792,10 @@ export function createFlock({
       const lat = (Math.random() + Math.random() - 1) * (lat0 + (lat1 - lat0) * f);
       b.sf = f;
       b.lat = lat;
+      // and deep: from the far end of the band, out of the distance, up to the target's depth
+      b.zl = (Math.random() + Math.random() - 1) * zr * 0.8;
+      b.z = streamZ(f, b.zl);
+      b.vz = 0;
       b.x = streamX0 + dx * f + snx * lat;
       b.y = Math.max(8, streamY0 + dy * f + sny * lat);
       if (b.y < zone.b && b.x > zone.l) b.y = zone.b + Math.random() * 30;
@@ -910,8 +994,9 @@ export function createFlock({
   }
 
   // the turning wave: every 1.5 to 4 s one bird in the core and every bird within KICK_R of it veer together, to one
-  // side or the other, hardest at the centre and fading to the rim; alignment carries the turn on through their
-  // neighbours, so a wave of turning runs through the body. Small enough that the body never scatters.
+  // side or the other and tipping toward or away from the viewer, hardest at the centre and fading to the rim;
+  // alignment carries the turn on through their neighbours, so a wave of turning runs through the body and folds it
+  // in depth. Small enough that the body never scatters.
   function kick(): void {
     kickT = tNow + KICK_MIN + Math.random() * (KICK_MAX - KICK_MIN);
     for (let tries = 0; tries < 8; tries++) {
@@ -921,6 +1006,7 @@ export function createFlock({
       const e = cellStart[b.cell + 1] ?? 0;
       if (e - s < CORE_N - 2) continue;
       const side = Math.random() < 0.5 ? -KICK : KICK;
+      const tip = (Math.random() * 2 - 1) * KICK_Z;
       const r2 = KICK_R * KICK_R;
       for (const o of birds) {
         if (o.perched) continue;
@@ -929,11 +1015,13 @@ export function createFlock({
         const d2 = ox * ox + oy * oy;
         if (d2 >= r2) continue;
         const sp = Math.hypot(o.vx, o.vy) || 1;
-        const f = (side * (1 - d2 / r2)) / sp;
+        const w = 1 - d2 / r2;
+        const f = (side * w) / sp;
         const px = -o.vy * f;
         const py = o.vx * f;
         o.vx += px;
         o.vy += py;
+        o.vz += tip * w;
       }
       return;
     }
@@ -1135,10 +1223,8 @@ export function createFlock({
     // the murmuration's breath: separation and cohesion swing together, the body contracting into a dense core and
     // relaxing again; a fifth deeper at dusk, so the flock gathers low over the reeds before the roost takes it down
     const pulse = Math.sin((tNow * TAU) / PULSE_T) * PULSE_AMP * (1 + 0.2 * dusk);
-    const sepR = (m ? 5 : 8) * (1 - pulse);
+    const sepR = (m ? SEP_R_M : SEP_R) * (1 - pulse);
     const sepR2 = sepR * sepR;
-    // a bird in the core spreads a little more, so the heart stays solid rather than a clot
-    const sepCore2 = sepR2 * 1.15;
     // the falcon: the pointer, or where a finger was; for a second after it comes within reach the flock closes around
     // the threat and aligns, so a wave of evasion runs through the body and it reforms behind the pointer
     // only while the flock is on the wing: a pointer parked over a perch must not keep birds from landing
@@ -1166,6 +1252,7 @@ export function createFlock({
     const cruise = m ? 105 : 140;
     const attract = m ? ATTRACT_M : ATTRACT;
     const edge = m ? EDGE_ZONE_M : EDGE_ZONE;
+    const zr = m ? DEPTH_M : DEPTH;
     const { x: czx, y: czy, r: czr } = layout.clockZone;
     const czr2 = czr * czr;
     const { x: nzx, y: nzy, r: nzr } = layout.navZone;
@@ -1177,6 +1264,7 @@ export function createFlock({
     if (roost === 0 && tNow >= kickT) kick();
     let gx = 0;
     let gy = 0;
+    let gz = 0;
     let gn = 0;
     let nf = 0;
     for (const b of birds) {
@@ -1217,6 +1305,8 @@ export function createFlock({
       const g = Math.min(1, b.sf + ap * STREAM_RATE);
       let tx: number;
       let ty: number;
+      // a perch is at depth 0
+      let tz = 0;
       let k: number;
       let leaving = false;
       if (rb > 0) {
@@ -1237,8 +1327,10 @@ export function createFlock({
               b.perched = true;
               b.x = tx;
               b.y = ty;
+              b.z = 0;
               b.vx = 0;
               b.vy = 0;
+              b.vz = 0;
               continue;
             }
           }
@@ -1255,15 +1347,19 @@ export function createFlock({
         const off = (amp * Math.sin(wave + b.sf * 4.5) + b.lat * (1 - 0.6 * g)) * back;
         tx = atX + sdx * back + snx * off;
         ty = atY + sdy * back + sny * off;
+        tz = streamZ(g, b.zl);
         k = STREAM_K + 1.3 * back;
       } else {
         // the target: a weak pull, so the body drifts and rolls as a whole without ever lining up
         tx = atX;
         ty = atY;
+        tz = atZ;
         k = 0;
       }
       const dx = tx - b.x;
       const dy = ty - b.y;
+      const dz = tz - b.z;
+      // across the screen: the roost's flight, its landing and its growth go by this
       const dist = Math.hypot(dx, dy) + 0.001;
       // on its way in it grows from its size on the wing to its size on the perch, eased over the whole flight from the
       // distance it set off at (never shrinking if a scroll moves its perch away); back on the wing it shrinks again
@@ -1279,63 +1375,82 @@ export function createFlock({
       const landing = rb > 0 && !leaving && dist < 48;
       let sx = 0;
       let sy2 = 0;
+      let sz = 0;
       let alx = 0;
       let aly = 0;
+      let alz = 0;
       let cx = 0;
       let cy = 0;
+      let cz = 0;
       let n = 0;
       const c = b.cell;
       const s = cellStart[c] ?? 0;
       const e0 = cellStart[c + 1] ?? 0;
-      // how crowded its cell is: the core keeps a little more room, the fringe is drawn back into the body
+      // how crowded its cell is on the screen: a crowd packs closer, the fringe is drawn back into the body
       const cnt = e0 - s;
-      const sep2 = cnt >= CORE_N ? sepCore2 : sepR2;
-      const e = landing ? 0 : Math.min(e0, s + 9);
+      const sep2 =
+        sepR2 * (1 - (1 - CROWD_MIN) * clamp((cnt - FRINGE_N) / (CROWD_N - FRINGE_N), 0, 1));
+      const e = landing ? 0 : Math.min(e0, s + NEIGH);
       for (let q = s; q < e; q++) {
         const o = cellItems[q];
         if (!o || o === b || o.perched) continue;
+        // its neighbours are the birds of its cell in its own layer of the body; the separation is in three
+        // dimensions, so a bird in front of another is no crowd
+        const oz = o.z - b.z;
+        if (oz > Z_WIN || oz < -Z_WIN) continue;
         const ox = o.x - b.x;
         const oy = o.y - b.y;
-        const d2 = ox * ox + oy * oy + 0.01;
+        const d2 = ox * ox + oy * oy + oz * oz + 0.01;
         if (d2 < sep2) {
           sx -= ox / d2;
           sy2 -= oy / d2;
+          sz -= oz / d2;
         }
         alx += o.vx;
         aly += o.vy;
+        alz += o.vz;
         cx += ox;
         cy += oy;
+        cz += oz;
         n++;
       }
       let fx = 0;
       let fy = 0;
+      let fz = 0;
       // its heading, for the forward-only rules below: a starling joins the birds ahead and beside it, never the ones
       // behind, so cohesion and the edge pull lose any component pointing backwards along the heading
-      const hsp = Math.hypot(b.vx, b.vy) || 1;
+      const hsp = Math.hypot(b.vx, b.vy, b.vz) || 1;
       const hx = b.vx / hsp;
       const hy = b.vy / hsp;
+      const hd = b.vz / hsp;
       if (n) {
         const coh = cohW * (0.3 + 0.7 * g);
         let gx = (cx / n) * coh;
         let gy = (cy / n) * coh;
-        const back = gx * hx + gy * hy;
+        let gz = (cz / n) * coh;
+        const back = gx * hx + gy * hy + gz * hd;
         if (back < 0) {
           gx -= back * hx;
           gy -= back * hy;
+          gz -= back * hd;
         }
-        fx += sx * 900 + (alx / n - b.vx) * alignW + gx;
-        fy += sy2 * 900 + (aly / n - b.vy) * alignW + gy;
+        fx += sx * SEP_W + (alx / n - b.vx) * alignW + gx;
+        fy += sy2 * SEP_W + (aly / n - b.vy) * alignW + gy;
+        fz += sz * SEP_W + (alz / n - b.vz) * alignW + gz;
       }
       if (rb === 0 && cnt <= FRINGE_N) {
         let ex = (cenX - b.x) * 0.2;
         let ey = (cenY - b.y) * 0.2;
-        const back = ex * hx + ey * hy;
+        let ez = (cenZ - b.z) * 0.2;
+        const back = ex * hx + ey * hy + ez * hd;
         if (back < 0) {
           ex -= back * hx;
           ey -= back * hy;
+          ez -= back * hd;
         }
         fx += ex;
         fy += ey;
+        fz += ez;
       }
       if (leaving) {
         fx += (dx / dist) * 700;
@@ -1347,26 +1462,33 @@ export function createFlock({
       } else if (k > 0) {
         fx += dx * k;
         fy += dy * k;
+        fz += dz * k;
       } else {
-        const f = (attract * Math.min(1, dist / ATTRACT_R)) / dist;
+        const d3 = Math.hypot(dist, dz);
+        const f = (attract * Math.min(1, d3 / ATTRACT_R)) / d3;
         let ax = dx * f;
         let ay = dy * f;
+        let az = dz * f;
         // mostly sideways once the target is behind: a bird ahead of the body slows a little and arcs round rather
         // than braking and doubling back
-        const back = ax * hx + ay * hy;
+        const back = ax * hx + ay * hy + az * hd;
         if (back < 0) {
           ax -= back * hx * 0.6;
           ay -= back * hy * 0.6;
+          az -= back * hd * 0.6;
         }
         fx += ax;
         fy += ay;
+        fz += az;
       }
       if (rb > 0 && !leaving && dist < 7 && performance.now() > b.hopT) {
         b.perched = true;
         b.x = tx;
         b.y = ty;
+        b.z = 0;
         b.vx = 0;
         b.vy = 0;
+        b.vz = 0;
         if (!b.stay) layerAdd(b);
         continue;
       }
@@ -1407,6 +1529,7 @@ export function createFlock({
       if (!landing) {
         fx += (Math.random() - 0.5) * 60;
         fy += (Math.random() - 0.5) * 60;
+        fz += (Math.random() - 0.5) * 60;
       }
       // keep the flock off the land before it roosts: the ground pushes a bird up from a fifth of the sky over the
       // horizon, gently at first and growing with the square of the way down, firm at the reed tips, so a bird that dips
@@ -1430,47 +1553,52 @@ export function createFlock({
             fy += EDGE_FIRM * q * q;
           }
         }
+        // and the depth, the same way beyond its range
+        const zOut = Math.abs(b.z) - zr * Z_OUT;
+        if (zOut > 0) {
+          const q = Math.min(2, zOut / (zr * 0.3));
+          fz -= Math.sign(b.z) * EDGE_FIRM * q * q;
+        }
+      } else {
+        // in the roost it comes to the perches' depth over its flight
+        fz = -b.z * 9 - b.vz * 6;
       }
       const ovx = b.vx;
       const ovy = b.vy;
       b.vx += fx * dt;
       b.vy += fy * dt;
+      b.vz += fz * dt;
       if (landing) {
         b.vx *= 0.7;
         b.vy *= 0.7;
         b.vx += dx * 2.2;
         b.vy += dy * 2.2;
       }
-      let sp = Math.hypot(b.vx, b.vy);
-      // on the wing, the murmuration's pace; in the roost, flight speed straight to the perch, easing in to land
+      // on the wing, the murmuration's pace, in three dimensions; in the roost, flight speed across the screen straight
+      // to the perch, easing in to land
+      const flying = rb === 0;
+      const sp = flying ? Math.hypot(b.vx, b.vy, b.vz) : Math.hypot(b.vx, b.vy);
       const cap = leaving
         ? roostSp
         : rb > 0
           ? Math.min(roostSp, 60 + dist * 7)
           : maxSp + 135 * (1 - g);
-      if (sp > cap) {
-        b.vx *= cap / sp;
-        b.vy *= cap / sp;
-        sp = cap;
-      } else if (sp < minSp && !landing) {
-        const s2 = sp || 1;
-        b.vx *= minSp / s2;
-        b.vy *= minSp / s2;
-        sp = sp ? minSp : 0;
-      }
-      if (rb === 0 && sp > 0) {
-        const k = 1 + (cruise / sp - 1) * Math.min(1, 1.5 * dt);
-        b.vx *= k;
-        b.vy *= k;
-        sp *= k;
-      }
-      // banking: its turn this frame, from the cross product of its last and new headings (sin of the angle, no atan2),
-      // narrows the drawn wingspan, so a turning bird shows a thin profile like a banking starling
-      const turn = Math.abs(ovx * b.vy - ovy * b.vx) / (b.spd * sp + 1);
-      b.spd = sp;
+      let ks = 1;
+      if (sp > cap) ks = cap / sp;
+      else if (sp < minSp && !landing) ks = sp ? minSp / sp : 1;
+      if (flying && sp > 0) ks *= 1 + (cruise / (sp * ks) - 1) * Math.min(1, 1.5 * dt);
+      b.vx *= ks;
+      b.vy *= ks;
+      if (flying) b.vz *= ks;
+      // banking: its turn across the screen this frame, from the cross product of its last and new headings (sin of
+      // the angle, no atan2), narrows the drawn wingspan, so a turning bird shows a thin profile like a banking starling
+      const sp2 = Math.hypot(b.vx, b.vy);
+      const turn = Math.abs(ovx * b.vy - ovy * b.vx) / (b.spd * sp2 + 1);
+      b.spd = sp2;
       b.bank = 0.55 + 0.45 * (1 - Math.min(1, turn / 0.12));
       b.x += b.vx * dt;
       b.y += b.vy * dt;
+      b.z += b.vz * dt;
       // and the horizon itself, which no bird crosses on the wing: a last stop the push all but never lets it reach
       if (rb === 0 && b.y > hz - 2) {
         b.y = hz - 2;
@@ -1478,12 +1606,14 @@ export function createFlock({
       }
       gx += b.x;
       gy += b.y;
+      gz += b.z;
       gn++;
     }
     nFlut = nf;
     if (gn) {
       cenX = gx / gn;
       cenY = gy / gn;
+      cenZ = gz / gn;
     }
   }
 
@@ -1492,11 +1622,22 @@ export function createFlock({
     ctx.clearRect(0, 0, layout.W, layout.H);
   }
 
-  // a starling on the wing at (x, y): (c, s) its heading scaled to its length, the wings at beat phase `ph` with their
-  // span narrowed by `bank`; one side from the bill to the tail corner, then the other side back up to the bill
-  function wingPoly(x: number, y: number, c: number, s: number, bank: number, ph: number): void {
-    const pc = c * bank;
-    const ps = s * bank;
+  // a starling on the wing at (x, y), heading (hx, hy) across the screen: `len` long from the bill to the tail and `span`
+  // wide in the wings' scale, the wings at beat phase `ph`; one side from the bill to the tail corner, then the other
+  // side back up to the bill
+  function wingPoly(
+    x: number,
+    y: number,
+    hx: number,
+    hy: number,
+    len: number,
+    span: number,
+    ph: number,
+  ): void {
+    const c = hx * len;
+    const s = hy * len;
+    const pc = hx * span;
+    const ps = hy * span;
     const w = WING[(ph * 4) | 0] ?? WING_LEVEL;
     ctx.moveTo(x + HEAD * c, y + HEAD * s);
     ctx.lineTo(x + NECK_X * c - NECK_Y * ps, y + NECK_X * s + NECK_Y * pc);
@@ -1515,6 +1656,7 @@ export function createFlock({
   // slate over the land; perched, a starling, dark in the landscape and slate on the land; a few lit; nothing translucent
   function draw(): void {
     const { W, H, hz } = layout;
+    const focal = mobileQ.matches ? FOCAL_M : FOCAL;
     clear();
     // the landscape roost: one image, its bottom on the live horizon
     if (layerDirty) layerBuild();
@@ -1546,20 +1688,15 @@ export function createFlock({
         }
         if (x < -10 || x > W + 10 || y < -10 || y > H + 10) continue;
         if (pass !== (b.lit ? 2 : y < hz ? 0 : 1)) continue;
-        // on the wing: the heading from its velocity, the wings from its beat, their span from its bank; its length
-        // between its own size on the wing and its perched size, by how far it has come on its way to its perch
-        const u = b.gr > 0 ? b.u + (b.bsz * PERCH_TO_WING - b.u) * b.gr : b.u;
-        let c = b.vx;
-        let s = b.vy;
-        const sp = Math.sqrt(c * c + s * s);
-        if (sp > 1e-3) {
-          c = (c / sp) * u;
-          s = (s / sp) * u;
-        } else {
-          c = u;
-          s = 0;
-        }
-        wingPoly(x, y, c, s, b.bank, b.ph);
+        // on the wing: the heading from its velocity, the wings from its beat, their span from its bank; its size its
+        // own at its depth, and between that and its perched size by how far it has come on its way to its perch; its
+        // length foreshortened by the share of its speed that is across the screen
+        const uw = b.u * (focal / (focal - b.z));
+        const u = b.gr > 0 ? uw + (b.bsz * PERCH_TO_WING - uw) * b.gr : uw;
+        const sp = Math.hypot(b.vx, b.vy);
+        const fore = clamp(sp / (Math.hypot(sp, b.vz) || 1), FORE_MIN, 1);
+        if (sp > 1e-3) wingPoly(x, y, b.vx / sp, b.vy / sp, u * fore, u * b.bank, b.ph);
+        else wingPoly(x, y, 1, 0, u, u * b.bank, b.ph);
       }
       ctx.fill();
     }
@@ -1645,8 +1782,10 @@ export function createFlock({
       perchPos(b, tmp);
       b.x = tmp.x;
       b.y = tmp.y;
+      b.z = 0;
       b.vx = 0;
       b.vy = 0;
+      b.vz = 0;
     }
     layerDirty = true;
   }

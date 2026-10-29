@@ -523,9 +523,51 @@ the hour does not matter, and lets the sky tease it as the hour allows:
   wholly in beneath it, about 0.65 s into the draw-in, then fades over 0.5 s (night.ts marks it
   handed), so one or the other is always at full brightness.
 
+A murmuration with depth (2026-10-29). The owner asked for fewer birds and a better-looking
+murmuration: "It looks a bit like cloth now." The cause was the 2D separation. It spaced every one
+of 3,000 identical silhouettes about 8 px from its neighbours on the screen, so the body was an even
+weave with smooth edges that folded like a sheet. What changed:
+- The flock flies in three dimensions, seen from the side. Every bird has a depth, and separation,
+  alignment, cohesion, the fringe pull and the target's pull all act in depth too. Birds in front
+  and behind now cross over one another instead of spacing out evenly. A neighbour more than 60 px
+  in front or behind is in another layer and is ignored.
+- Depth shows in size: a bird is drawn 420 / (420 − z) times its size at the perches (300 on a
+  phone). The random size tiers are gone, so the near side of the body is visibly larger. A bird
+  flying toward or away from the viewer is also foreshortened, down to 35% of its length.
+- The target dives: every 2 to 5 s it aims its heading up to 1 rad toward or away from the viewer
+  (level 30% of the time), within 90 px of depth (60 on a phone). While it dives it crosses the
+  screen more slowly, and the body strung out behind it foreshortens into a dark knot. Kicks also
+  tip birds in depth, by up to 90 px/s.
+- The crowd packs: the more birds a 26 px cell holds on the screen, the closer a bird lets its
+  neighbours come, down to 0.35 of its room (squared) at 24 birds. Dense parts grow into a
+  near-solid core and the body thins quickly to ragged edges. The old rule did the opposite: it
+  gave the core more room, which kept the density even.
+- Fewer birds: 1,500 on a desktop (from 3,000) and 550 on a phone (from 900). The separation
+  reaches 24 px in three dimensions (16 on a phone), weighted 1,800, so the body keeps about its
+  old size on the screen. Lit birds are 1.2% of the flock (from 2.5%), because with overlap
+  allowed they all show on top and read as confetti.
+- Checked in Chromium:
+  - Frame cost at 1440×900 is 1.96 ms mean (2.65 before) and 0.76 ms on a phone (0.87).
+  - The roost lands 1,496 of 1,500 birds within 6 s, all at depth 0, and they take off again when
+    scrolling back up.
+  - The reduced-motion frame is a still murmuration with a dense core.
+  - A pointer in the body opens a hole the flock parts around.
+- Two screenshot-only spot checks compared the old and new flocks. The first, at 1,200 birds
+  with a soft separation, preferred the old flock: the new one was an even scatter with no core.
+  That led to the crowd packing and 1,500 birds. The second preferred the new flock clearly: a
+  ragged outline and varied density, no longer cloth. Its remaining nudges were a blacker core
+  and more size variation within a frame, which led to the tighter packing (0.35) and the
+  stronger perspective above.
+
 The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; px/s² unless said):
-- Separation: 900 / d² from each of up to 8 neighbours inside the separation radius (about 8 px,
-  breathing ±30% on the 8.5 s pulse; the core keeps a little more room).
+- Separation, in three dimensions: 1,800 / d² from each of up to 11 neighbours inside the
+  separation radius. The radius is 24 px (16 on a phone), breathing ±30% on the 8.5 s pulse; a
+  crowded cell shrinks it, down to 0.59 of itself at 24 birds. Neighbours are birds of the same
+  26 px screen cell within 60 px in depth.
+- Depth: a bird is drawn 420 / (420 − z) times its size and foreshortened by its share of speed
+  across the screen. The target ranges ±90 px in depth and dives up to 1 rad every 2 to 5 s.
+  Birds are pushed back beyond ±117 px like at the screen's edges, and they settle to depth 0 on
+  the way to their perches.
 - Alignment: 2.6 × (mean neighbour velocity − own velocity); +50% under alarm.
 - Cohesion: 1.0 × the mean offset to the neighbours, scaled by the pulse (±30%), the dusk (+20%)
   and the alarm (+40%), forward-only.
@@ -620,8 +662,9 @@ spells anything (the owner's decision after five rounds of the word).
 Motion rules: the evening advances only with scroll (`animation-timeline: scroll()` sets `--sun`
 where supported; a passive scroll listener everywhere, and it also drives the clock, the moments
 and the horizon, which blends between moments' heights over 0.9 of the land's height before each
-moment flips; no snapping). Nothing fades up. The flock is a 2D boids system (3,000 birds desktop,
-900 mobile) that runs every frame while the tab is visible: a steering target at constant speed
+moment flips; no snapping). Nothing fades up. The flock is a boids system in three dimensions seen
+from the side (1,500 birds desktop, 550 mobile; 3,000 and 900 in 2D until 2026-10-29) that runs
+every frame while the tab is visible: a steering target at constant speed
 with a smoothly random turn rate across the whole width, a pulse on separation and cohesion
 (8.5 s), a dense core with a thin fringe, waves of turning, banking, a gentle falcon pointer, birds
 free to leave the sides and the top; from the roost phase it flies to its perches at 170 px/s
