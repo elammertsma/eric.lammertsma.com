@@ -25,10 +25,11 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current 
 - NJT Tracker's figures on the panel, in the night's notes and in the chart's subtitle come from
   its monthly-active-users data, so a refreshed snapshot moves them together with the chart. The
   dot font has every digit for it.
-- The murmuration flies in depth and with half the birds. It no longer reads as a sheet of cloth.
-  Birds in front and behind cross over one another, the near side of the body is larger, and the
-  body packs into dark cores that thin to ragged edges. When it dives toward or away from you it
-  folds into a dense knot. It is also lighter to run.
+- The murmuration flies in depth and with half the birds, instead of looking flat like a sheet
+  of cloth. Its loops swing toward you and away, and the flock grows as it comes closer and
+  shrinks as it recedes. Its near side is larger and wider, and its far birds are slightly hazed.
+  Birds in front and behind cross over one another, and the body packs into dark cores that thin
+  to ragged edges. It is also lighter to run.
 
 ## [0.3.0] - 2026-10-18
 

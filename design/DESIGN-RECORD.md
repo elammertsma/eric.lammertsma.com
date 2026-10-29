@@ -558,16 +558,52 @@ weave with smooth edges that folded like a sheet. What changed:
   ragged outline and varied density, no longer cloth. Its remaining nudges were a blacker core
   and more size variation within a frame, which led to the tighter packing (0.35) and the
   stronger perspective above.
+- Owner review, the same day: "Maybe cloth isn't quite right but it definitely has a flatness to
+  it." Two things still kept it flat:
+  - The target looped in the plane of the screen, like vertical loops seen from the side, while a
+    real murmuration mostly turns about the vertical.
+  - Near birds were drawn larger but kept their screen spacing, so the body seemed to swell
+    rather than come closer.
+- What changed for the flatness:
+  - **Yaw.** The plane the target loops in now turns about the vertical, up to 0.75 rad, with a
+    new aim every 3 to 7 s, bent back near either end of the depth. A run across the sky comes
+    toward or goes away from the viewer, and loops are seen at a slant.
+  - **Smaller dive.** The dive is cut to 0.5 rad and is level 40% of the time. The depth range
+    is ±160 px (±90 on a phone).
+  - **Perspective in positions too.** A bird's depth now scales where it is seen, about the
+    body's centre, as well as its size. A near part of the body is wider, the whole body grows
+    as it comes closer and shrinks as it recedes, and a slanted body has a near end larger and
+    wider than its far end. The falcon, the corners, the ground and the screen's edges all act
+    on that seen position.
+  - **Haze.** Birds on the wing are painted far to near in three opaque shades. Below 0.92 of
+    their perched scale they are mixed 30% toward the clouds' violet-grey (#7a4f6e), up to 1.06
+    15%, and nearer ones are the full silhouette.
+- A third spot check, comparing frames at the same times, clearly preferred this version over
+  the one before it:
+  - It found a real size gradient from near to far, and the flock swung from a large near
+    sprawl to a small far cluster.
+  - The body read as a fat, irregular volume rather than a ribbon.
+  - It flagged two things: the far cluster could read as a round ball, and the nearest birds
+    were large and scattered. These led to the smaller dive and the trimmed depth (scale 0.77×
+    to 1.44×).
+- Checked in Chromium on this version:
+  - Frame cost is 1.95 ms mean at 1440×900 and 0.86 ms on a phone.
+  - The roost lands 1,495 of 1,500 birds (542 of 550 on a phone) within 6 s, all at depth 0.
+  - The reduced-motion frame shows the depth.
 
 The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; px/s² unless said):
 - Separation, in three dimensions: 1,800 / d² from each of up to 11 neighbours inside the
   separation radius. The radius is 24 px (16 on a phone), breathing ±30% on the 8.5 s pulse; a
   crowded cell shrinks it, down to 0.59 of itself at 24 birds. Neighbours are birds of the same
   26 px screen cell within 60 px in depth.
-- Depth: a bird is drawn 420 / (420 − z) times its size and foreshortened by its share of speed
-  across the screen. The target ranges ±90 px in depth and dives up to 1 rad every 2 to 5 s.
-  Birds are pushed back beyond ±117 px like at the screen's edges, and they settle to depth 0 on
-  the way to their perches.
+- Depth: a bird is seen at 650 / (650 − z) times its size and its offset from the body's centre
+  (380 on a phone), and foreshortened by its share of speed across the screen. On the way to a
+  perch that perspective fades with its growth to its perched size.
+  - The target ranges ±160 px in depth (±90 on a phone). It yaws the plane it loops in by up to
+    0.75 rad every 3 to 7 s, and dives up to 0.5 rad every 2 to 5 s.
+  - Birds are pushed back beyond ±200 px, as at the screen's edges, and settle to depth 0 on the
+    way to their perches.
+  - Haze: three opaque shades, far to near, mixed 30% and 15% toward #7a4f6e.
 - Alignment: 2.6 × (mean neighbour velocity − own velocity); +50% under alarm.
 - Cohesion: 1.0 × the mean offset to the neighbours, scaled by the pulse (±30%), the dusk (+20%)
   and the alarm (+40%), forward-only.
