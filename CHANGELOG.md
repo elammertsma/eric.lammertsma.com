@@ -29,7 +29,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current 
   of cloth. Its loops swing toward you and away, and the flock grows as it comes closer and
   shrinks as it recedes. Its near side is larger and wider, and its far birds are slightly hazed.
   Birds in front and behind cross over one another, and the body packs into dark cores that thin
-  to ragged edges. It is also lighter to run.
+  to ragged edges. It flies at a calmer pace, without the sudden swerves that used to jolt parts of
+  it every few seconds, and it is lighter to run.
 
 ## [0.3.0] - 2026-10-18
 

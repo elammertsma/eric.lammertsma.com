@@ -590,8 +590,26 @@ weave with smooth edges that folded like a sheet. What changed:
   - Frame cost is 1.95 ms mean at 1440×900 and 0.86 ms on a phone.
   - The roost lands 1,495 of 1,500 birds (542 of 550 on a phone) within 6 s, all at depth 0.
   - The reduced-motion frame shows the depth.
+- Owner review (2026-10-30): "Remove the sudden shifts (probably imitated from the distracted
+  bird functionality from starlings art) from the flock movement and slow the flock down."
+  - **The shifts were the kicks.** Every 1.5 to 4 s, every bird within 120 px of a core bird got
+    an instant shove of up to 130 px/s sideways and 90 px/s in depth. They are gone. Over 40 s on
+    the built page, frames that change 30 or more birds' velocity by over 25 px/s at once fell
+    from 15 to 0 on a desktop and on a phone. The largest per-frame jump fell from 146 to about
+    40 px/s.
+  - **One pace for the flight (`PACE`, 0.7).** The flock and its target fly on a clock of their
+    own at 0.7 of real time, so they fly the same figures more slowly. Every flight speed, turn
+    rate and timing below is in that clock's seconds. Wingbeats, flutters, the falcon's alarm
+    and the roost's flight to the perches keep real time. Banking is judged at the same pace,
+    so a turn as sharp banks as far.
+    - The owner asked whether one global speed could be turned down. There was none, since
+      speeds, turn rates and forces were separate constants, so this clock is it.
+    - Across the screen the flock now averages about 97 px/s on a desktop (148 before) and 68 on
+      a phone (103). The arrival takes about 9 s instead of 6.
+    - The reduced-motion frame still flies seven seconds of the flock's time.
 
-The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; px/s² unless said):
+The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; px/s² unless said).
+All of them are in the flock's own clock, which runs at `PACE` (0.7) of real time:
 - Separation, in three dimensions: 1,800 / d² from each of up to 11 neighbours inside the
   separation radius. The radius is 24 px (16 on a phone), breathing ±30% on the 8.5 s pulse; a
   crowded cell shrinks it, down to 0.59 of itself at 24 birds. Neighbours are birds of the same
@@ -618,8 +636,8 @@ The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; 
   45% as the sun sets) and 22% from the horizon (18%), corners cut at 0.9 turning radii; a bound is
   measured from the target or the body's centre, whichever is nearer, and met with a look-ahead
   that turns up to 1.2 rad/s, scoring both senses, holding one 0.7 s and flipping after 3 rad.
-- Kicks: every 1.5 to 4 s every flying bird within 120 px of a core bird veers sideways by up to
-  130 px/s, most at the centre, in a random sense.
+- Kicks: none since 2026-10-30. Until then, every 1.5 to 4 s, every flying bird within 120 px
+  of a core bird veered sideways by up to 130 px/s, most at the centre, in a random sense.
 - Falcon (the pointer, sky phase): flee inside 70 px; inside 140 px the flock closes and aligns
   for a second (alignment +50%, cohesion +40%, speed cap +25%).
 - Repulsors: the clock's corner and the nav, (1 − d/r) × 300 / d.
@@ -687,7 +705,7 @@ and chart labels, 12.5px tracked caps for eyebrows, 11px for the version. Tabula
 subsets self-hosted from @fontsource (5.3.0).
 
 Signature moves (keep, in this order of importance): the murmuration that pours in at golden hour,
-swirls as one body over the mills (a dense core, a slow pulse, waves of turning, birds banking,
+swirls as one body over the mills (a dense core, a slow pulse, loops toward and away, birds banking,
 the pointer as a falcon it flees and closes around) and at dusk roosts into the reeds, the mills'
 sails and the resume's hairlines; the horizon that follows the scroll with the sun setting and the
 clock advancing; the three dot-matrix numerals on the one lit panel; the windows that light in the
@@ -699,10 +717,10 @@ Motion rules: the evening advances only with scroll (`animation-timeline: scroll
 where supported; a passive scroll listener everywhere, and it also drives the clock, the moments
 and the horizon, which blends between moments' heights over 0.9 of the land's height before each
 moment flips; no snapping). Nothing fades up. The flock is a boids system in three dimensions seen
-from the side (1,500 birds desktop, 550 mobile; 3,000 and 900 in 2D until 2026-10-29) that runs
-every frame while the tab is visible: a steering target at constant speed
+from the side (1,500 birds desktop, 550 mobile; 3,000 and 900 in 2D until 2026-10-29), flying at
+0.7 of real time (`PACE`), that runs every frame while the tab is visible: a steering target at constant speed
 with a smoothly random turn rate across the whole width, a pulse on separation and cohesion
-(8.5 s), a dense core with a thin fringe, waves of turning, banking, a gentle falcon pointer, birds
+(8.5 s), a dense core with a thin fringe, no sudden shifts, banking, a gentle falcon pointer, birds
 free to leave the sides and the top; from the roost phase it flies to its perches at 170 px/s
 (hairlines, reeds, sails) and is still except an occasional hop. The star field's opacity follows
 `--sun`; the constellation draws itself in over 1.8 s when the night arrives; plus-shaped twinkles
