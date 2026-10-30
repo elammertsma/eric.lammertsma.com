@@ -99,3 +99,6 @@ jobs:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           expires: 7d
+          # 15.34.1 first checks that the Hosting API is enabled, which the deploy account may not
+          # (it lacks serviceusage.services.get). Unpin once that account has Service Usage Consumer.
+          firebaseToolsVersion: 15.34.0

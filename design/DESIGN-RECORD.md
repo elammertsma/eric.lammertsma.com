@@ -479,9 +479,156 @@ preview:
   land's birds, all but its link. The dusk caption is one line, on the numerals' grey caption
   line.
 
-The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; px/s² unless said):
-- Separation: 900 / d² from each of up to 8 neighbours inside the separation radius (about 8 px,
-  breathing ±30% on the 8.5 s pulse; the core keeps a little more room).
+Headlining NJT Tracker (2026-10-21). The owner asked how to headline NJT Tracker's numbers while
+keeping the evening's progression; the constellation, its real users, can only come out at night,
+five moments in. The answer keeps the chart as the night's payoff and says the number earlier where
+the hour does not matter, and lets the sky tease it as the hour allows:
+- The dusk panel, the page's only display figures and the second thing anyone reads, holds 15+
+  years in product, 15M+ monthly users and now 11K+ monthly riders in 3½ months (NJT Tracker,
+  built solo, $0 on marketing). The owner chose to drop "2 acquired startups", which the opening
+  summary already names. "0→11K" would sell the speed better, but five glyphs overflow a third of
+  the panel; the label's "in 3½ months" and the caption's "built solo" carry the speed instead,
+  since a bare 11K reads small beside 15M.
+- The evening star: NJT Tracker's latest day is the first star out. Through the roost and the
+  lights (the moments 2 and 3) one star shines, with a soft halo and a slow glint, where the
+  constellation will put its newest point at night: placed by night.ts from the chart's own layout
+  and anchored to the sky's top, so it holds its place while the horizon rises over the roost and
+  the lights (the chart, anchored to the horizon, would carry it off the top). It fades in through
+  the experience: the sky's own --sun carries it from none at the roost's stop to full at the
+  lights' stop, a --sun range index.ts measures for each layout (a quarter, a half and three
+  quarters of the way through the roost at 1440x900, 1920x1080 and on a phone; a step at the roost
+  under reduced motion). A pointer within 36 px, or a tap within 44, shows its figure, "11,384
+  monthly riders / NJT Tracker · Oct 16", light on a dark halo for the roost's still-light sky. At
+  the night the draw-in lights the latest day's star first, beneath it at the same pixel, with its
+  twinkle, and the evening star fades once that star is wholly in; the rest come in around it in a
+  random order.
+- Every NJT figure the page writes (the panel's, the night's rule and summary, the chart's
+  subtitle) is derived from src/data/njt-mau.json, so a snapshot refreshed from PostHog at build
+  time moves the words with the chart; the dot font gained the digits it lacked (3, 4, 6, 8) and a
+  K, since it skips a glyph it lacks and a 13K+ would have read 1K+.
+- Offered and not taken: a "Now" sentence in the hero's summary (direct, but weight on a quiet
+  first screen); moving the night earlier (the chart needs the dark); swapping the lights and the
+  night (one section gained for the lit windows' meaning lost).
+- Owner review of the preview (2026-10-21): the star came out at the dusk, alone on a bright sky,
+  and read as a fault rather than a teaser; it now fades in through the experience, as the sky
+  darkens toward the first field stars. The years in product no longer read "biomedical scientist
+  first", nearly twenty years past, but "two-time founder, then Head of Product".
+- Owner review of the preview, on a phone (2026-10-22): the star did not stand where the chart's
+  latest star appears; it faded early, lower, and the point lit above where it had been. The chart
+  box is sized in CSS vh, which on a phone with its toolbar showing is taller than the script's
+  horizon (from innerHeight), and the star was measured down from the box's top, so it sat 0.56 of
+  the toolbar's height too low (33.6 px for a 60 px toolbar). It is now measured up from the box's
+  bottom, where the stars are anchored: the same pixel with a toolbar or without (checked with
+  innerHeight 60 and 90 px short of 100vh). And at the night it holds until the chart's star is
+  wholly in beneath it, about 0.65 s into the draw-in, then fades over 0.5 s (night.ts marks it
+  handed), so one or the other is always at full brightness.
+
+A murmuration with depth (2026-10-29). The owner asked for fewer birds and a better-looking
+murmuration: "It looks a bit like cloth now." The cause was the 2D separation. It spaced every one
+of 3,000 identical silhouettes about 8 px from its neighbours on the screen, so the body was an even
+weave with smooth edges that folded like a sheet. What changed:
+- The flock flies in three dimensions, seen from the side. Every bird has a depth, and separation,
+  alignment, cohesion, the fringe pull and the target's pull all act in depth too. Birds in front
+  and behind now cross over one another instead of spacing out evenly. A neighbour more than 60 px
+  in front or behind is in another layer and is ignored.
+- Depth shows in size: a bird is drawn 420 / (420 − z) times its size at the perches (300 on a
+  phone). The random size tiers are gone, so the near side of the body is visibly larger. A bird
+  flying toward or away from the viewer is also foreshortened, down to 35% of its length.
+- The target dives: every 2 to 5 s it aims its heading up to 1 rad toward or away from the viewer
+  (level 30% of the time), within 90 px of depth (60 on a phone). While it dives it crosses the
+  screen more slowly, and the body strung out behind it foreshortens into a dark knot. Kicks also
+  tip birds in depth, by up to 90 px/s.
+- The crowd packs: the more birds a 26 px cell holds on the screen, the closer a bird lets its
+  neighbours come, down to 0.35 of its room (squared) at 24 birds. Dense parts grow into a
+  near-solid core and the body thins quickly to ragged edges. The old rule did the opposite: it
+  gave the core more room, which kept the density even.
+- Fewer birds: 1,500 on a desktop (from 3,000) and 550 on a phone (from 900). The separation
+  reaches 24 px in three dimensions (16 on a phone), weighted 1,800, so the body keeps about its
+  old size on the screen. Lit birds are 1.2% of the flock (from 2.5%), because with overlap
+  allowed they all show on top and read as confetti.
+- Checked in Chromium:
+  - Frame cost at 1440×900 is 1.96 ms mean (2.65 before) and 0.76 ms on a phone (0.87).
+  - The roost lands 1,496 of 1,500 birds within 6 s, all at depth 0, and they take off again when
+    scrolling back up.
+  - The reduced-motion frame is a still murmuration with a dense core.
+  - A pointer in the body opens a hole the flock parts around.
+- Two screenshot-only spot checks compared the old and new flocks. The first, at 1,200 birds
+  with a soft separation, preferred the old flock: the new one was an even scatter with no core.
+  That led to the crowd packing and 1,500 birds. The second preferred the new flock clearly: a
+  ragged outline and varied density, no longer cloth. Its remaining nudges were a blacker core
+  and more size variation within a frame, which led to the tighter packing (0.35) and the
+  stronger perspective above.
+- Owner review, the same day: "Maybe cloth isn't quite right but it definitely has a flatness to
+  it." Two things still kept it flat:
+  - The target looped in the plane of the screen, like vertical loops seen from the side, while a
+    real murmuration mostly turns about the vertical.
+  - Near birds were drawn larger but kept their screen spacing, so the body seemed to swell
+    rather than come closer.
+- What changed for the flatness:
+  - **Yaw.** The plane the target loops in now turns about the vertical, up to 0.75 rad, with a
+    new aim every 3 to 7 s, bent back near either end of the depth. A run across the sky comes
+    toward or goes away from the viewer, and loops are seen at a slant.
+  - **Smaller dive.** The dive is cut to 0.5 rad and is level 40% of the time. The depth range
+    is ±160 px (±90 on a phone).
+  - **Perspective in positions too.** A bird's depth now scales where it is seen, about the
+    body's centre, as well as its size. A near part of the body is wider, the whole body grows
+    as it comes closer and shrinks as it recedes, and a slanted body has a near end larger and
+    wider than its far end. The falcon, the corners, the ground and the screen's edges all act
+    on that seen position.
+  - **Haze.** Birds on the wing are painted far to near in three opaque shades. Below 0.92 of
+    their perched scale they are mixed 30% toward the clouds' violet-grey (#7a4f6e), up to 1.06
+    15%, and nearer ones are the full silhouette.
+- A third spot check, comparing frames at the same times, clearly preferred this version over
+  the one before it:
+  - It found a real size gradient from near to far, and the flock swung from a large near
+    sprawl to a small far cluster.
+  - The body read as a fat, irregular volume rather than a ribbon.
+  - It flagged two things: the far cluster could read as a round ball, and the nearest birds
+    were large and scattered. These led to the smaller dive and the trimmed depth (scale 0.77×
+    to 1.44×).
+- Checked in Chromium on this version:
+  - Frame cost is 1.95 ms mean at 1440×900 and 0.86 ms on a phone.
+  - The roost lands 1,495 of 1,500 birds (542 of 550 on a phone) within 6 s, all at depth 0.
+  - The reduced-motion frame shows the depth.
+- Owner review (2026-10-30): "Remove the sudden shifts (probably imitated from the distracted
+  bird functionality from starlings art) from the flock movement and slow the flock down."
+  - **The shifts were the kicks.** Every 1.5 to 4 s, every bird within 120 px of a core bird got
+    an instant shove of up to 130 px/s sideways and 90 px/s in depth. They are gone. Over 40 s on
+    the built page, frames that change 30 or more birds' velocity by over 25 px/s at once fell
+    from 15 to 0 on a desktop and on a phone. The largest per-frame jump fell from 146 to about
+    40 px/s.
+  - **One pace for the flight (`PACE`, 0.7).** The flock and its target fly on a clock of their
+    own at 0.7 of real time, so they fly the same figures more slowly. Every flight speed, turn
+    rate and timing below is in that clock's seconds. Wingbeats, flutters, the falcon's alarm
+    and the roost's flight to the perches keep real time. Banking is judged at the same pace,
+    so a turn as sharp banks as far.
+    - The owner asked whether one global speed could be turned down. There was none, since
+      speeds, turn rates and forces were separate constants, so this clock is it.
+    - Across the screen the flock now averages about 97 px/s on a desktop (148 before) and 68 on
+      a phone (103). The arrival takes about 9 s instead of 6.
+    - The reduced-motion frame still flies seven seconds of the flock's time.
+  - **A visible wingbeat.** The owner then said: "Reduce the flapping speed. I can't see it at all."
+    At 4.5 to 6.5 beats a second, each of the four wing phases held for 40 to 55 ms, 2 or 3 frames,
+    on a bird a few px long, so it blurred into a glide. It is now 2 to 3 beats a second, each
+    phase 80 to 125 ms. A perched bird's flutter uses the same rate.
+  - **The production deploy is pinned too.** `firebase deploy` in 15.34.1 makes the same Service
+    Usage check, so `deploy.yml` now pins 15.34.0 like the preview. Both can be unpinned once the
+    deploy account has the Service Usage Consumer role.
+
+The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; px/s² unless said).
+All of them are in the flock's own clock, which runs at `PACE` (0.7) of real time:
+- Separation, in three dimensions: 1,800 / d² from each of up to 11 neighbours inside the
+  separation radius. The radius is 24 px (16 on a phone), breathing ±30% on the 8.5 s pulse; a
+  crowded cell shrinks it, down to 0.59 of itself at 24 birds. Neighbours are birds of the same
+  26 px screen cell within 60 px in depth.
+- Depth: a bird is seen at 650 / (650 − z) times its size and its offset from the body's centre
+  (380 on a phone), and foreshortened by its share of speed across the screen. On the way to a
+  perch that perspective fades with its growth to its perched size.
+  - The target ranges ±160 px in depth (±90 on a phone). It yaws the plane it loops in by up to
+    0.75 rad every 3 to 7 s, and dives up to 0.5 rad every 2 to 5 s.
+  - Birds are pushed back beyond ±200 px, as at the screen's edges, and settle to depth 0 on the
+    way to their perches.
+  - Haze: three opaque shades, far to near, mixed 30% and 15% toward #7a4f6e.
 - Alignment: 2.6 × (mean neighbour velocity − own velocity); +50% under alarm.
 - Cohesion: 1.0 × the mean offset to the neighbours, scaled by the pulse (±30%), the dusk (+20%)
   and the alarm (+40%), forward-only.
@@ -496,8 +643,8 @@ The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; 
   45% as the sun sets) and 22% from the horizon (18%), corners cut at 0.9 turning radii; a bound is
   measured from the target or the body's centre, whichever is nearer, and met with a look-ahead
   that turns up to 1.2 rad/s, scoring both senses, holding one 0.7 s and flipping after 3 rad.
-- Kicks: every 1.5 to 4 s every flying bird within 120 px of a core bird veers sideways by up to
-  130 px/s, most at the centre, in a random sense.
+- Kicks: none since 2026-10-30. Until then, every 1.5 to 4 s, every flying bird within 120 px
+  of a core bird veered sideways by up to 130 px/s, most at the centre, in a random sense.
 - Falcon (the pointer, sky phase): flee inside 70 px; inside 140 px the flock closes and aligns
   for a second (alignment +50%, cohesion +40%, speed cap +25%).
 - Repulsors: the clock's corner and the nav, (1 − d/r) × 300 / d.
@@ -508,7 +655,8 @@ The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; 
 - Edges: the top and the sides stay open, but a bird beyond them is pushed back by 700 × (how far
   out / 150 px)², up to four times that (100 px on a phone); the arriving stream is exempt.
 - Speed: pulled toward the cruise of 140 (105) at 1.5/s; capped at 165 (125), +25% under alarm;
-  floored at 45 (35). Wingbeat 4.5 to 6.5 a second, with glides of 0.3 to 0.8 s.
+  floored at 45 (35). Wingbeat 2 to 3 a second in real time (4.5 to 6.5 until 2026-10-30, which
+  the owner could not see at all), with glides of 0.3 to 0.8 s.
 - Scroll: when the sky's height changes between steps, every flying bird's y, the target's, the
   body's centre and the stream's entry scale by the new height over the old.
 - The arriving stream, for the first 6 s: a spring of 0.45 to 1.75 per px toward the bird's place
@@ -565,7 +713,7 @@ and chart labels, 12.5px tracked caps for eyebrows, 11px for the version. Tabula
 subsets self-hosted from @fontsource (5.3.0).
 
 Signature moves (keep, in this order of importance): the murmuration that pours in at golden hour,
-swirls as one body over the mills (a dense core, a slow pulse, waves of turning, birds banking,
+swirls as one body over the mills (a dense core, a slow pulse, loops toward and away, birds banking,
 the pointer as a falcon it flees and closes around) and at dusk roosts into the reeds, the mills'
 sails and the resume's hairlines; the horizon that follows the scroll with the sun setting and the
 clock advancing; the three dot-matrix numerals on the one lit panel; the windows that light in the
@@ -576,10 +724,11 @@ spells anything (the owner's decision after five rounds of the word).
 Motion rules: the evening advances only with scroll (`animation-timeline: scroll()` sets `--sun`
 where supported; a passive scroll listener everywhere, and it also drives the clock, the moments
 and the horizon, which blends between moments' heights over 0.9 of the land's height before each
-moment flips; no snapping). Nothing fades up. The flock is a 2D boids system (3,000 birds desktop,
-900 mobile) that runs every frame while the tab is visible: a steering target at constant speed
+moment flips; no snapping). Nothing fades up. The flock is a boids system in three dimensions seen
+from the side (1,500 birds desktop, 550 mobile; 3,000 and 900 in 2D until 2026-10-29), flying at
+0.7 of real time (`PACE`), that runs every frame while the tab is visible: a steering target at constant speed
 with a smoothly random turn rate across the whole width, a pulse on separation and cohesion
-(8.5 s), a dense core with a thin fringe, waves of turning, banking, a gentle falcon pointer, birds
+(8.5 s), a dense core with a thin fringe, no sudden shifts, banking, a gentle falcon pointer, birds
 free to leave the sides and the top; from the roost phase it flies to its perches at 170 px/s
 (hairlines, reeds, sails) and is still except an occasional hop. The star field's opacity follows
 `--sun`; the constellation draws itself in over 1.8 s when the night arrives; plus-shaped twinkles
