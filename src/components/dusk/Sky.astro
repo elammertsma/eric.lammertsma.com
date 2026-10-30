@@ -5,6 +5,7 @@
  * by script), the moon, the three mills and the reeds (drawn by script). Everything here is
  * decorative; the data the constellation shows is also in the page's text.
  */
+import { njt } from '@/data/profile';
 import Finale from './Finale.astro';
 ---
 
@@ -103,10 +104,24 @@ import Finale from './Finale.astro';
     <div class="caps">
       <p class="cap-title">NJT Tracker · monthly active users</p>
       <p class="cap mono">
-        Jul 1 – Oct 16 2026
+        {njt.span}
         <span> · </span>
-        <b>0 → 11,384</b>
+        <b>{njt.rise}</b>
         <span class="only-wide"> · njttracker.com</span>
+      </p>
+    </div>
+  </div>
+  <!-- the evening star: NJT Tracker's latest day, out alone from the dusk at the place the constellation gives it at night,
+       where the chart's own star takes over; placed by script, its figure shown while a pointer is near it -->
+  <div class="first-star">
+    <div class="fs-in">
+      <span class="fs-glow"></span>
+      <span class="fs-glint"></span>
+      <span class="fs-dot"></span>
+      <p class="fs-fig mono">
+        <b>{njt.latest.value}</b> monthly riders
+        <br />
+        NJT Tracker · {njt.latest.label}
       </p>
     </div>
   </div>
@@ -628,6 +643,111 @@ import Finale from './Finale.astro';
       display: none;
     }
   }
+  /* the evening star: NJT Tracker's latest day, the first star out. It stands where the night will put the latest day's
+     star in the constellation (--fs-x, --fs-y, set by night.ts), anchored to the sky's top so it holds its place while the
+     horizon rises over the roost and the lights, and meets the chart there when the night's horizon comes. It comes out
+     through the experience, the roost: faded in by the sky's own --sun from the roost's stop (--fs-from) to the lights'
+     stop (--fs-to), the range index.ts measures for the screen; out of sight on the dusk's bright sky, where a lone star
+     read as a fault. It shows in the moments 2 to 4, and night.ts counts it out from half way. At the night it holds
+     while the chart's own star lights first in the draw-in, beneath it, and fades once that star is wholly in (night.ts
+     marks it .handed), so the hand-over has no gap. A soft halo and a faint glint, so it reads as a star on the roost's
+     still-light sky; its figure on a pointer or a tap, light, with a dark halo for the same sky. */
+  .first-star {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    translate: var(--fs-x, -100px) var(--fs-y, -100px);
+    opacity: 0;
+    transition: opacity var(--dur-stars) var(--ease);
+  }
+  html:is([data-moment='2'], [data-moment='3'], [data-moment='4']) .first-star {
+    opacity: 1;
+  }
+  html:is([data-moment]) .first-star.handed {
+    opacity: 0;
+  }
+  .first-star .fs-in {
+    opacity: clamp(
+      0,
+      calc((var(--fs-from, 0.6) - var(--sun)) / (var(--fs-from, 0.6) - var(--fs-to, 0.1))),
+      1
+    );
+  }
+  .first-star :is(.fs-glow, .fs-glint, .fs-dot) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    translate: -50% -50%;
+    border-radius: 50%;
+  }
+  .first-star .fs-dot {
+    width: calc(var(--fs-r, 3px) * 2);
+    height: calc(var(--fs-r, 3px) * 2);
+    background: var(--color-star);
+  }
+  .first-star .fs-glow {
+    width: 28px;
+    height: 28px;
+    background: radial-gradient(circle, rgb(255 216 184 / 0.5), transparent 70%);
+  }
+  .first-star .fs-glint {
+    width: 22px;
+    height: 22px;
+    border-radius: 0;
+    background:
+      linear-gradient(to right, transparent, rgb(255 216 184 / 0.75), transparent) center / 100%
+        1.5px no-repeat,
+      linear-gradient(to bottom, transparent, rgb(255 216 184 / 0.75), transparent) center / 1.5px
+        100% no-repeat;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .first-star .fs-glint {
+      animation: first-glint 5s ease-in-out infinite;
+    }
+  }
+  @keyframes first-glint {
+    0%,
+    100% {
+      opacity: 0.55;
+      scale: 0.85;
+    }
+    50% {
+      opacity: 1;
+      scale: 1.1;
+    }
+  }
+  .first-star .fs-fig {
+    position: absolute;
+    right: 16px;
+    top: 0;
+    translate: 0 -50%;
+    margin: 0;
+    font-size: var(--fs-chart);
+    line-height: 1.4;
+    text-align: right;
+    white-space: nowrap;
+    color: var(--color-star);
+    text-shadow:
+      0 0 3px var(--color-land),
+      0 0 10px rgb(2 6 24 / 0.7);
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease);
+  }
+  .first-star .fs-fig b {
+    color: var(--color-star-2);
+    font-weight: 400;
+  }
+  .first-star.show .fs-fig {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .first-star,
+    .first-star .fs-fig {
+      transition: none;
+    }
+  }
+
   /* the chart's title and subtitle, one block at the top left of the chart box: the title in the text face, white; the
      subtitle in the mono with the figures in the warm star colour. The chart's top padding grows by the title's measured
      height (the whole block's on a phone; night.ts), so the highest star keeps its distance from the text. */

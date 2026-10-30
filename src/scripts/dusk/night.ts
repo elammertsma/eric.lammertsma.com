@@ -8,6 +8,8 @@ export interface NightElements {
   field: SVGSVGElement;
   /** `.stars .cap`: the chart's subtitle; its `.caps` block (title and subtitle) is what the field keeps clear of */
   cap: HTMLElement;
+  /** `.sky .first-star`: the evening star, the latest day out alone from dusk where the constellation will put it */
+  first?: HTMLElement | null;
 }
 
 /** What the night sky is drawn for: the viewport width, the night horizon (`horizonFor(4)`) and the phone layout. */
@@ -35,6 +37,10 @@ export interface Night {
   tap(x: number, y: number): void;
   /** The pointer left the page: no star's labels are shown. */
   leave(): void;
+  /** The pointer at viewport (x, y) before the night: shows the evening star's figure while it is within HOVER_R. */
+  hoverFirst(x: number, y: number): void;
+  /** A finger at viewport (x, y) before the night: shows the evening star's figure for TAP_MS if it is within TAP_R. */
+  tapFirst(x: number, y: number): void;
 }
 
 interface Node {
@@ -69,7 +75,7 @@ const SPARK_LEN = 26;
 const SPARK_LEN_MOBILE = 20;
 const SPARK_W = 2;
 
-/** 0 to n - 1 in a random order: the place of each star in the next play. */
+/** 0 to n - 1 in a random order. */
 function shuffled(n: number): number[] {
   const a = Array.from({ length: n }, (_, i) => i);
   for (let i = n - 1; i > 0; i--) {
@@ -79,6 +85,15 @@ function shuffled(n: number): number[] {
     a[j] = t;
   }
   return a;
+}
+
+/**
+ * The place of each star in the next play: the latest day's first, as the evening star is already out where it stands,
+ * then the rest in a random order.
+ */
+function playOrder(n: number): number[] {
+  const rest = shuffled(Math.max(0, n - 1)).map((k) => k + 1);
+  return [...rest, 0];
 }
 
 /** The gap kept between two date labels under the axis. */
@@ -129,7 +144,7 @@ export function createNight(els: NightElements): Night {
   let geom: { nodes: Node[]; boxes: Box[] } = { nodes: [], boxes: [] };
   // the draw-in: the order of the stars, which have lit (so a twinkle plays once, and not again when a resize redraws the
   // chart), the stars, the line and its length, the axis and the labels, and how far it has played (nothing, until told)
-  let rank = shuffled(n);
+  let rank = playOrder(n);
   const lit: boolean[] = Array.from({ length: n }, () => false);
   let pts: Pt[] = [];
   let link: Element | null = null;
@@ -142,6 +157,11 @@ export function createNight(els: NightElements): Night {
   let targets: Target[] = [];
   let shown: Element | null = null;
   let tapTimer = 0;
+  // the evening star: its centre in the viewport (the sky's top is the viewport's), whether its figure shows, and the
+  // timer of a tap on it
+  let firstAt = { x: -1e4, y: -1e4 };
+  let firstShown = false;
+  let firstTimer = 0;
 
   // the text above the chart: the subtitle's `.caps` block, which holds the title too, or the subtitle alone
   const caps = (): Element => els.cap.closest('.caps') ?? els.cap;
@@ -366,6 +386,20 @@ export function createNight(els: NightElements): Night {
       i,
     }));
     apply(false);
+    // the evening star stands where the night will put the latest day's star. The chart box sits `bottom` over the
+    // night's horizon and maps the viewBox xMinYMax meet at its rendered scale, so the star is measured up from the
+    // box's bottom, where the stars are anchored. Not down from --chart-top: the box's height is in CSS vh, which on a
+    // phone with its toolbar showing is taller than the script's horizon (from innerHeight), and the star would sit
+    // that much lower than its point
+    const lastNode = nodes[n - 1];
+    if (els.first && lastNode) {
+      const cb = els.chart.getBoundingClientRect();
+      const sc = cb.width > 0 && cb.height > 0 ? Math.min(cb.width / w, cb.height / h) : 1;
+      firstAt = { x: side + lastNode.x * sc, y: hz4 - bottom - (h - lastNode.y) * sc };
+      els.first.style.setProperty('--fs-x', `${f1(firstAt.x)}px`);
+      els.first.style.setProperty('--fs-y', `${f1(firstAt.y)}px`);
+      els.first.style.setProperty('--fs-r', `${lastNode.r.toFixed(2)}px`);
+    }
     // the title and subtitle as one box, so no field star sits under either line
     const cap = block.getBoundingClientRect();
     geom = {
@@ -409,6 +443,7 @@ export function createNight(els: NightElements): Night {
   }
 
   function hover(x: number, y: number): void {
+    if (!firstTimer) showFirst(false);
     if (tapTimer) return; // a tap's labels stay their moment
     show(nearest(x, y, HOVER_R));
   }
@@ -427,8 +462,41 @@ export function createNight(els: NightElements): Night {
   }
 
   function leave(): void {
-    if (tapTimer) return;
-    show(null);
+    if (!tapTimer) show(null);
+    if (!firstTimer) showFirst(false);
+  }
+
+  // the evening star's figure: only while the star is out (the sun model brings it out in the dusk; its inner box's
+  // opacity follows --sun) and the pointer is near it
+  function showFirst(on: boolean): void {
+    if (on === firstShown || !els.first) return;
+    firstShown = on;
+    els.first.classList.toggle('show', on);
+  }
+  function firstOut(): boolean {
+    const inner = els.first?.firstElementChild;
+    return !!inner && parseFloat(getComputedStyle(inner).opacity) > 0.5;
+  }
+  const nearFirst = (x: number, y: number, r: number): boolean =>
+    Math.hypot(x - firstAt.x, y - firstAt.y) < r && firstOut();
+
+  function hoverFirst(x: number, y: number): void {
+    if (!tapTimer) show(null);
+    if (firstTimer) return; // a tap's figure stays its moment
+    showFirst(nearFirst(x, y, HOVER_R));
+  }
+
+  function tapFirst(x: number, y: number): void {
+    const on = nearFirst(x, y, TAP_R);
+    if (firstTimer) clearTimeout(firstTimer);
+    firstTimer = 0;
+    showFirst(on);
+    if (on) {
+      firstTimer = window.setTimeout(() => {
+        firstTimer = 0;
+        showFirst(false);
+      }, TAP_MS);
+    }
   }
 
   // the draw at `progress`: each star fades in from a quarter of its size at its place in the order, its twinkle starting
@@ -465,13 +533,16 @@ export function createNight(els: NightElements): Night {
     const o = smooth(progress, LINE_B, 1).toFixed(3);
     axis?.setAttribute('opacity', o);
     labels?.setAttribute('opacity', o);
+    // the evening star holds its place until the latest day's star is wholly in beneath it, then fades (Sky.astro), so
+    // the hand-over has no gap
+    els.first?.classList.toggle('handed', n > 0 && progress >= starAt(n - 1) + STAR_IN);
   }
 
   function drawTo(p: number, spark = true): void {
     const v = clamp(p, 0, 1);
     if (v === progress) return;
     // cleared: the next play has a fresh order
-    if (v === 0) rank = shuffled(n);
+    if (v === 0) rank = playOrder(n);
     progress = v;
     apply(spark);
   }
@@ -508,5 +579,5 @@ export function createNight(els: NightElements): Night {
     els.field.innerHTML = out;
   }
 
-  return { duration, chart, field, drawTo, hover, tap, leave };
+  return { duration, chart, field, drawTo, hover, tap, leave, hoverFirst, tapFirst };
 }

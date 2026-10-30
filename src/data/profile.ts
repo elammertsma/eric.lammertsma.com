@@ -6,6 +6,78 @@
 
 import mau from '@/data/njt-mau.json';
 
+/**
+ * NJT Tracker's monthly active users, one value per day, as exported from PostHog (unique visitors
+ * over a rolling 30 days). `from` and `to` are ISO dates; `values[i]` is the day `i` days after `from`.
+ */
+export interface MauSeries {
+  metric: string;
+  unit: string;
+  source: string;
+  from: string;
+  to: string;
+  fetched: string;
+  values: number[];
+}
+
+const series: MauSeries = mau;
+
+/** One day of the constellation: the ISO date, its short label ("Jul 1") and the users that day. */
+export interface DailyPoint {
+  date: string;
+  label: string;
+  value: number;
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const daysIn = (year: number, month: number): number => {
+  if (month === 2) return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 29 : 28;
+  return [4, 6, 9, 11].includes(month) ? 30 : 31;
+};
+
+/**
+ * The series as one point per day, counted from `from` with a month table, so the dates never pass
+ * through a Date and its time zone.
+ */
+function dailyFrom({ from, values }: MauSeries): DailyPoint[] {
+  const [y, m, d] = from.split('-').map((part) => parseInt(part, 10));
+  let year = y ?? 2026;
+  let month = m ?? 1;
+  let day = d ?? 1;
+  const out: DailyPoint[] = [];
+  for (const value of values) {
+    const mm = String(month).padStart(2, '0');
+    const dd = String(day).padStart(2, '0');
+    out.push({ date: `${year}-${mm}-${dd}`, label: `${MONTHS[month - 1] ?? ''} ${day}`, value });
+    day += 1;
+    if (day > daysIn(year, month)) {
+      day = 1;
+      month += 1;
+      if (month > 12) {
+        month = 1;
+        year += 1;
+      }
+    }
+  }
+  return out;
+}
+
+/** NJT Tracker's monthly active users per day, and its launch day and latest day, which the page quotes. */
+const njtDaily = dailyFrom(series);
+const njtFirst: DailyPoint = njtDaily[0] ?? { date: series.from, label: '', value: 0 };
+const njtLast: DailyPoint = njtDaily[njtDaily.length - 1] ?? njtFirst;
+
+/** A count as the page writes it: 11,384. */
+const count = (v: number): string => v.toLocaleString('en-US');
+
+/** A span of days in months, to the nearest half: 3½. */
+function halfMonths(days: number): string {
+  const halves = Math.round(days / (30.44 / 2));
+  const whole = Math.floor(halves / 2);
+  return halves % 2 ? `${whole || ''}½` : String(whole);
+}
+
 export interface Identity {
   name: string;
   role: string;
@@ -40,9 +112,15 @@ export interface Numeral {
 }
 
 export const numerals: Numeral[] = [
-  { text: '15+', label: 'years in product', caption: 'biomedical scientist first' },
+  { text: '15+', label: 'years in product', caption: 'two-time founder, then Head of Product' },
   { text: '15M+', label: 'monthly users', caption: 'Parkmobile, from 10K in two years' },
-  { text: '2', label: 'acquired startups', caption: 'CrimsonBase 2011 · Pixplicity 2020' },
+  // NJT Tracker's latest monthly active users, in thousands, and how long it took from launch: from its data, so a
+  // refreshed snapshot moves the headline with the chart
+  {
+    text: `${Math.floor(njtLast.value / 1000)}K+`,
+    label: `monthly riders in ${halfMonths(njtDaily.length - 1)} months`,
+    caption: 'NJT Tracker, built solo, $0 on marketing',
+  },
 ];
 
 /** One bullet of the ledger: a bold orange lead-in and the rest of the sentence. */
@@ -172,63 +250,6 @@ export const ways: Way[] = [
   },
 ];
 
-/**
- * NJT Tracker's monthly active users, one value per day, as exported from PostHog (unique visitors
- * over a rolling 30 days). `from` and `to` are ISO dates; `values[i]` is the day `i` days after `from`.
- */
-export interface MauSeries {
-  metric: string;
-  unit: string;
-  source: string;
-  from: string;
-  to: string;
-  fetched: string;
-  values: number[];
-}
-
-const series: MauSeries = mau;
-
-/** One day of the constellation: the ISO date, its short label ("Jul 1") and the users that day. */
-export interface DailyPoint {
-  date: string;
-  label: string;
-  value: number;
-}
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-const daysIn = (year: number, month: number): number => {
-  if (month === 2) return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 29 : 28;
-  return [4, 6, 9, 11].includes(month) ? 30 : 31;
-};
-
-/**
- * The series as one point per day, counted from `from` with a month table, so the dates never pass
- * through a Date and its time zone.
- */
-function dailyFrom({ from, values }: MauSeries): DailyPoint[] {
-  const [y, m, d] = from.split('-').map((part) => parseInt(part, 10));
-  let year = y ?? 2026;
-  let month = m ?? 1;
-  let day = d ?? 1;
-  const out: DailyPoint[] = [];
-  for (const value of values) {
-    const mm = String(month).padStart(2, '0');
-    const dd = String(day).padStart(2, '0');
-    out.push({ date: `${year}-${mm}-${dd}`, label: `${MONTHS[month - 1] ?? ''} ${day}`, value });
-    day += 1;
-    if (day > daysIn(year, month)) {
-      day = 1;
-      month += 1;
-      if (month > 12) {
-        month = 1;
-        year += 1;
-      }
-    }
-  }
-  return out;
-}
-
 /** NJT Tracker: the night's constellation is its real monthly active users, one star per day. */
 export const njt = {
   name: 'Personal Project: NJT Tracker',
@@ -236,9 +257,8 @@ export const njt = {
   dates: 'May 2026 – Present',
   url: 'https://njttracker.com',
   host: 'njttracker.com',
-  meta: '0 → 11,384 monthly active users',
-  summary:
-    'Solo-built: product, design, data science and engineering. A free real-time app for NJ Transit riders with live tracks, gates and an ML track predictor, in English and Spanish. Built to fix my own commute. The stars above are its real monthly active users, from launch on Jul 1 to 11,384 on Oct 16.',
+  meta: `${count(njtFirst.value)} → ${count(njtLast.value)} monthly active users`,
+  summary: `Solo-built: product, design, data science and engineering. A free real-time app for NJ Transit riders with live tracks, gates and an ML track predictor, in English and Spanish. Built to fix my own commute. The stars above are its real monthly active users, from launch on ${njtFirst.label} to ${count(njtLast.value)} on ${njtLast.label}.`,
   bullets: [
     {
       lead: 'Growth & SEO.',
@@ -257,12 +277,17 @@ export const njt = {
       text: 'Shipped ~590 releases in 3.5 months, about 6 a day, as a one-person team building with AI coding agents, on a system that costs under $0.01 a day to run.',
     },
   ] satisfies Bullet[],
-  /** Monthly active users per day, Jul 1 to Oct 16 2026 (108 days), from src/data/njt-mau.json. */
-  daily: dailyFrom(series),
+  /** Monthly active users per day from launch (Jul 1 to Oct 16 2026 in the committed snapshot), from src/data/njt-mau.json. */
+  daily: njtDaily,
   /** the constellation's stars: the first and the sixteenth of each month, and the last day */
-  points: dailyFrom(series).filter(
+  points: njtDaily.filter(
     (p, i, all) => p.date.endsWith('-01') || p.date.endsWith('-16') || i === all.length - 1,
   ),
+  /** the chart's span and rise, as its subtitle writes them: "Jul 1 – Oct 16 2026", "0 → 11,384" */
+  span: `${njtFirst.label} – ${njtLast.label} ${njtLast.date.slice(0, 4)}`,
+  rise: `${count(njtFirst.value)} → ${count(njtLast.value)}`,
+  /** the latest day: the evening star, out alone from dusk, and the head of the constellation at night */
+  latest: { label: njtLast.label, value: count(njtLast.value) },
 };
 
 export const personal = {
