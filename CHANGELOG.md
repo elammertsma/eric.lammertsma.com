@@ -30,7 +30,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current 
   shrinks as it recedes. Its near side is larger and wider, and its far birds are slightly hazed.
   Birds in front and behind cross over one another, and the body packs into dark cores that thin
   to ragged edges. It flies at a calmer pace, without the sudden swerves that used to jolt parts of
-  it every few seconds, and it is lighter to run.
+  it every few seconds, its birds beat their wings slowly enough to see, and it is lighter to run.
 
 ## [0.3.0] - 2026-10-18
 

@@ -607,6 +607,13 @@ weave with smooth edges that folded like a sheet. What changed:
     - Across the screen the flock now averages about 97 px/s on a desktop (148 before) and 68 on
       a phone (103). The arrival takes about 9 s instead of 6.
     - The reduced-motion frame still flies seven seconds of the flock's time.
+  - **A visible wingbeat.** The owner then said: "Reduce the flapping speed. I can't see it at all."
+    At 4.5 to 6.5 beats a second, each of the four wing phases held for 40 to 55 ms, 2 or 3 frames,
+    on a bird a few px long, so it blurred into a glide. It is now 2 to 3 beats a second, each
+    phase 80 to 125 ms. A perched bird's flutter uses the same rate.
+  - **The production deploy is pinned too.** `firebase deploy` in 15.34.1 makes the same Service
+    Usage check, so `deploy.yml` now pins 15.34.0 like the preview. Both can be unpinned once the
+    deploy account has the Service Usage Consumer role.
 
 The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; px/s² unless said).
 All of them are in the flock's own clock, which runs at `PACE` (0.7) of real time:
@@ -648,7 +655,8 @@ All of them are in the flock's own clock, which runs at `PACE` (0.7) of real tim
 - Edges: the top and the sides stay open, but a bird beyond them is pushed back by 700 × (how far
   out / 150 px)², up to four times that (100 px on a phone); the arriving stream is exempt.
 - Speed: pulled toward the cruise of 140 (105) at 1.5/s; capped at 165 (125), +25% under alarm;
-  floored at 45 (35). Wingbeat 4.5 to 6.5 a second, with glides of 0.3 to 0.8 s.
+  floored at 45 (35). Wingbeat 2 to 3 a second in real time (4.5 to 6.5 until 2026-10-30, which
+  the owner could not see at all), with glides of 0.3 to 0.8 s.
 - Scroll: when the sky's height changes between steps, every flying bird's y, the target's, the
   body's centre and the stream's entry scale by the new height over the old.
 - The arriving stream, for the first 6 s: a spring of 0.45 to 1.75 per px toward the bird's place
