@@ -102,10 +102,17 @@ export interface Evening {
 /** Reduced motion: the sun per moment, with no scroll-driven sunset to read it from. */
 const STILL_SUN: readonly number[] = [1, 0.45, 0.2, 0, 0, 0];
 
-/** The horizon of moment `m` in pixels for a viewport `H` tall: `--hz-<m>` is a vh value. */
+/**
+ * The moments whose tall skies come down on a short screen so the land keeps `--land-min` (Evening.astro's -fit
+ * tokens): the golden hour, the dusk and the moonrise. The night makes way instead.
+ */
+const FIT = new Set([0, 1, 5]);
+
+/** The horizon of moment `m` in pixels for a viewport `H` tall: `--hz-<m>` is a vh value, held to `--land-min`. */
 export function horizonAt(m: number, H: number, mobile: boolean): number {
   const v = cssNum(`--hz-${m}`, mobile ? 40 : 62);
-  return Math.round((H * v) / 100);
+  const hz = (H * v) / 100;
+  return Math.round(FIT.has(m) ? Math.min(hz, H - cssNum('--land-min', 0)) : hz);
 }
 
 /** A moment flips when the scroll reaches this far below the fixed horizon of its rule. */
@@ -134,6 +141,8 @@ function holdAt(m: number): number {
  * charts, which fade (index.ts). The glide to the moonrise starts from there.
  */
 const WAY = 4;
+/** Under reduced motion the night steps to its reading horizon, and the charts go, this share of the way in. */
+export const WAY_STEP = 0.3;
 
 export function createEvening(deps: EveningDeps): Evening {
   const {
@@ -184,10 +193,12 @@ export function createEvening(deps: EveningDeps): Evening {
 
   // the live horizon: a continuous value, blended between consecutive moments' horizons with a smoothstep from each
   // glide's start to the flip, so the sky glides rather than steps. Reduced motion keeps the step.
-  // Reduced motion steps the night to its reading horizon half way through its way.
+  // Reduced motion steps the night to its reading horizon WAY_STEP of the way in.
   function horizonAtScroll(sy: number, moment: number): number {
     if (rm.matches) {
-      return moment === WAY && sy >= (wayA + wayB) / 2 ? readHz() : horizonFor(moment);
+      return moment === WAY && sy >= wayA + (wayB - wayA) * WAY_STEP
+        ? readHz()
+        : horizonFor(moment);
     }
     let hz = horizonFor(0);
     for (let i = 1; i < L.tops.length; i++) {

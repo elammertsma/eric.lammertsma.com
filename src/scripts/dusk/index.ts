@@ -1,5 +1,11 @@
 import { drawDotMatrix } from '@/scripts/dusk/dots';
-import { createEvening, createLayout, horizonAt, type Presence } from '@/scripts/dusk/evening';
+import {
+  createEvening,
+  createLayout,
+  horizonAt,
+  WAY_STEP,
+  type Presence,
+} from '@/scripts/dusk/evening';
 import { createFinale, landFinale } from '@/scripts/dusk/finale';
 import { createFlock, type RoostMill } from '@/scripts/dusk/flock';
 import { watchHero } from '@/scripts/dusk/hero';
@@ -131,7 +137,7 @@ export function initDusk(): void {
   function wayCharts(): void {
     const [from, to] = ev.way();
     const gone = rm.matches
-      ? layout.sy >= (from + to) / 2
+      ? layout.sy >= from + (to - from) * WAY_STEP
         ? 1
         : 0
       : smooth(layout.sy, from + (to - from) * WAY_DRAWN, from + (to - from) * WAY_GONE);

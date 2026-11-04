@@ -65,8 +65,17 @@
        for the night's text, the horizon rising as fast as the text does to this, as short as the experience's; then
        the glide to the moonrise. evening.ts reads it */
     --hz-read: 26vh;
-    --horizon-0: var(--hz-0); /* fixed: sets the document's rhythm, so its height never changes */
-    --horizon: var(--hz-0); /* live: set from JS as the evening moves */
+    /* the land a tall sky leaves at its stop, at the least: on a short screen the golden hour's, the dusk's and the
+       moonrise's horizons (--hz-0, --hz-1, --hz-5; the -fit tokens, which evening.ts matches) come down so the land keeps
+       this much for the text. The night's makes way instead. None on a phone, whose skies are already shorter */
+    --land-min: 380px;
+    --hz-0-fit: min(var(--hz-0), 100vh - var(--land-min));
+    --hz-1-fit: min(var(--hz-1), 100vh - var(--land-min));
+    --hz-5-fit: min(var(--hz-5), 100vh - var(--land-min));
+    --horizon-0: var(
+      --hz-0-fit
+    ); /* fixed: sets the document's rhythm, so its height never changes */
+    --horizon: var(--hz-0-fit); /* live: set from JS as the evening moves */
     --margin: 72px;
     /* the land's text is one block that starts at --margin and stops at --content-max, so the right-hand notes (the
        rules' annotations, the dates and places, the figures, the footer's links) stay a short look from the text they
@@ -252,12 +261,13 @@
   @media (max-width: 767px) {
     :root {
       --hz-0: 40vh;
-      --hz-1: 40vh;
+      --hz-1: 30vh;
       --hz-2: 22vh;
       --hz-3: 22vh;
       --hz-4: 56vh;
       --hz-5: 36vh;
       --hz-read: 22vh;
+      --land-min: 0px;
       --margin: 20px;
       --panel-pad: 32px;
       --panel-pad-top: 32px;
@@ -285,8 +295,8 @@
       --reeds-h: 16px;
       --reed-h: 14px;
       --reed-min: 3px;
-      --dot: 5px;
-      --dot-pitch: 12px;
+      --dot: 4px;
+      --dot-pitch: 10px;
       --dot-bloom: 7px;
       --portrait: 112px;
       --nav-h: 44px;
@@ -427,7 +437,7 @@
     scroll-margin-top: var(--horizon-0);
   }
   #dusk {
-    scroll-margin-top: calc(var(--hz-1) + var(--stop-pad));
+    scroll-margin-top: calc(var(--hz-1-fit) + var(--stop-pad));
   }
   #roost {
     scroll-margin-top: calc(var(--hz-2) + var(--stop-pad));
@@ -440,8 +450,8 @@
     scroll-margin-top: calc(var(--hz-4) + var(--stop-pad) - var(--pad-night));
   }
   #moonrise {
-    scroll-margin-top: calc(var(--hz-5) + var(--stop-pad));
-    min-height: calc(100vh - var(--hz-5) - var(--stop-pad) - var(--foot-h));
+    scroll-margin-top: calc(var(--hz-5-fit) + var(--stop-pad));
+    min-height: calc(100vh - var(--hz-5-fit) - var(--stop-pad) - var(--foot-h));
   }
   .rule {
     display: flex;
