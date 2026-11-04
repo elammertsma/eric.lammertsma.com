@@ -10,6 +10,8 @@ export interface NightElements {
   cap: HTMLElement;
   /** `.sky .first-star`: the evening star, the latest day out alone from dusk where the constellation will put it */
   first?: HTMLElement | null;
+  /** `.stars .caps-sess`: the session chart's title and subtitle, shown and placed over its bars where there is room */
+  sess?: HTMLElement | null;
 }
 
 /** What the night sky is drawn for: the viewport width, the night horizon (`horizonFor(4)`) and the phone layout. */
@@ -31,6 +33,12 @@ export interface Night {
    * `spark` false lights the stars without their twinkles, for a sky that is already out.
    */
   drawTo(p: number, spark?: boolean): void;
+  /**
+   * The night was left (true), or came back (false) before the chart was cleared: away, the evening star comes back
+   * out at once, so it fades in where the chart's latest star fades out with the chart's box, which index.ts clears
+   * only once it has faded.
+   */
+  away(on: boolean): void;
   /** The pointer at viewport (x, y): shows the labels of the lit star within HOVER_R of it, if any, and hides the rest. */
   hover(x: number, y: number): void;
   /** A finger at viewport (x, y): shows the labels of the lit star within TAP_R of it for TAP_MS, if any. */
@@ -99,6 +107,24 @@ function playOrder(n: number): number[] {
 /** The gap kept between two date labels under the axis. */
 const DATE_GAP = 8;
 
+/**
+ * The constellation's plot is at most this many times as wide as its climb is tall (3:2), so on a wide screen the line
+ * keeps a steep slope instead of stretching flat across the sky.
+ */
+const GROWTH_ASPECT = 1.5;
+/** but never narrower than this on a wide screen (a short one gives the climb little height), so its dates fit */
+const GROWTH_MIN_W = 440;
+/**
+ * The session chart beside it on a wide screen (none on a phone): two bars on the same baseline, drawn as the
+ * constellation is, a star at each corner and a faint line through them, the taller with one or two more stars on its
+ * sides. Each SESS_W px wide, SESS_BAR_GAP px apart, SESS_GAP px right of the constellation, and only where SESS_ROOM
+ * px are left past the last bar for its labels.
+ */
+const SESS_GAP = 112;
+const SESS_W = 44;
+const SESS_BAR_GAP = 64;
+const SESS_ROOM = 56;
+
 /** How near, in viewport pixels, the pointer must be to a star to show its labels; a finger gets a wider target. */
 const HOVER_R = 36;
 const TAP_R = 44;
@@ -151,6 +177,11 @@ export function createNight(els: NightElements): Night {
   let linkLen = 0;
   let axis: Element | null = null;
   let labels: Element | null = null;
+  // the session chart (none on a phone): its stars, each with when it comes out in the play and whether it has (so its
+  // twinkle plays once), and its two outlines with their lengths
+  let spts: (Pt & { t0: number })[] = [];
+  let slit: boolean[] = [];
+  let slinks: { el: Element; len: number }[] = [];
   let progress = 0;
   const starAt = (i: number): number => (LEAD_MS + (rank[i] ?? 0) * STAR_GAP_MS) / duration;
   // the labels shown on demand: every star as a target for the pointer, the group showing, and the timer of a tap
@@ -183,14 +214,34 @@ export function createNight(els: NightElements): Night {
     const chd = fsd * 0.6;
     const axisY = h - 30;
     // the title sits above the subtitle at the top of the box: the chart's top padding grows by its measured height, so
-    // the highest star keeps the same distance from the text as before. On a phone the subtitle runs most of the width
-    // and the last star's label, up and left of it, would land in the subtitle, so there the whole block counts.
+    // the highest star keeps the same distance from the text as before. Where the subtitle reaches over the last star
+    // (a phone, or a plot held to 3:2 that ends short of the subtitle's end, with room for the star's label), the last
+    // star's label, up and left of it, would land in the subtitle, so there the whole block counts.
     const block = caps();
     const title = block.querySelector('.cap-title');
     const titleH = title ? title.getBoundingClientRect().height : 0;
-    const topPad = 26 + (m ? block.getBoundingClientRect().height : titleH);
-    // the lowest value (the first day's 0) sits on the axis itself, the highest at the top pad
+    const blockR = block.getBoundingClientRect();
+    // the constellation's plot: as wide as the box, or 3:2 to its climb where that is narrower (a wide screen), down to
+    // GROWTH_MIN_W; the lowest value (the first day's 0) sits on the axis itself, the highest at the top pad
+    const plotW = (pad: number): number =>
+      m ? w : Math.min(w, Math.max(GROWTH_MIN_W, GROWTH_ASPECT * (axisY - pad)));
+    let topPad = 26 + titleH;
+    if (m) topPad = 26 + blockR.height;
+    else if (plotW(topPad) < blockR.width + 80) topPad = 26 + blockR.height + fs;
     const span = axisY - topPad;
+    const gw = plotW(topPad);
+    // the session chart: its first bar SESS_GAP right of the constellation and clear of its title block, the second
+    // SESS_BAR_GAP past it, where the box has room. Its bars start under its own title block (as tall as the
+    // constellation's), its value over each bar
+    const sess = njt.sessions;
+    const barW = SESS_W;
+    const sx0 = Math.max(gw + SESS_GAP, blockR.width + SESS_GAP / 2);
+    const sx1 = sx0 + barW + SESS_BAR_GAP;
+    const sessEnd = sx1 + barW;
+    const sessOn = !m && sessEnd + SESS_ROOM <= w;
+    const sessTop = blockR.height + 26 + fs;
+    const hOurs = Math.max(24, axisY - sessTop);
+    const hTheirs = (hOurs * sess.theirs.secs) / sess.ours.secs;
     const lo = daily.reduce((acc, p) => Math.min(acc, p.value), first.value);
     const hi = daily.reduce((acc, p) => Math.max(acc, p.value), lo);
     const rise = hi - lo || 1;
@@ -201,7 +252,7 @@ export function createNight(els: NightElements): Night {
     const rLo = m ? 1.5 : 2.2;
     const rHi = m ? 2.3 : 3.6;
     const nodes = daily.map((p, i) => ({
-      x: (i / (n - 1)) * w,
+      x: (i / (n - 1)) * gw,
       y: axisY - ((p.value - lo) / rise) * span,
       r: rLo + (rHi - rLo) * clamp(0.6 * (p.value / hi) + 0.4 * rnd(), 0, 1),
       o: 0.75 + 0.25 * rnd(),
@@ -224,7 +275,7 @@ export function createNight(els: NightElements): Night {
     let s = `<defs><linearGradient id="spark-bar"><stop offset="0"/><stop offset="0.5"/><stop offset="1"/></linearGradient></defs>`;
     // one faint baseline and no ticks: a star's size and brightness carry its value. First, so the stars and the line
     // paint over it (the first day's star sits on it)
-    s += `<line class="axis" x1="0" y1="${f1(axisY)}" x2="${f1(w)}" y2="${f1(axisY)}" opacity="0"/>`;
+    s += `<line class="axis" x1="0" y1="${f1(axisY)}" x2="${f1(sessOn ? sessEnd : gw)}" y2="${f1(axisY)}" opacity="0"/>`;
     // the line carries a dash as long as itself, offset to hide it; drawTo() slides the offset back to reveal it (2px of slack so
     // a rounding never leaves the last segment short)
     const dash = f1(len + 2);
@@ -243,7 +294,55 @@ export function createNight(els: NightElements): Night {
       // neither undoes the other
       s += `<g class="pt" opacity="0"><circle class="st" cx="${f1(p.x)}" cy="${f1(p.y)}" r="${p.r.toFixed(2)}" opacity="${p.o.toFixed(2)}"/></g>`;
     });
-    s += `</g><g class="labels" opacity="0">`;
+    s += `</g>`;
+    // the session chart, as the constellation is drawn: each bar a faint line up from the axis, across and back down,
+    // through a star at each corner, the taller bar with one or two more stars on its sides; the stars come out among
+    // the constellation's, at random through its stars' part of the play, then the lines draw while its line does
+    type SStar = { x: number; y: number; r: number; o: number; theirs: boolean };
+    const sstars: SStar[] = [];
+    const souts: { pts: string; len: number; theirs: boolean }[] = [];
+    if (sessOn) {
+      const srnd = seededRandom(4711);
+      const star = (x: number, y: number, theirs: boolean): void => {
+        sstars.push({ x, y, r: rLo + (rHi - rLo) * srnd(), o: 0.75 + 0.25 * srnd(), theirs });
+      };
+      for (const [x0, bh, theirs] of [
+        [sx0, hOurs, false],
+        [sx1, hTheirs, true],
+      ] as const) {
+        const top = axisY - bh;
+        star(x0, axisY, theirs);
+        star(x0, top, theirs);
+        star(x0 + barW, top, theirs);
+        star(x0 + barW, axisY, theirs);
+        souts.push({
+          pts: `${f1(x0)},${f1(axisY)} ${f1(x0)},${f1(top)} ${f1(x0 + barW)},${f1(top)} ${f1(x0 + barW)},${f1(axisY)}`,
+          len: 2 * bh + barW,
+          theirs,
+        });
+      }
+      // one or two more on the taller bar's sides, clear of its corners, the second on the other side
+      const extra = srnd() < 0.5 ? 1 : 2;
+      let side = srnd() < 0.5 ? 0 : 1;
+      for (let k = 0; k < extra; k++) {
+        star(sx0 + side * barW, axisY - hOurs * (0.25 + 0.5 * srnd()), false);
+        side = 1 - side;
+      }
+      s += `<g class="sess">`;
+      for (const o of souts) {
+        s += `<polyline class="link${o.theirs ? ' theirs' : ''}" points="${o.pts}" stroke-dasharray="${f1(o.len + 2)}" stroke-dashoffset="${f1(o.len + 2)}"/>`;
+      }
+      s += `<g class="sparks">`;
+      for (const p of sstars) {
+        s += `<g transform="translate(${f1(p.x)} ${f1(p.y)})"><g class="spark">${bar}<g transform="rotate(90)">${bar}</g></g></g>`;
+      }
+      s += `</g>`;
+      for (const p of sstars) {
+        s += `<g class="spt" opacity="0"><circle class="st${p.theirs ? ' theirs' : ''}" cx="${f1(p.x)}" cy="${f1(p.y)}" r="${p.r.toFixed(2)}" opacity="${p.o.toFixed(2)}"/></g>`;
+      }
+      s += `</g>`;
+    }
+    s += `<g class="labels" opacity="0">`;
     // a value label's centre on the `flip` side (1 below the rising line, -1 above) of node i, along the local normal,
     // 12px off the star (4px on a phone, where the label hugs its node)
     const valAt = (i: number, flip: number, lw: number): { cx: number; cy: number } => {
@@ -278,7 +377,7 @@ export function createNight(els: NightElements): Night {
       let flip = 1;
       if (prev && Math.hypot(p.x - prev.x, p.y - prev.y) < 60) flip = -prev.flip; // crowded: alternate above and below
       let { cx, cy } = valAt(i, flip, lw);
-      if (cx + lw / 2 > w + 1) {
+      if (cx + lw / 2 > gw + 1) {
         // the last node: up and left, inside the hairline width
         flip = -flip;
         ({ cx, cy } = valAt(i, flip, lw));
@@ -322,6 +421,25 @@ export function createNight(els: NightElements): Night {
       dateBoxes.push({ x: d.cx - d.shift, y: dateY - fsd * 0.36, w: d.lw, h: fsd });
     }
     boxes.push(...dateBoxes);
+    // the session chart's labels, with the axis and the dates: each bar's length over it and its name under the axis
+    if (sessOn) {
+      const bars = [
+        { x: sx0 + barW / 2, h: hOurs, bar: sess.ours, theirs: false },
+        { x: sx1 + barW / 2, h: hTheirs, bar: sess.theirs, theirs: true },
+      ];
+      for (const b of bars) {
+        const top = axisY - b.h;
+        const vw = b.bar.text.length * ch;
+        const dw = b.bar.label.length * chd;
+        s += `<text class="val${b.theirs ? ' theirs' : ''}" x="${f1(b.x)}" y="${f1(top - 8)}" text-anchor="middle">${b.bar.text}</text>`;
+        s += `<text class="date" x="${f1(b.x)}" y="${f1(dateY)}" text-anchor="middle">${b.bar.label}</text>`;
+        boxes.push(
+          { x: b.x, y: (top + axisY) / 2, w: barW + 8, h: axisY - top + 8 },
+          { x: b.x, y: top - 8 - fs * 0.36, w: vw, h: fs },
+          { x: b.x, y: dateY - fsd * 0.36, w: dw, h: fsd },
+        );
+      }
+    }
     s += `</g><g class="hovs">`;
     // the other stars' labels, shown while the pointer is near one (a tap shows them for a moment): a value on whichever
     // side of the line is clear of the standing labels, and a date under the axis at the star, slid aside to clear a
@@ -333,7 +451,7 @@ export function createNight(els: NightElements): Night {
       const lw = txt.length * ch;
       const place = (flip: number): Box => {
         const { cx, cy } = valAt(i, flip, lw);
-        return { x: clamp(cx, lw / 2, w - lw / 2), y: cy, w: lw, h: fs };
+        return { x: clamp(cx, lw / 2, gw - lw / 2), y: cy, w: lw, h: fs };
       };
       const below = place(1);
       // clear of the standing labels, and above the axis, which the lowest stars sit close to
@@ -341,11 +459,14 @@ export function createNight(els: NightElements): Night {
       const above = place(-1);
       let val = clear(below) ? below : clear(above) || !aboveAxis(below) ? above : below;
       const dw = p.label.length * chd;
-      let d: Box = { x: clamp(p.x, dw / 2, w - dw / 2), y: dateY - fsd * 0.36, w: dw, h: fsd };
+      let d: Box = { x: clamp(p.x, dw / 2, gw - dw / 2), y: dateY - fsd * 0.36, w: dw, h: fsd };
       const hit = dateBoxes.find((o) => overlaps(d, o, DATE_GAP));
       if (hit) {
         const side = p.x >= hit.x ? 1 : -1;
-        d = { ...d, x: clamp(hit.x + side * ((hit.w + dw) / 2 + DATE_GAP), dw / 2, w - dw / 2) };
+        d = {
+          ...d,
+          x: clamp(hit.x + side * ((hit.w + dw) / 2 + DATE_GAP), dw / 2, gw - dw / 2),
+        };
       }
       if (dateBoxes.some((o) => overlaps(d, o, DATE_GAP))) {
         // no room on the axis: the date goes with its value, under it below the line or over it above, so it never
@@ -366,11 +487,32 @@ export function createNight(els: NightElements): Night {
     });
     s += `</g>`;
     els.chart.setAttribute('viewBox', `0 0 ${f1(w)} ${f1(h)}`);
+    // the box, hung from the sky's top, as tall as the viewBox, so it ends `bottom` over the night horizon
+    els.chart.parentElement?.style.setProperty('--chart-h', `${f1(h)}px`);
     els.chart.innerHTML = s;
     link = els.chart.querySelector('.link');
     linkLen = len + 2;
     axis = els.chart.querySelector('.axis');
     labels = els.chart.querySelector('.labels');
+    // the session chart's stars come out at random through the constellation's stars' part of the play
+    const sessSparks = [...els.chart.querySelectorAll('.sess .spark')];
+    spts = [...els.chart.querySelectorAll('.spt')].map((g, i) => ({
+      g,
+      spark: sessSparks[i]?.parentElement ?? null,
+      x: sstars[i]?.x ?? 0,
+      y: sstars[i]?.y ?? 0,
+      t0: (LEAD_MS + Math.random() * (starsMs - LEAD_MS - STAR_IN_MS)) / duration,
+    }));
+    slit = spts.map(() => false);
+    slinks = [...els.chart.querySelectorAll('.sess .link')].map((el, i) => ({
+      el,
+      len: (souts[i]?.len ?? 0) + 2,
+    }));
+    // the session chart's title block over its bars, or none
+    if (els.sess) {
+      els.sess.hidden = !sessOn;
+      els.sess.style.setProperty('--sess-x', `${f1(sx0 - 2)}px`);
+    }
     const sparks = [...els.chart.querySelectorAll('.spark')];
     pts = [...els.chart.querySelectorAll('.pt')].map((g, i) => ({
       g,
@@ -386,11 +528,10 @@ export function createNight(els: NightElements): Night {
       i,
     }));
     apply(false);
-    // the evening star stands where the night will put the latest day's star. The chart box sits `bottom` over the
-    // night's horizon and maps the viewBox xMinYMax meet at its rendered scale, so the star is measured up from the
-    // box's bottom, where the stars are anchored. Not down from --chart-top: the box's height is in CSS vh, which on a
-    // phone with its toolbar showing is taller than the script's horizon (from innerHeight), and the star would sit
-    // that much lower than its point
+    // the evening star stands where the night will put the latest day's star. The chart box ends `bottom` over the
+    // night's horizon (it hangs from --chart-top, --chart-h tall in this script's own pixels, so a phone's toolbar,
+    // which makes CSS vh taller than innerHeight, does not move it) and maps the viewBox xMinYMax meet at its rendered
+    // scale, so the star is measured up from the box's bottom, where the stars are anchored
     const lastNode = nodes[n - 1];
     if (els.first && lastNode) {
       const cb = els.chart.getBoundingClientRect();
@@ -400,13 +541,17 @@ export function createNight(els: NightElements): Night {
       els.first.style.setProperty('--fs-y', `${f1(firstAt.y)}px`);
       els.first.style.setProperty('--fs-r', `${lastNode.r.toFixed(2)}px`);
     }
-    // the title and subtitle as one box, so no field star sits under either line
-    const cap = block.getBoundingClientRect();
+    // the title and subtitle as one box, so no field star sits under either line (and the session chart's, if shown)
+    const capBox = (el: Element): Box => {
+      const r = el.getBoundingClientRect();
+      return { x: (r.left + r.right) / 2, y: top + r.height / 2, w: r.width, h: r.height };
+    };
     geom = {
       nodes: nodes.map((p) => ({ x: p.x + side, y: p.y + top, r: p.r })),
       boxes: [
         ...[...boxes, ...hoverBoxes].map((b) => ({ x: b.x + side, y: b.y + top, w: b.w, h: b.h })),
-        { x: (cap.left + cap.right) / 2, y: top + cap.height / 2, w: cap.width, h: cap.height },
+        capBox(block),
+        ...(sessOn && els.sess ? [capBox(els.sess)] : []),
       ],
     };
   }
@@ -502,40 +647,72 @@ export function createNight(els: NightElements): Night {
   // the draw at `progress`: each star fades in from a quarter of its size at its place in the order, its twinkle starting
   // as it does (once: `lit` remembers, and a star that goes dark again stops it); then the line is revealed along its
   // length; then the axis and the labels fade in
-  function apply(spark: boolean): void {
+  // a star `e` of the way in: faded and grown in from a quarter of its size about its centre
+  function lightIn(pt: Pt, e: number): void {
+    pt.g.setAttribute('opacity', e.toFixed(3));
+    if (e > 0 && e < 1) {
+      const k = (0.25 + 0.75 * e).toFixed(3);
+      pt.g.setAttribute(
+        'transform',
+        `translate(${f1(pt.x)} ${f1(pt.y)}) scale(${k}) translate(${f1(-pt.x)} ${f1(-pt.y)})`,
+      );
+    } else pt.g.removeAttribute('transform');
+  }
+  // a star's twinkle as it lights, at a random angle, or stopped
+  function spark(pt: Pt, on: boolean): void {
+    const host = pt.spark;
+    if (!host) return;
+    if (on) {
+      host.setAttribute(
+        'transform',
+        `translate(${f1(pt.x)} ${f1(pt.y)}) rotate(${Math.round(Math.random() * 90)})`,
+      );
+      host.classList.add('on');
+    } else host.classList.remove('on');
+  }
+
+  function apply(sparkOn: boolean): void {
     pts.forEach((pt, i) => {
       const t0 = starAt(i);
-      const e = smooth(progress, t0, t0 + STAR_IN);
-      pt.g.setAttribute('opacity', e.toFixed(3));
-      if (e > 0 && e < 1) {
-        const k = (0.25 + 0.75 * e).toFixed(3);
-        pt.g.setAttribute(
-          'transform',
-          `translate(${f1(pt.x)} ${f1(pt.y)}) scale(${k}) translate(${f1(-pt.x)} ${f1(-pt.y)})`,
-        );
-      } else pt.g.removeAttribute('transform');
+      lightIn(pt, smooth(progress, t0, t0 + STAR_IN));
       const on = progress > t0;
       if (on === lit[i]) return;
       lit[i] = on;
-      const host = pt.spark;
-      if (!host) return;
-      if (on && spark) {
-        host.setAttribute(
-          'transform',
-          `translate(${f1(pt.x)} ${f1(pt.y)}) rotate(${Math.round(Math.random() * 90)})`,
-        );
-        host.classList.add('on');
-      } else host.classList.remove('on');
+      spark(pt, on && sparkOn);
     });
     if (link) {
       link.setAttribute('stroke-dashoffset', f1(linkLen * (1 - smooth(progress, LINE_A, LINE_B))));
     }
+    // the session chart: its stars like the constellation's, then its lines, both drawn at the same pace while the
+    // constellation's line draws, so the shorter is done first
+    spts.forEach((pt, i) => {
+      const e = smooth(progress, pt.t0, pt.t0 + STAR_IN);
+      lightIn(pt, e);
+      const on = progress > pt.t0;
+      if (on !== slit[i]) {
+        slit[i] = on;
+        spark(pt, on && sparkOn);
+      }
+    });
+    const longest = slinks.reduce((acc, l) => Math.max(acc, l.len), 0);
+    const drawnPx = clamp((progress - LINE_A) / (LINE_B - LINE_A), 0, 1) * longest;
+    for (const l of slinks)
+      l.el.setAttribute('stroke-dashoffset', f1(Math.max(0, l.len - drawnPx)));
     const o = smooth(progress, LINE_B, 1).toFixed(3);
     axis?.setAttribute('opacity', o);
     labels?.setAttribute('opacity', o);
-    // the evening star holds its place until the latest day's star is wholly in beneath it, then fades (Sky.astro), so
-    // the hand-over has no gap
-    els.first?.classList.toggle('handed', n > 0 && progress >= starAt(n - 1) + STAR_IN);
+    hand();
+  }
+
+  // the evening star holds its place until the latest day's star is wholly in beneath it, then fades (Sky.astro), so
+  // the hand-over has no gap; with the night left, it is out again at once
+  let gone = false;
+  function hand(): void {
+    els.first?.classList.toggle('handed', !gone && n > 0 && progress >= starAt(n - 1) + STAR_IN);
+  }
+  function away(on: boolean): void {
+    gone = on;
+    hand();
   }
 
   function drawTo(p: number, spark = true): void {
@@ -579,5 +756,5 @@ export function createNight(els: NightElements): Night {
     els.field.innerHTML = out;
   }
 
-  return { duration, chart, field, drawTo, hover, tap, leave, hoverFirst, tapFirst };
+  return { duration, chart, field, drawTo, away, hover, tap, leave, hoverFirst, tapFirst };
 }

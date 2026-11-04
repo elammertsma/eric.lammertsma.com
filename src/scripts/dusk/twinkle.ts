@@ -181,7 +181,7 @@ export function createTwinkle({ field, chart, canvas, mobileQ }: TwinkleElements
         warm: c.classList.contains('warm'),
         chart: false,
       })),
-      ...[...chart.querySelectorAll('circle')].map((c) => ({
+      ...[...chart.querySelectorAll<SVGCircleElement>('circle.st')].map((c) => ({
         c,
         x: num(c, 'cx', 0) * sc + ox,
         y: num(c, 'cy', 0) * sc + oy,
@@ -212,7 +212,8 @@ export function createTwinkle({ field, chart, canvas, mobileQ }: TwinkleElements
   function pick(taken: (s: Star) => boolean): Star | undefined {
     if (stale()) layout();
     const host = chart.parentElement;
-    const chartOn = host ? parseFloat(getComputedStyle(host).opacity) > 0.5 : true;
+    const shows = (el: Element): boolean => parseFloat(getComputedStyle(el).opacity) > 0.5;
+    const chartOn = (!host || shows(host)) && shows(chart);
     const pool = stars.filter((s) => (!s.chart || (chartOn && lit(s.c))) && !taken(s));
     return pool[Math.floor(Math.random() * pool.length)];
   }
