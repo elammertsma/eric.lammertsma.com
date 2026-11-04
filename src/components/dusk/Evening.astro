@@ -61,11 +61,10 @@
     --hz-3: 26vh;
     --hz-4: 62vh;
     --hz-5: 44vh;
-    /* the night's rest: after its flip the horizon keeps --hz-4 for up to this many land heights (100vh minus --hz-0) of
-       scroll before the glide to the moonrise begins, so the constellation stays in full view once it has drawn in;
-       evening.ts reads it. The night keeps its natural height (its text, about 550px, and the usual gap), so on a large
-       or tall screen, whose land is tall beside that text, the glide shortens to fit and then the rest */
-    --hold-4: 1.2;
+    /* the night's reading horizon: from the night's stop, with the charts in full view under --hz-4, the sky makes way
+       for the night's text, the horizon rising as fast as the text does to this, as short as the experience's; then
+       the glide to the moonrise. evening.ts reads it */
+    --hz-read: 26vh;
     --horizon-0: var(--hz-0); /* fixed: sets the document's rhythm, so its height never changes */
     --horizon: var(--hz-0); /* live: set from JS as the evening moves */
     --margin: 72px;
@@ -258,7 +257,7 @@
       --hz-3: 22vh;
       --hz-4: 56vh;
       --hz-5: 36vh;
-      --hold-4: 1;
+      --hz-read: 22vh;
       --margin: 20px;
       --panel-pad: 32px;
       --panel-pad-top: 32px;
@@ -422,7 +421,11 @@
   .moment {
     padding: 0 var(--margin-end) var(--gap-moment) var(--margin);
   }
-  /* each moment stops with its eyebrow a little under its own horizon */
+  /* each moment stops with its eyebrow a little under its own horizon; the golden hour's stop is the top of the page,
+     its section starting under the first sky */
+  #golden {
+    scroll-margin-top: var(--horizon-0);
+  }
   #dusk {
     scroll-margin-top: calc(var(--hz-1) + var(--stop-pad));
   }

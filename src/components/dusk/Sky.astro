@@ -110,6 +110,14 @@ import Finale from './Finale.astro';
         <span class="only-wide"> · njttracker.com</span>
       </p>
     </div>
+    <!-- the session chart's title and subtitle, over its two columns of stars beside the constellation on a wide screen;
+         placed and shown by script where there is room -->
+    <div class="caps caps-sess" hidden>
+      <p class="cap-title">Average session</p>
+      <p class="cap mono">
+        <b>{njt.sessions.ratio}</b> longer than transit sites
+      </p>
+    </div>
   </div>
   <!-- the evening star: NJT Tracker's latest day, out alone from the dusk at the place the constellation gives it at night,
        where the chart's own star takes over; placed by script, its figure shown while a pointer is near it -->
@@ -537,14 +545,17 @@ import Finale from './Finale.astro';
     pointer-events: none;
     opacity: clamp(0, calc((0.4 - var(--sun)) / 0.4), 1);
   }
-  /* the chart box is sized for the night horizon and does not follow the sky's height, so the constellation never rescales */
+  /* the chart box is sized for the night horizon and does not follow the sky's height, so the constellation never
+     rescales. It hangs from the sky's top, --chart-h tall (in px from night.ts, which measures it from the same
+     horizon), so when the sky makes way for the night's text the land rises over the charts instead of carrying them up
+     under the nav */
   .stars {
     position: absolute;
     left: var(--chart-side);
     right: var(--chart-side);
-    top: auto;
-    bottom: var(--chart-bottom);
-    height: calc(var(--hz-4) - var(--chart-top) - var(--chart-bottom));
+    top: var(--chart-top);
+    bottom: auto;
+    height: var(--chart-h, calc(var(--hz-4) - var(--chart-top) - var(--chart-bottom)));
     z-index: 1;
     opacity: 0;
     transition: opacity var(--dur-stars) var(--ease);
@@ -558,6 +569,11 @@ import Finale from './Finale.astro';
     display: block;
     overflow: visible;
   }
+  /* the charts fade as the sky makes way for the night's text (--charts-o, index.ts) */
+  .stars svg,
+  .stars .caps {
+    opacity: var(--charts-o, 1);
+  }
   .stars .link {
     stroke: var(--color-link);
     stroke-width: 1.2;
@@ -569,6 +585,13 @@ import Finale from './Finale.astro';
   }
   .stars .st {
     fill: var(--color-star);
+  }
+  /* the session chart's columns of stars: NJT Tracker's in the constellation's star colour, transit sites' dimmer */
+  .stars .sd {
+    fill: var(--color-star);
+  }
+  .stars .sd.theirs {
+    fill: var(--color-body);
   }
   /* a star's twinkle as it appears in the draw-in: the night sky's plus (twinkle.ts) in the warm star colour, quicker.
      Hidden at rest; the script turns its host to a random angle and adds .on as the star lights, which plays it once:
@@ -619,6 +642,9 @@ import Finale from './Finale.astro';
   }
   .stars text.val {
     fill: var(--color-star-2);
+  }
+  .stars text.val.theirs {
+    fill: var(--color-body);
   }
   .stars text.date {
     font-size: var(--fs-chart-date);
@@ -768,6 +794,13 @@ import Finale from './Finale.astro';
   .stars .cap b {
     color: var(--color-star-2);
     font-weight: 400;
+  }
+  /* the session chart's block stands over its bars, at the left the script gives it */
+  .stars .caps-sess {
+    left: var(--sess-x, 0px);
+  }
+  .stars .caps-sess[hidden] {
+    display: none;
   }
   @media (max-width: 767px) {
     .stars .caps {

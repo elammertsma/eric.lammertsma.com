@@ -70,6 +70,20 @@ const njtLast: DailyPoint = njtDaily[njtDaily.length - 1] ?? njtFirst;
 
 /** A count as the page writes it: 11,384. */
 const count = (v: number): string => v.toLocaleString('en-US');
+/** a duration as the resume writes it: 370 s is "6m 10s" */
+const minSec = (s: number): string => `${Math.floor(s / 60)}m ${pad2(s % 60)}s`;
+const pad2 = (v: number): string => String(v).padStart(2, '0');
+
+/** One bar of the session chart: whose sessions, and their average length in seconds. */
+export interface SessionBar {
+  label: string;
+  secs: number;
+  /** the length as the resume writes it */
+  text: string;
+}
+/** NJT Tracker's average session beside transit sites' (the resume's featured-project figures) */
+const sessOurs = 370;
+const sessTheirs = 105;
 
 /** A span of days in months, to the nearest half: 3½. */
 function halfMonths(days: number): string {
@@ -288,6 +302,13 @@ export const njt = {
   rise: `${count(njtFirst.value)} → ${count(njtLast.value)}`,
   /** the latest day: the evening star, out alone from dusk, and the head of the constellation at night */
   latest: { label: njtLast.label, value: count(njtLast.value) },
+  /** the session chart beside the constellation on a wide screen: the average session, NJT Tracker's and transit sites' */
+  sessions: {
+    ours: { label: 'NJT Tracker', secs: sessOurs, text: minSec(sessOurs) },
+    theirs: { label: 'Transit sites', secs: sessTheirs, text: minSec(sessTheirs) },
+    /** how many times longer, as the resume writes it: "3.5×" */
+    ratio: `${(sessOurs / sessTheirs).toFixed(1)}×`,
+  } satisfies { ours: SessionBar; theirs: SessionBar; ratio: string },
 };
 
 export const personal = {

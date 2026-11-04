@@ -93,6 +93,8 @@ export interface Evening {
   measure(): void;
   /** where, in scroll pixels, the horizon begins to glide from moment `m`'s to the next (Infinity for the last) */
   restEnd(m: number): number;
+  /** where, in scroll pixels, the night sky begins and ends making way for its text: [from, to] (see WAY) */
+  way(): readonly [number, number];
   /** --sun, the clock, the active moment, the nav's aria-current and the live horizon, from the scroll position */
   evening(): void;
 }
@@ -117,13 +119,21 @@ const GLIDE = 0.9;
 const GLIDE_MIN = 0.75;
 /**
  * A moment's rest, in land heights of scroll after its flip, before the glide to the next may begin: `--hold-<m>`,
- * 0 when unset. The night has one, so the constellation stays in full view for a stretch of scroll once it has
- * drawn in. Its section keeps its natural height, so where the rest and a full glide do not fit (a large or tall
- * screen, whose land is tall beside the night's text) the glide shortens, down to GLIDE_MIN, and past that the rest.
+ * 0 when unset. The moment's section keeps its natural height, so where the rest and a full glide do not fit (a large
+ * or tall screen, whose land is tall beside its text) the glide shortens, down to GLIDE_MIN, and past that the rest.
  */
 function holdAt(m: number): number {
   return Math.max(0, cssNum(`--hold-${m}`, 0));
 }
+/**
+ * The night makes way for its text (WAY, its moment): at its stop, its rule --stop-pad under the tall night horizon,
+ * the charts are in full view; scrolling on into the text, the horizon rises exactly as fast as the text does, so the
+ * rule keeps its place under it and the sky seems to scroll with the page, until it reaches the reading horizon
+ * `--hz-read`, as short as the experience's, so the reader is never left reading in a strip of land under a tall sky.
+ * (An eased rise would let the text slip into the land's fade under the horizon at the start.) The land rises over the
+ * charts, which fade (index.ts). The glide to the moonrise starts from there.
+ */
+const WAY = 4;
 
 export function createEvening(deps: EveningDeps): Evening {
   const {
@@ -141,6 +151,11 @@ export function createEvening(deps: EveningDeps): Evening {
   } = deps;
 
   const horizonFor = (m: number): number => horizonAt(m, L.H, mobileQ.matches);
+  // the night's reading horizon, and where in scroll pixels its way begins and ends
+  const readHz = (): number =>
+    Math.round((L.H * cssNum('--hz-read', mobileQ.matches ? 22 : 26)) / 100);
+  let wayA = Infinity;
+  let wayB = Infinity;
 
   // the moment for a scroll position: the last one whose flip the scroll has passed
   function momentAt(sy: number): number {
@@ -158,16 +173,22 @@ export function createEvening(deps: EveningDeps): Evening {
     return L.tops.map((top, i) => {
       if (i === 0) return -Infinity;
       const flip = top - L.landH0 * FLIP;
-      const rest = (L.tops[i - 1] ?? 0) - L.landH0 * FLIP + L.landH0 * holdAt(i - 1);
-      const shortest = GLIDE_MIN * Math.abs(horizonFor(i) - horizonFor(i - 1));
+      // after the night, the glide starts where its way ends, from the reading horizon
+      const after = i - 1 === WAY;
+      const rest = after ? wayB : (L.tops[i - 1] ?? 0) - L.landH0 * FLIP + L.landH0 * holdAt(i - 1);
+      const from = after ? readHz() : horizonFor(i - 1);
+      const shortest = GLIDE_MIN * Math.abs(horizonFor(i) - from);
       return Math.min(Math.max(flip - L.landH0 * GLIDE, rest), flip - shortest);
     });
   }
 
   // the live horizon: a continuous value, blended between consecutive moments' horizons with a smoothstep from each
   // glide's start to the flip, so the sky glides rather than steps. Reduced motion keeps the step.
+  // Reduced motion steps the night to its reading horizon half way through its way.
   function horizonAtScroll(sy: number, moment: number): number {
-    if (rm.matches) return horizonFor(moment);
+    if (rm.matches) {
+      return moment === WAY && sy >= (wayA + wayB) / 2 ? readHz() : horizonFor(moment);
+    }
     let hz = horizonFor(0);
     for (let i = 1; i < L.tops.length; i++) {
       const flip = (L.tops[i] ?? 0) - L.landH0 * FLIP;
@@ -175,6 +196,7 @@ export function createEvening(deps: EveningDeps): Evening {
       const t = smooth(sy, start, Math.max(start + 1, flip));
       if (t <= 0) break;
       hz += (horizonFor(i) - hz) * t;
+      if (i === WAY) hz += (readHz() - hz) * clamp((sy - wayA) / Math.max(1, wayB - wayA), 0, 1);
     }
     return Math.round(hz);
   }
@@ -204,6 +226,9 @@ export function createEvening(deps: EveningDeps): Evening {
     L.tops = sections.map((s) =>
       Math.round((s.querySelector('.rule') ?? s).getBoundingClientRect().top + sy0 - L.hz0),
     );
+    // the night's way: from its stop, for as far as its horizon falls to the reading one
+    wayA = (L.tops[WAY] ?? 0) + L.hz0 - horizonFor(WAY) - cssNum('--stop-pad', 72);
+    wayB = wayA + Math.max(0, horizonFor(WAY) - readHz());
     starts = glideStarts();
     L.docEnd = Math.max(1, root.scrollHeight - L.H);
     L.nightTop = Math.max(1, L.tops[4] ?? 0);
@@ -260,5 +285,7 @@ export function createEvening(deps: EveningDeps): Evening {
     setHorizon(horizonAtScroll(L.sy, moment));
   }
 
-  return { horizonFor, measure, restEnd, evening };
+  const way = (): readonly [number, number] => [wayA, wayB];
+
+  return { horizonFor, measure, restEnd, way, evening };
 }
