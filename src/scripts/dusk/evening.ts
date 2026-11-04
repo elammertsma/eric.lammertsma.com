@@ -91,8 +91,6 @@ export interface Evening {
   /** the horizon of moment `m` in pixels, from `--hz-<m>` */
   horizonFor(m: number): number;
   measure(): void;
-  /** where, in scroll pixels, the horizon begins to glide from moment `m`'s to the next (Infinity for the last) */
-  restEnd(m: number): number;
   /** where, in scroll pixels, the night sky begins and ends making way for its text: [from, to] (see WAY) */
   way(): readonly [number, number];
   /** --sun, the clock, the active moment, the nav's aria-current and the live horizon, from the scroll position */
@@ -192,8 +190,8 @@ export function createEvening(deps: EveningDeps): Evening {
   }
 
   // the live horizon: a continuous value, blended between consecutive moments' horizons with a smoothstep from each
-  // glide's start to the flip, so the sky glides rather than steps. Reduced motion keeps the step.
-  // Reduced motion steps the night to its reading horizon WAY_STEP of the way in.
+  // glide's start to the flip, so the sky glides rather than steps, and the night's way at the scroll's pace. Reduced
+  // motion keeps the steps, the night's to its reading horizon WAY_STEP of the way in.
   function horizonAtScroll(sy: number, moment: number): number {
     if (rm.matches) {
       return moment === WAY && sy >= wayA + (wayB - wayA) * WAY_STEP
@@ -211,8 +209,6 @@ export function createEvening(deps: EveningDeps): Evening {
     }
     return Math.round(hz);
   }
-
-  const restEnd = (m: number): number => starts[m + 1] ?? Infinity;
 
   function setHorizon(px: number): void {
     if (px === L.hz) return;
@@ -298,5 +294,5 @@ export function createEvening(deps: EveningDeps): Evening {
 
   const way = (): readonly [number, number] => [wayA, wayB];
 
-  return { horizonFor, measure, restEnd, way, evening };
+  return { horizonFor, measure, way, evening };
 }
