@@ -149,9 +149,28 @@ export function initDusk(): void {
     drawMore(p);
     if (p < 1) drawRaf = requestAnimationFrame(drawFrame);
   }
+  // leaving the night, the chart fades out with its box (--dur-stars) and is cleared only then, so the next arrival
+  // plays it again; the evening star comes back out where it fades. Coming back before then keeps it drawn
+  let clearT = 0;
+  function clearNight(): void {
+    clearT = 0;
+    drawn = false;
+    drawP = 0;
+    if (drawRaf) {
+      cancelAnimationFrame(drawRaf);
+      drawRaf = 0;
+    }
+    night.away(false);
+    night.drawTo(0);
+  }
   function drawNight(): void {
     wayCharts();
     if (layout.moment >= 4) {
+      if (clearT) {
+        clearTimeout(clearT);
+        clearT = 0;
+        night.away(false);
+      }
       if (!drawn) {
         drawn = true;
         if (rm.matches) {
@@ -162,14 +181,12 @@ export function initDusk(): void {
         if (!drawRaf) drawRaf = requestAnimationFrame(drawFrame);
       }
       if (!rm.matches) drawMore(scrollDraw());
-    } else if (drawn) {
-      drawn = false;
-      drawP = 0;
-      if (drawRaf) {
-        cancelAnimationFrame(drawRaf);
-        drawRaf = 0;
-      }
-      night.drawTo(0);
+    } else if (drawn && !clearT) {
+      night.away(true);
+      clearT = window.setTimeout(
+        clearNight,
+        rm.matches ? 0 : cssNum('--dur-stars', 0.5) * 1000 + 50,
+      );
     }
   }
 

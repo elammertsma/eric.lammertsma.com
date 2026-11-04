@@ -33,6 +33,12 @@ export interface Night {
    * `spark` false lights the stars without their twinkles, for a sky that is already out.
    */
   drawTo(p: number, spark?: boolean): void;
+  /**
+   * The night was left (true), or came back (false) before the chart was cleared: away, the evening star comes back
+   * out at once, so it fades in where the chart's latest star fades out with the chart's box, which index.ts clears
+   * only once it has faded.
+   */
+  away(on: boolean): void;
   /** The pointer at viewport (x, y): shows the labels of the lit star within HOVER_R of it, if any, and hides the rest. */
   hover(x: number, y: number): void;
   /** A finger at viewport (x, y): shows the labels of the lit star within TAP_R of it for TAP_MS, if any. */
@@ -109,13 +115,13 @@ const GROWTH_ASPECT = 1.5;
 /** but never narrower than this on a wide screen (a short one gives the climb little height), so its dates fit */
 const GROWTH_MIN_W = 440;
 /**
- * The session chart beside it on a wide screen (none on a phone): two columns of stars on the same baseline, SESS_COLS
- * stars across and SESS_PITCH px apart, SESS_BAR_GAP px between the bars, SESS_GAP px right of the constellation, and
- * only where SESS_ROOM px are left past its last bar for its labels.
+ * The session chart beside it on a wide screen (none on a phone): two bars on the same baseline, drawn as the
+ * constellation is, a star at each corner and a faint line through them, the taller with one or two more stars on its
+ * sides. Each SESS_W px wide, SESS_BAR_GAP px apart, SESS_GAP px right of the constellation, and only where SESS_ROOM
+ * px are left past the last bar for its labels.
  */
 const SESS_GAP = 112;
-const SESS_COLS = 6;
-const SESS_PITCH = 8;
+const SESS_W = 44;
 const SESS_BAR_GAP = 64;
 const SESS_ROOM = 56;
 
@@ -171,8 +177,11 @@ export function createNight(els: NightElements): Night {
   let linkLen = 0;
   let axis: Element | null = null;
   let labels: Element | null = null;
-  // the session chart's rows of stars, from the axis up (none on a phone)
-  let srows: Element[] = [];
+  // the session chart (none on a phone): its stars, each with when it comes out in the play and whether it has (so its
+  // twinkle plays once), and its two outlines with their lengths
+  let spts: (Pt & { t0: number })[] = [];
+  let slit: boolean[] = [];
+  let slinks: { el: Element; len: number }[] = [];
   let progress = 0;
   const starAt = (i: number): number => (LEAD_MS + (rank[i] ?? 0) * STAR_GAP_MS) / duration;
   // the labels shown on demand: every star as a target for the pointer, the group showing, and the timer of a tap
@@ -225,14 +234,14 @@ export function createNight(els: NightElements): Night {
     // SESS_BAR_GAP past it, where the box has room. Its bars start under its own title block (as tall as the
     // constellation's), its value over each bar
     const sess = njt.sessions;
-    const barW = (SESS_COLS - 1) * SESS_PITCH;
+    const barW = SESS_W;
     const sx0 = Math.max(gw + SESS_GAP, blockR.width + SESS_GAP / 2);
     const sx1 = sx0 + barW + SESS_BAR_GAP;
     const sessEnd = sx1 + barW;
     const sessOn = !m && sessEnd + SESS_ROOM <= w;
     const sessTop = blockR.height + 26 + fs;
-    const rowsOurs = Math.max(2, Math.floor((axisY - sessTop) / SESS_PITCH));
-    const rowsTheirs = Math.max(1, Math.round((rowsOurs * sess.theirs.secs) / sess.ours.secs));
+    const hOurs = Math.max(24, axisY - sessTop);
+    const hTheirs = (hOurs * sess.theirs.secs) / sess.ours.secs;
     const lo = daily.reduce((acc, p) => Math.min(acc, p.value), first.value);
     const hi = daily.reduce((acc, p) => Math.max(acc, p.value), lo);
     const rise = hi - lo || 1;
@@ -286,26 +295,50 @@ export function createNight(els: NightElements): Night {
       s += `<g class="pt" opacity="0"><circle class="st" cx="${f1(p.x)}" cy="${f1(p.y)}" r="${p.r.toFixed(2)}" opacity="${p.o.toFixed(2)}"/></g>`;
     });
     s += `</g>`;
-    // the session chart's stars, a row of both bars to a group, from the axis up: the draw-in lights them row by row
-    // while the line draws, so transit sites' bar is done long before NJT Tracker's
+    // the session chart, as the constellation is drawn: each bar a faint line up from the axis, across and back down,
+    // through a star at each corner, the taller bar with one or two more stars on its sides; the stars come out among
+    // the constellation's, at random through its stars' part of the play, then the lines draw while its line does
+    type SStar = { x: number; y: number; r: number; o: number; theirs: boolean };
+    const sstars: SStar[] = [];
+    const souts: { pts: string; len: number; theirs: boolean }[] = [];
     if (sessOn) {
       const srnd = seededRandom(4711);
+      const star = (x: number, y: number, theirs: boolean): void => {
+        sstars.push({ x, y, r: rLo + (rHi - rLo) * srnd(), o: 0.75 + 0.25 * srnd(), theirs });
+      };
+      for (const [x0, bh, theirs] of [
+        [sx0, hOurs, false],
+        [sx1, hTheirs, true],
+      ] as const) {
+        const top = axisY - bh;
+        star(x0, axisY, theirs);
+        star(x0, top, theirs);
+        star(x0 + barW, top, theirs);
+        star(x0 + barW, axisY, theirs);
+        souts.push({
+          pts: `${f1(x0)},${f1(axisY)} ${f1(x0)},${f1(top)} ${f1(x0 + barW)},${f1(top)} ${f1(x0 + barW)},${f1(axisY)}`,
+          len: 2 * bh + barW,
+          theirs,
+        });
+      }
+      // one or two more on the taller bar's sides, clear of its corners, the second on the other side
+      const extra = srnd() < 0.5 ? 1 : 2;
+      let side = srnd() < 0.5 ? 0 : 1;
+      for (let k = 0; k < extra; k++) {
+        star(sx0 + side * barW, axisY - hOurs * (0.25 + 0.5 * srnd()), false);
+        side = 1 - side;
+      }
       s += `<g class="sess">`;
-      for (let r = 0; r < rowsOurs; r++) {
-        const y = axisY - SESS_PITCH * (r + 0.5);
-        s += `<g class="srow" opacity="0">`;
-        for (const [x0, theirs] of [
-          [sx0, false],
-          [sx1, true],
-        ] as const) {
-          if (theirs && r >= rowsTheirs) continue;
-          for (let c = 0; c < SESS_COLS; c++) {
-            const rr = (1.3 + srnd() * 0.8).toFixed(2);
-            const o = (0.6 + srnd() * 0.4).toFixed(2);
-            s += `<circle class="sd${theirs ? ' theirs' : ''}" cx="${f1(x0 + c * SESS_PITCH)}" cy="${f1(y)}" r="${rr}" opacity="${o}"/>`;
-          }
-        }
-        s += `</g>`;
+      for (const o of souts) {
+        s += `<polyline class="link${o.theirs ? ' theirs' : ''}" points="${o.pts}" stroke-dasharray="${f1(o.len + 2)}" stroke-dashoffset="${f1(o.len + 2)}"/>`;
+      }
+      s += `<g class="sparks">`;
+      for (const p of sstars) {
+        s += `<g transform="translate(${f1(p.x)} ${f1(p.y)})"><g class="spark">${bar}<g transform="rotate(90)">${bar}</g></g></g>`;
+      }
+      s += `</g>`;
+      for (const p of sstars) {
+        s += `<g class="spt" opacity="0"><circle class="st${p.theirs ? ' theirs' : ''}" cx="${f1(p.x)}" cy="${f1(p.y)}" r="${p.r.toFixed(2)}" opacity="${p.o.toFixed(2)}"/></g>`;
       }
       s += `</g>`;
     }
@@ -391,11 +424,11 @@ export function createNight(els: NightElements): Night {
     // the session chart's labels, with the axis and the dates: each bar's length over it and its name under the axis
     if (sessOn) {
       const bars = [
-        { x: sx0 + barW / 2, rows: rowsOurs, bar: sess.ours, theirs: false },
-        { x: sx1 + barW / 2, rows: rowsTheirs, bar: sess.theirs, theirs: true },
+        { x: sx0 + barW / 2, h: hOurs, bar: sess.ours, theirs: false },
+        { x: sx1 + barW / 2, h: hTheirs, bar: sess.theirs, theirs: true },
       ];
       for (const b of bars) {
-        const top = axisY - SESS_PITCH * b.rows;
+        const top = axisY - b.h;
         const vw = b.bar.text.length * ch;
         const dw = b.bar.label.length * chd;
         s += `<text class="val${b.theirs ? ' theirs' : ''}" x="${f1(b.x)}" y="${f1(top - 8)}" text-anchor="middle">${b.bar.text}</text>`;
@@ -461,7 +494,20 @@ export function createNight(els: NightElements): Night {
     linkLen = len + 2;
     axis = els.chart.querySelector('.axis');
     labels = els.chart.querySelector('.labels');
-    srows = [...els.chart.querySelectorAll('.srow')];
+    // the session chart's stars come out at random through the constellation's stars' part of the play
+    const sessSparks = [...els.chart.querySelectorAll('.sess .spark')];
+    spts = [...els.chart.querySelectorAll('.spt')].map((g, i) => ({
+      g,
+      spark: sessSparks[i]?.parentElement ?? null,
+      x: sstars[i]?.x ?? 0,
+      y: sstars[i]?.y ?? 0,
+      t0: (LEAD_MS + Math.random() * (starsMs - LEAD_MS - STAR_IN_MS)) / duration,
+    }));
+    slit = spts.map(() => false);
+    slinks = [...els.chart.querySelectorAll('.sess .link')].map((el, i) => ({
+      el,
+      len: (souts[i]?.len ?? 0) + 2,
+    }));
     // the session chart's title block over its bars, or none
     if (els.sess) {
       els.sess.hidden = !sessOn;
@@ -601,46 +647,72 @@ export function createNight(els: NightElements): Night {
   // the draw at `progress`: each star fades in from a quarter of its size at its place in the order, its twinkle starting
   // as it does (once: `lit` remembers, and a star that goes dark again stops it); then the line is revealed along its
   // length; then the axis and the labels fade in
-  function apply(spark: boolean): void {
+  // a star `e` of the way in: faded and grown in from a quarter of its size about its centre
+  function lightIn(pt: Pt, e: number): void {
+    pt.g.setAttribute('opacity', e.toFixed(3));
+    if (e > 0 && e < 1) {
+      const k = (0.25 + 0.75 * e).toFixed(3);
+      pt.g.setAttribute(
+        'transform',
+        `translate(${f1(pt.x)} ${f1(pt.y)}) scale(${k}) translate(${f1(-pt.x)} ${f1(-pt.y)})`,
+      );
+    } else pt.g.removeAttribute('transform');
+  }
+  // a star's twinkle as it lights, at a random angle, or stopped
+  function spark(pt: Pt, on: boolean): void {
+    const host = pt.spark;
+    if (!host) return;
+    if (on) {
+      host.setAttribute(
+        'transform',
+        `translate(${f1(pt.x)} ${f1(pt.y)}) rotate(${Math.round(Math.random() * 90)})`,
+      );
+      host.classList.add('on');
+    } else host.classList.remove('on');
+  }
+
+  function apply(sparkOn: boolean): void {
     pts.forEach((pt, i) => {
       const t0 = starAt(i);
-      const e = smooth(progress, t0, t0 + STAR_IN);
-      pt.g.setAttribute('opacity', e.toFixed(3));
-      if (e > 0 && e < 1) {
-        const k = (0.25 + 0.75 * e).toFixed(3);
-        pt.g.setAttribute(
-          'transform',
-          `translate(${f1(pt.x)} ${f1(pt.y)}) scale(${k}) translate(${f1(-pt.x)} ${f1(-pt.y)})`,
-        );
-      } else pt.g.removeAttribute('transform');
+      lightIn(pt, smooth(progress, t0, t0 + STAR_IN));
       const on = progress > t0;
       if (on === lit[i]) return;
       lit[i] = on;
-      const host = pt.spark;
-      if (!host) return;
-      if (on && spark) {
-        host.setAttribute(
-          'transform',
-          `translate(${f1(pt.x)} ${f1(pt.y)}) rotate(${Math.round(Math.random() * 90)})`,
-        );
-        host.classList.add('on');
-      } else host.classList.remove('on');
+      spark(pt, on && sparkOn);
     });
     if (link) {
       link.setAttribute('stroke-dashoffset', f1(linkLen * (1 - smooth(progress, LINE_A, LINE_B))));
     }
-    // the session chart's rows light from the axis up while the line draws, each over a sixth of that time
-    const lineT = LINE_B - LINE_A;
-    srows.forEach((g, r) => {
-      const t0 = LINE_A + lineT * (5 / 6) * (r / Math.max(1, srows.length - 1));
-      g.setAttribute('opacity', smooth(progress, t0, t0 + lineT / 6).toFixed(3));
+    // the session chart: its stars like the constellation's, then its lines, both drawn at the same pace while the
+    // constellation's line draws, so the shorter is done first
+    spts.forEach((pt, i) => {
+      const e = smooth(progress, pt.t0, pt.t0 + STAR_IN);
+      lightIn(pt, e);
+      const on = progress > pt.t0;
+      if (on !== slit[i]) {
+        slit[i] = on;
+        spark(pt, on && sparkOn);
+      }
     });
+    const longest = slinks.reduce((acc, l) => Math.max(acc, l.len), 0);
+    const drawnPx = clamp((progress - LINE_A) / (LINE_B - LINE_A), 0, 1) * longest;
+    for (const l of slinks)
+      l.el.setAttribute('stroke-dashoffset', f1(Math.max(0, l.len - drawnPx)));
     const o = smooth(progress, LINE_B, 1).toFixed(3);
     axis?.setAttribute('opacity', o);
     labels?.setAttribute('opacity', o);
-    // the evening star holds its place until the latest day's star is wholly in beneath it, then fades (Sky.astro), so
-    // the hand-over has no gap
-    els.first?.classList.toggle('handed', n > 0 && progress >= starAt(n - 1) + STAR_IN);
+    hand();
+  }
+
+  // the evening star holds its place until the latest day's star is wholly in beneath it, then fades (Sky.astro), so
+  // the hand-over has no gap; with the night left, it is out again at once
+  let gone = false;
+  function hand(): void {
+    els.first?.classList.toggle('handed', !gone && n > 0 && progress >= starAt(n - 1) + STAR_IN);
+  }
+  function away(on: boolean): void {
+    gone = on;
+    hand();
   }
 
   function drawTo(p: number, spark = true): void {
@@ -684,5 +756,5 @@ export function createNight(els: NightElements): Night {
     els.field.innerHTML = out;
   }
 
-  return { duration, chart, field, drawTo, hover, tap, leave, hoverFirst, tapFirst };
+  return { duration, chart, field, drawTo, away, hover, tap, leave, hoverFirst, tapFirst };
 }

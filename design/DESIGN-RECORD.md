@@ -663,6 +663,26 @@ the graph/stars. Unfortunately, flattening the graph would also make it look les
   - **The 01 link.** It landed on the dusk: the golden section starts under the first sky, so
     scrolling its top to the top of the screen scrolled 62vh. `#golden` now has the first sky
     as its scroll margin, which fixes the nav and a shared `#golden` link alike.
+- Owner review of the preview (2026-11-04):
+  - "The bar chart should only have a few stars: on the four corners of the bars and one or two
+    randomly placed on the sides of the larger bar." The session chart is now drawn like the
+    constellation.
+    - Each bar has a star at each corner and a faint line up from the axis, across and back down,
+      44 px wide and 64 px apart. The taller bar has one or two more stars on its sides, clear of
+      its corners, with the second on the other side.
+    - Its stars are the constellation's size, with the same sparks.
+    - The stars come out at random through the constellation's stars' part of the play. Both
+      outlines draw at the same pace while the constellation's line draws, so the short one is
+      done first.
+    - Transit sites' stars and line are dimmer. 18 stars in all at 1440×900.
+  - "The graph should fade out when being removed instead of instantly disappearing, for example
+    when scrolling back up after it has appeared." Leaving the night used to clear the drawn
+    chart at once (the play resets so the next arrival plays again), before the box could fade.
+    - Now the box fades over `--dur-stars` (0.5 s) and the chart is cleared only after that.
+      Coming back sooner keeps it drawn.
+    - The evening star comes back out at once, so it fades in where the latest day's star fades
+      out.
+    - Reduced motion clears at once, as before.
 
 The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; px/s² unless said).
 All of them are in the flock's own clock, which runs at `PACE` (0.7) of real time:

@@ -586,12 +586,12 @@ import Finale from './Finale.astro';
   .stars .st {
     fill: var(--color-star);
   }
-  /* the session chart's columns of stars: NJT Tracker's in the constellation's star colour, transit sites' dimmer */
-  .stars .sd {
-    fill: var(--color-star);
-  }
-  .stars .sd.theirs {
+  /* the session chart's bars: NJT Tracker's drawn like the constellation, transit sites' dimmer */
+  .stars .st.theirs {
     fill: var(--color-body);
+  }
+  .stars .link.theirs {
+    opacity: 0.6;
   }
   /* a star's twinkle as it appears in the draw-in: the night sky's plus (twinkle.ts) in the warm star colour, quicker.
      Hidden at rest; the script turns its host to a random angle and adds .on as the star lights, which plays it once:
