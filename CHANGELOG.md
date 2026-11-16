@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current version is in
 [`.VERSION`](./.VERSION). See [`CLAUDE.md`](./CLAUDE.md#versioning) for when to bump which part.
 
+## [0.5.1] - 2026-11-16
+
+### Changed
+
+- NJT Tracker's figures are up to date: the dusk panel now headlines its riders since launch, 44K+
+  in 4½ months, and the night's chart runs to 18,732 monthly active users on Nov 15.
+- The live site refreshes NJT Tracker's figures from PostHog every day, once its API key is added
+  to the repository.
+
 ## [0.5.0] - 2026-11-04
 
 ### Added

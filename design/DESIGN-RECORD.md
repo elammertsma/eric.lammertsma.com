@@ -734,6 +734,43 @@ All of them are in the flock's own clock, which runs at `PACE` (0.7) of real tim
   1.5 s cooldown each; at random every 1.5 to 4.5 s, a hairline bird with p 0.7; a hop of 0.2
   heights on a hairline, 1.1 in the reeds, 2.2 on a mill.
 
+NJT Tracker's figures, kept current (2026-11-16). The owner: "Update the NJT Tracker numbers with
+the latest numbers from PostHog and make them stay up to date. It should be over 40k users total
+now."
+- **Why they were stale.** `scripts/fetch-mau.mjs` refreshes the data at build time, but the
+  `POSTHOG_API_KEY` secret was never added (the build logs say "POSTHOG_API_KEY not set"), and a
+  build only ran on a push. So the site kept the Oct 16 snapshot: 11,384.
+- **What "over 40k users total" counts.** Queried in PostHog (project 485182, test accounts
+  filtered), Jul 1 to Nov 15:
+  - Unique `$pageview` visitors since launch: 37,526. Web pageviews alone fall short of 40k.
+  - NJT Tracker's SEO station and route pages send `seo_page_viewed`, which reaches 38,235 people,
+    6,833 of whom never sent a `$pageview`. The same web SDK sends it under the same IDs, so the
+    union does not double-count.
+  - People who viewed a page of either kind: 44,359, or 44,110 with bots, crawlers and automation
+    excluded (`$virt_traffic_type` Regular). That is the figure the owner meant.
+  - The native app adds 82 people; any event at all, 47,187, mostly people seen only through
+    background events. Neither is counted.
+- **What the page shows.**
+  - The dusk panel headlines riders since launch: 44K+ in 4½ months, the 44,110 above, in place of
+    monthly riders, now 18K+. It is the larger and steadier figure, and the one the owner quoted.
+  - The night's chart keeps its definition (monthly active `$pageview` users, as the owner's
+    PostHog export), now to 18,732 on Nov 15, ten stars.
+  - Not counted in the chart: with SEO pages included, monthly actives are 19,172 on Nov 15, but
+    that series plateaus from late September to late October while `$pageview` keeps rising. That
+    looks like a change in how the SEO pages were tracked, so the chart keeps the series the owner
+    approved.
+  - The average session (6m 10s, from the resume) is 5m 58s over the last 30 days; left as it is.
+- **Kept current.**
+  - The build fetches both numbers, the monthly series and the total, and writes the file only if
+    both look right: the total must be at least the latest monthly figure. Checked against a
+    stand-in for PostHog's query endpoint (success, a bad total, a 503).
+  - `.github/workflows/refresh.yml` starts the Deploy workflow on `main` every day at 09:17 UTC.
+    The repository's default branch is `dev`, and a schedule runs only from the default branch,
+    so a cron in `deploy.yml` would have deployed `dev`. Without the secret it skips with a
+    warning.
+  - As the last day moves on daily, a 1st or 16th less than six days before it gives way, so the
+    constellation's last star never sits on top of another.
+
 ## Open questions
 
 Next iteration, from the final round on the built site (three fresh critics, 2026-10-16), in the

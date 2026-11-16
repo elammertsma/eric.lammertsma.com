@@ -146,9 +146,13 @@ directly under the introduction, above all older entries:
   request; check it before merging visual changes.
 - Both need the `FIREBASE_SERVICE_ACCOUNT` repository secret and the Firebase project ID in
   `.firebaserc`. Never commit credentials, service account keys or `.env` files.
-- The homepage's NJT Tracker chart reads `src/data/njt-mau.json`. `npm run build` first runs
-  `scripts/fetch-mau.mjs`, which refreshes that file from PostHog when the optional
-  `POSTHOG_API_KEY` secret (a personal API key with query access) is set and keeps the committed
-  snapshot otherwise. A refreshed file is a build artefact; commit it only to update the snapshot.
+- The homepage's NJT Tracker figures (the chart, the dusk panel's riders since launch) read
+  `src/data/njt-mau.json`. `npm run build` first runs `scripts/fetch-mau.mjs`, which refreshes that
+  file from PostHog when the `POSTHOG_API_KEY` secret (a personal API key with query access) is set
+  and keeps the committed snapshot otherwise. A refreshed file is a build artefact; commit it only
+  to update the snapshot.
+- `.github/workflows/refresh.yml` starts the Deploy workflow on `main` once a day, so the live
+  figures follow PostHog. It lives on the default branch (`dev`) because schedules only run there,
+  and it never deploys `dev` itself. Without `POSTHOG_API_KEY` it skips with a warning.
 - Caching and security headers live in `firebase.json`. Files in `dist/_astro/` have hashed names
   and are cached for a year; everything else is revalidated on every request.
