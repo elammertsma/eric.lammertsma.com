@@ -98,7 +98,7 @@ const at = link ? note.indexOf(link.text) : -1;
     #golden {
       --plate-top: var(--hero-pad);
       --plate-stop: var(--hero-pad);
-      --plate-at: calc(var(--hz-0) + var(--hero-pad));
+      --plate-at: calc(var(--hz-0-fit) + var(--hero-pad));
     }
     /* at golden hour the plate belongs to the hero (Golden.astro): it scrolls with the land, and where the hero holds
        under the horizon and dissolves its summary, the plate holds beside the name and dissolves with the summary */
@@ -115,7 +115,7 @@ const at = link ? note.indexOf(link.text) : -1;
       --plate-at: calc(var(--hz-4) + var(--stop-pad));
     }
     #moonrise {
-      --plate-at: calc(var(--hz-5) + var(--stop-pad));
+      --plate-at: calc(var(--hz-5-fit) + var(--stop-pad));
     }
     /* at dusk the plate is a fourth figure on the lit panel: the wingbeat's strip as tall as the numerals' glyphs and
        level with them, its one-line caption on the line of their grey captions, so the two rows line up from the

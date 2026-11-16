@@ -92,6 +92,13 @@ and the changelog are in [`CLAUDE.md`](./CLAUDE.md).
 can be started by hand from the Actions tab). It runs all checks, builds the site, deploys `dist/`
 to the Firebase Hosting `live` channel and tags the commit with the version.
 
+The build pulls NJT Tracker's figures from PostHog (`scripts/fetch-mau.mjs`), and
+[`.github/workflows/refresh.yml`](./.github/workflows/refresh.yml) starts that deploy on `main`
+once a day, so the live figures stay current. Both need the `POSTHOG_API_KEY` repository secret: a
+PostHog personal API key with read access to queries for the NJT Tracker project. Without it the
+build keeps the committed snapshot in `src/data/njt-mau.json` and the daily refresh skips with a
+warning.
+
 Every pull request from a branch in this repository also gets a preview deploy: CI deploys the
 build to a temporary Firebase Hosting channel that expires after 7 days and comments its URL on
 the pull request. Until the `FIREBASE_SERVICE_ACCOUNT` secret exists, this step is skipped with a

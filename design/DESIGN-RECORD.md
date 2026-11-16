@@ -615,6 +615,75 @@ weave with smooth edges that folded like a sheet. What changed:
     Usage check, so `deploy.yml` now pins 15.34.0 like the preview. Both can be unpinned once the
     deploy account has the Service Usage Consumer role.
 
+Form over function (2026-11-03 to 04). The owner: "In multiple sections, the sky takes up far more
+space than the text below, making it difficult to read/peruse the content, for example when showing
+the graph/stars. Unfortunately, flattening the graph would also make it look less impressive."
+- Measured at each moment's stop (where the nav lands):
+  - The night was the outlier. Its sky took 62% of the screen, so its 546 px of text got 270 px at
+    1440×900, 202 at 1280×720 and 315 of 886 on a phone.
+  - Short laptops (720 px tall) cut the golden hour's summary, and a phone cut the dusk's third
+    figure. The other moments fit.
+- Offered and decided:
+  - Beside the constellation on a wide screen, the project's caption (the recommendation), an app
+    screenshot, or milestones on the curve. The owner chose the resume's session chart, also in
+    stars, with the growth chart at a maximum landscape aspect of 3:2.
+  - On phones, a shorter night sky or "the sky makes way". The owner chose the sky making way, and
+    it applies at every size, since with the session chart beside the constellation the text stays
+    under the sky.
+- What changed:
+  - **The constellation at 3:2.** Its plot (first to last star, axis to the highest star) is at
+    most 1.5 times as wide as it is tall, left-aligned, never narrower than 440 px (a short
+    screen). Where the plot ends short of the subtitle, the highest star clears the whole title
+    block, not just the title.
+  - **The session chart.** NJT Tracker's average session (6m 10s) and transit sites' (1m 45s),
+    from the resume: two columns of stars, six across and 8 px apart, on the constellation's
+    baseline, 112 px to its right. The first column is in the constellation's star colour, the
+    second dimmer, each with its length over it and its name under the axis, under the title
+    "Average session · 3.5× longer than transit sites". Its rows light from the axis up while
+    the line draws, so the short column is done first. It shows only where it fits (not on a
+    phone). Twinkles stay on the constellation's own stars.
+  - **The sky makes way.** From the night's stop the horizon rises exactly as fast as the text
+    does, so the night's rule keeps its place under it and the sky seems to scroll with the
+    page, until it reaches `--hz-read` (26vh, 22 on a phone). An eased rise let the rule slip into
+    the land's fade under the horizon at the start, so it is linear.
+    - The chart box now hangs from the sky's top, `--chart-h` tall in the script's own pixels, so
+      the land rises over the charts instead of carrying them up under the nav.
+    - The charts fade from 35% to 85% of the way, and the scroll-driven draw-in is whole by 35%.
+    - The night's rest (`--hold-4`) is gone: the glide to the moonrise starts where the way ends.
+    - Under reduced motion the horizon and the charts step together, 30% of the way in.
+    - Measured at 1440×900, the night's text shown was 270 px at the stop, 390 after 120 px of
+      scroll and all 546 after 300 px. On a phone it was 315, 435 and 615 of 886.
+    - The evening star still meets the chart's latest star exactly, at 1440, 1920 and 390 wide,
+      with a simulated 60 px phone toolbar too.
+  - **Short screens.** `--land-min` (380 px; none on a phone) holds the golden hour's, the dusk's
+    and the moonrise's horizons (the `-fit` tokens, which `evening.ts` matches), so their text
+    fits at 1280×720. The golden hour at 1440×900 goes from 62% to 58% of the screen.
+  - **The phone dusk** is 30vh (was 40), its dot numerals 4 px dots at a 10 px pitch (5 and 12),
+    with tighter rows, so all three figures fit at the stop on a 390×844 phone.
+  - **The 01 link.** It landed on the dusk: the golden section starts under the first sky, so
+    scrolling its top to the top of the screen scrolled 62vh. `#golden` now has the first sky
+    as its scroll margin, which fixes the nav and a shared `#golden` link alike.
+- Owner review of the preview (2026-11-04):
+  - "The bar chart should only have a few stars: on the four corners of the bars and one or two
+    randomly placed on the sides of the larger bar." The session chart is now drawn like the
+    constellation.
+    - Each bar has a star at each corner and a faint line up from the axis, across and back down,
+      44 px wide and 64 px apart. The taller bar has one or two more stars on its sides, clear of
+      its corners, with the second on the other side.
+    - Its stars are the constellation's size, with the same sparks.
+    - The stars come out at random through the constellation's stars' part of the play. Both
+      outlines draw at the same pace while the constellation's line draws, so the short one is
+      done first.
+    - Transit sites' stars and line are dimmer. 18 stars in all at 1440×900.
+  - "The graph should fade out when being removed instead of instantly disappearing, for example
+    when scrolling back up after it has appeared." Leaving the night used to clear the drawn
+    chart at once (the play resets so the next arrival plays again), before the box could fade.
+    - Now the box fades over `--dur-stars` (0.5 s) and the chart is cleared only after that.
+      Coming back sooner keeps it drawn.
+    - The evening star comes back out at once, so it fades in where the latest day's star fades
+      out.
+    - Reduced motion clears at once, as before.
+
 The forces in the flock, for tuning (src/scripts/dusk/flock.ts, desktop values; px/s² unless said).
 All of them are in the flock's own clock, which runs at `PACE` (0.7) of real time:
 - Separation, in three dimensions: 1,800 / d² from each of up to 11 neighbours inside the
@@ -664,6 +733,43 @@ All of them are in the flock's own clock, which runs at `PACE` (0.7) of real tim
 - Flutters (perched birds): 1 s, the pointer within 40 px or a tap within 44, at most 8 at once,
   1.5 s cooldown each; at random every 1.5 to 4.5 s, a hairline bird with p 0.7; a hop of 0.2
   heights on a hairline, 1.1 in the reeds, 2.2 on a mill.
+
+NJT Tracker's figures, kept current (2026-11-16). The owner: "Update the NJT Tracker numbers with
+the latest numbers from PostHog and make them stay up to date. It should be over 40k users total
+now."
+- **Why they were stale.** `scripts/fetch-mau.mjs` refreshes the data at build time, but the
+  `POSTHOG_API_KEY` secret was never added (the build logs say "POSTHOG_API_KEY not set"), and a
+  build only ran on a push. So the site kept the Oct 16 snapshot: 11,384.
+- **What "over 40k users total" counts.** Queried in PostHog (project 485182, test accounts
+  filtered), Jul 1 to Nov 15:
+  - Unique `$pageview` visitors since launch: 37,526. Web pageviews alone fall short of 40k.
+  - NJT Tracker's SEO station and route pages send `seo_page_viewed`, which reaches 38,235 people,
+    6,833 of whom never sent a `$pageview`. The same web SDK sends it under the same IDs, so the
+    union does not double-count.
+  - People who viewed a page of either kind: 44,359, or 44,110 with bots, crawlers and automation
+    excluded (`$virt_traffic_type` Regular). That is the figure the owner meant.
+  - The native app adds 82 people; any event at all, 47,187, mostly people seen only through
+    background events. Neither is counted.
+- **What the page shows.**
+  - The dusk panel headlines riders since launch: 44K+ in 4½ months, the 44,110 above, in place of
+    monthly riders, now 18K+. It is the larger and steadier figure, and the one the owner quoted.
+  - The night's chart keeps its definition (monthly active `$pageview` users, as the owner's
+    PostHog export), now to 18,732 on Nov 15, ten stars.
+  - Not counted in the chart: with SEO pages included, monthly actives are 19,172 on Nov 15, but
+    that series plateaus from late September to late October while `$pageview` keeps rising. That
+    looks like a change in how the SEO pages were tracked, so the chart keeps the series the owner
+    approved.
+  - The average session (6m 10s, from the resume) is 5m 58s over the last 30 days; left as it is.
+- **Kept current.**
+  - The build fetches both numbers, the monthly series and the total, and writes the file only if
+    both look right: the total must be at least the latest monthly figure. Checked against a
+    stand-in for PostHog's query endpoint (success, a bad total, a 503).
+  - `.github/workflows/refresh.yml` starts the Deploy workflow on `main` every day at 09:17 UTC.
+    The repository's default branch is `dev`, and a schedule runs only from the default branch,
+    so a cron in `deploy.yml` would have deployed `dev`. Without the secret it skips with a
+    warning.
+  - As the last day moves on daily, a 1st or 16th less than six days before it gives way, so the
+    constellation's last star never sits on top of another.
 
 ## Open questions
 
@@ -731,7 +837,8 @@ with a smoothly random turn rate across the whole width, a pulse on separation a
 (8.5 s), a dense core with a thin fringe, no sudden shifts, banking, a gentle falcon pointer, birds
 free to leave the sides and the top; from the roost phase it flies to its perches at 170 px/s
 (hairlines, reeds, sails) and is still except an occasional hop. The star field's opacity follows
-`--sun`; the constellation draws itself in over 1.8 s when the night arrives; plus-shaped twinkles
+`--sun`; the constellation draws itself in over 1.8 s when the night arrives, and from the night's
+stop the sky makes way for its text, rising with it to the reading horizon; plus-shaped twinkles
 every 1.2–2.5 s and random dims four times as often while the stars are more than half visible;
 the clouds part and fade with `--sun`. Reduced motion: still states (one
 computed murmuration frame at 01–02, every bird perched from 03, the sky fixed per moment, the

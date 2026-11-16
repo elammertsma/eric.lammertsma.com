@@ -1,5 +1,11 @@
 import { drawDotMatrix } from '@/scripts/dusk/dots';
-import { createEvening, createLayout, horizonAt, type Presence } from '@/scripts/dusk/evening';
+import {
+  createEvening,
+  createLayout,
+  horizonAt,
+  WAY_STEP,
+  type Presence,
+} from '@/scripts/dusk/evening';
 import { createFinale, landFinale } from '@/scripts/dusk/finale';
 import { createFlock, type RoostMill } from '@/scripts/dusk/flock';
 import { watchHero } from '@/scripts/dusk/hero';
@@ -7,7 +13,7 @@ import { createMoon, drawMoon, placeMoon } from '@/scripts/dusk/moon';
 import { createNight } from '@/scripts/dusk/night';
 import { drawReeds } from '@/scripts/dusk/reeds';
 import { createTwinkle } from '@/scripts/dusk/twinkle';
-import { clamp, cssNum, cssText, find } from '@/scripts/dusk/util';
+import { clamp, cssNum, cssText, find, smooth } from '@/scripts/dusk/util';
 
 /**
  * Wires the whole evening: the sun and clock, the horizon that glides with the scroll, the flock,
@@ -84,7 +90,14 @@ export function initDusk(): void {
     rm,
     mobileQ,
   });
-  const night = createNight({ chart: chartSvg, field: fieldSvg, cap: capEl, first: firstStar });
+  const sessCaps = find('.stars .caps-sess', HTMLElement);
+  const night = createNight({
+    chart: chartSvg,
+    field: fieldSvg,
+    cap: capEl,
+    first: firstStar,
+    sess: sessCaps,
+  });
   const moon = createMoon({ sky, layout, presence, rm, horizonFor: ev.horizonFor });
   // the rocket and the astronaut over the moon: cued once the moon is up, held while the moment is out of view
   const finale = createFinale({ sky, layout, presence, rm, moon });
@@ -96,12 +109,14 @@ export function initDusk(): void {
   // clears it, so it plays again on the way down. (Not scroll-driven alone: the night's stop sits so close to where the
   // moment turns, 82px at 1440x900 and 37px on a phone, that a scroll-driven play would be over before the chart was
   // visible.) The scroll helps, though: past the night's stop the play is also driven by the scroll, whole within
-  // DRAW_LAND land heights, or half the way to where the horizon starts gliding on if that comes sooner (a tall
-  // screen, where the night's text leaves little room), so a reader who keeps scrolling has the whole chart before the
-  // horizon moves on, while one who arrives by the nav (which lands at the stop) or pauses to watch sees the timed
-  // play. Whichever is further ahead shows; it never runs back. Reduced motion: drawn whole from the night on, with no
-  // twinkles.
+  // DRAW_LAND land heights, or WAY_DRAWN of the night's way if that comes sooner (the sky makes way for the text from
+  // the stop, evening.ts), so a reader who keeps scrolling has the whole chart before the charts begin to fade, while
+  // one who arrives by the nav (which lands at the stop) or pauses to watch sees the timed play. Whichever is further
+  // ahead shows; it never runs back. Reduced motion: drawn whole from the night on, with no twinkles.
   const DRAW_LAND = 0.3;
+  const WAY_DRAWN = 0.35;
+  // the charts fade as the sky makes way, from WAY_DRAWN of the way to WAY_GONE, and are back when the reader scrolls up
+  const WAY_GONE = 0.85;
   let drawRaf = 0;
   let drawStart = 0;
   let drawn = false;
@@ -111,12 +126,22 @@ export function initDusk(): void {
     drawP = p;
     night.drawTo(p, spark);
   }
-  // how far the scroll has played it: the night's stop is where its rule sits --stop-pad under the night horizon. Linear,
-  // like the timed play: the phases ease themselves
+  // how far the scroll has played it: the night's way begins at its stop, where its rule sits --stop-pad under the
+  // night horizon. Linear, like the timed play: the phases ease themselves
   function scrollDraw(): number {
-    const stop = (layout.tops[4] ?? 0) + layout.hz0 - ev.horizonFor(4) - cssNum('--stop-pad', 72);
-    const span = Math.min(layout.landH0 * DRAW_LAND, (ev.restEnd(4) - stop) / 2);
-    return clamp((layout.sy - stop) / Math.max(1, span), 0, 1);
+    const [from, to] = ev.way();
+    const span = Math.min(layout.landH0 * DRAW_LAND, (to - from) * WAY_DRAWN);
+    return clamp((layout.sy - from) / Math.max(1, span), 0, 1);
+  }
+  // the charts' opacity as the sky makes way (--charts-o, Sky.astro); under reduced motion they go with the horizon's step
+  function wayCharts(): void {
+    const [from, to] = ev.way();
+    const gone = rm.matches
+      ? layout.sy >= from + (to - from) * WAY_STEP
+        ? 1
+        : 0
+      : smooth(layout.sy, from + (to - from) * WAY_DRAWN, from + (to - from) * WAY_GONE);
+    root.style.setProperty('--charts-o', (1 - gone).toFixed(3));
   }
   function drawFrame(now: number): void {
     drawRaf = 0;
@@ -124,8 +149,28 @@ export function initDusk(): void {
     drawMore(p);
     if (p < 1) drawRaf = requestAnimationFrame(drawFrame);
   }
+  // leaving the night, the chart fades out with its box (--dur-stars) and is cleared only then, so the next arrival
+  // plays it again; the evening star comes back out where it fades. Coming back before then keeps it drawn
+  let clearT = 0;
+  function clearNight(): void {
+    clearT = 0;
+    drawn = false;
+    drawP = 0;
+    if (drawRaf) {
+      cancelAnimationFrame(drawRaf);
+      drawRaf = 0;
+    }
+    night.away(false);
+    night.drawTo(0);
+  }
   function drawNight(): void {
+    wayCharts();
     if (layout.moment >= 4) {
+      if (clearT) {
+        clearTimeout(clearT);
+        clearT = 0;
+        night.away(false);
+      }
       if (!drawn) {
         drawn = true;
         if (rm.matches) {
@@ -136,14 +181,12 @@ export function initDusk(): void {
         if (!drawRaf) drawRaf = requestAnimationFrame(drawFrame);
       }
       if (!rm.matches) drawMore(scrollDraw());
-    } else if (drawn) {
-      drawn = false;
-      drawP = 0;
-      if (drawRaf) {
-        cancelAnimationFrame(drawRaf);
-        drawRaf = 0;
-      }
-      night.drawTo(0);
+    } else if (drawn && !clearT) {
+      night.away(true);
+      clearT = window.setTimeout(
+        clearNight,
+        rm.matches ? 0 : cssNum('--dur-stars', 0.5) * 1000 + 50,
+      );
     }
   }
 

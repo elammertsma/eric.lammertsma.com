@@ -1,0 +1,32 @@
+name: Refresh NJT Tracker data
+
+# Keeps the homepage's NJT Tracker figures current: once a day, redeploy main, whose build pulls the
+# latest numbers from PostHog (scripts/fetch-mau.mjs). A schedule runs from the default branch, which
+# is dev, so this starts the Deploy workflow on main rather than deploying itself; what goes live is
+# always main.
+on:
+  schedule:
+    # 09:17 UTC, after midnight in New York, so PostHog's "yesterday" is a whole day
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write # to start the Deploy workflow
+
+jobs:
+  redeploy:
+    name: Redeploy main with fresh data
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_KEY: ${{ secrets.POSTHOG_API_KEY != '' }}
+        run: |
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "::warning title=Refresh skipped::Add the POSTHOG_API_KEY repository secret so the build can pull NJT Tracker's numbers from PostHog."
+            exit 0
+          fi
+          gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"
+          echo "Started Deploy on main."

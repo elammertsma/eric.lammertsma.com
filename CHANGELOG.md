@@ -6,6 +6,41 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current version is in
 [`.VERSION`](./.VERSION). See [`CLAUDE.md`](./CLAUDE.md#versioning) for when to bump which part.
 
+## [0.5.1] - 2026-11-16
+
+### Changed
+
+- NJT Tracker's figures are up to date: the dusk panel now headlines its riders since launch, 44K+
+  in 4½ months, and the night's chart runs to 18,732 monthly active users on Nov 15.
+- The live site refreshes NJT Tracker's figures from PostHog every day, once its API key is added
+  to the repository.
+
+## [0.5.0] - 2026-11-04
+
+### Added
+
+- Beside the constellation of NJT Tracker's monthly active users, the resume's session chart, drawn
+  the same way: two bars on its baseline, a star on each corner and a faint line through them, the
+  taller with a star or two on its sides. NJT Tracker's average session is 6m 10s, transit sites'
+  1m 45s, 3.5× longer. Its stars come out with the constellation's and its lines draw with the
+  constellation's line. On wide screens only.
+- The night sky makes way for its text. At the night's stop the charts are in full view; scrolling
+  on, the land rises over them as fast as the text moves until the sky is as short as the
+  experience's, so the project's story is no longer read through a strip of land under a tall sky.
+
+### Changed
+
+- The constellation keeps a steep climb on wide screens: its plot is at most 3:2, left-aligned,
+  instead of stretching flat across the whole width.
+- Leaving the night, the charts fade out instead of vanishing, and the evening star fades back in
+  where the chart's latest star was.
+- On short screens the golden hour's, the dusk's and the moonrise's skies come down so the text
+  under them keeps at least 380 px, and on a phone all three dusk figures fit at once.
+
+### Fixed
+
+- The "01 · Golden hour" link goes to the top of the page instead of the dusk.
+
 ## [0.4.0] - 2026-10-21
 
 ### Added
