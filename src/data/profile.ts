@@ -9,6 +9,8 @@ import mau from '@/data/njt-mau.json';
 /**
  * NJT Tracker's monthly active users, one value per day, as exported from PostHog (unique visitors
  * over a rolling 30 days). `from` and `to` are ISO dates; `values[i]` is the day `i` days after `from`.
+ * `total` is everyone who has used it from `from` to `to`: unique people who viewed a page, the
+ * app's own or one of its SEO pages (scripts/fetch-mau.mjs).
  */
 export interface MauSeries {
   metric: string;
@@ -18,6 +20,7 @@ export interface MauSeries {
   to: string;
   fetched: string;
   values: number[];
+  total: { metric: string; source: string; value: number };
 }
 
 const series: MauSeries = mau;
@@ -67,6 +70,9 @@ function dailyFrom({ from, values }: MauSeries): DailyPoint[] {
 const njtDaily = dailyFrom(series);
 const njtFirst: DailyPoint = njtDaily[0] ?? { date: series.from, label: '', value: 0 };
 const njtLast: DailyPoint = njtDaily[njtDaily.length - 1] ?? njtFirst;
+
+/** The fewest days between the constellation's last star and the 1st or 16th before it (see `njt.points`). */
+const POINT_GAP = 6;
 
 /** A count as the page writes it: 11,384. */
 const count = (v: number): string => v.toLocaleString('en-US');
@@ -128,11 +134,11 @@ export interface Numeral {
 export const numerals: Numeral[] = [
   { text: '15+', label: 'years in product', caption: 'two-time founder, then Head of Product' },
   { text: '15M+', label: 'monthly users', caption: 'Parkmobile, from 10K in two years' },
-  // NJT Tracker's latest monthly active users, in thousands, and how long it took from launch: from its data, so a
-  // refreshed snapshot moves the headline with the chart
+  // NJT Tracker's riders since launch, in thousands, and how long it took: from its data, which the daily deploy
+  // refreshes, so the headline moves with the chart
   {
-    text: `${Math.floor(njtLast.value / 1000)}K+`,
-    label: `monthly riders in ${halfMonths(njtDaily.length - 1)} months`,
+    text: `${Math.floor(series.total.value / 1000)}K+`,
+    label: `riders in ${halfMonths(njtDaily.length - 1)} months`,
     caption: 'NJT Tracker, built solo, $0 on marketing',
   },
 ];
@@ -291,11 +297,16 @@ export const njt = {
       text: 'Shipped ~590 releases in 3.5 months, about 6 a day, as a one-person team building with AI coding agents, on a system that costs under $0.01 a day to run.',
     },
   ] satisfies Bullet[],
-  /** Monthly active users per day from launch (Jul 1 to Oct 16 2026 in the committed snapshot), from src/data/njt-mau.json. */
+  /** Monthly active users per day from launch (Jul 1 to Nov 15 2026 in the committed snapshot), from src/data/njt-mau.json. */
   daily: njtDaily,
-  /** the constellation's stars: the first and the sixteenth of each month, and the last day */
-  points: njtDaily.filter(
-    (p, i, all) => p.date.endsWith('-01') || p.date.endsWith('-16') || i === all.length - 1,
+  /**
+   * the constellation's stars: the first and the sixteenth of each month, and the last day, which moves on with every
+   * daily deploy; a first or sixteenth less than POINT_GAP days before it would crowd it, so it gives way
+   */
+  points: njtDaily.filter((p, i, all) =>
+    i === all.length - 1
+      ? true
+      : (p.date.endsWith('-01') || p.date.endsWith('-16')) && all.length - 1 - i >= POINT_GAP,
   ),
   /** the chart's span and rise, as its subtitle writes them: "Jul 1 – Oct 16 2026", "0 → 11,384" */
   span: `${njtFirst.label} – ${njtLast.label} ${njtLast.date.slice(0, 4)}`,
