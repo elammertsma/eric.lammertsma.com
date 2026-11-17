@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current version is in
 [`.VERSION`](./.VERSION). See [`CLAUDE.md`](./CLAUDE.md#versioning) for when to bump which part.
 
+## [0.5.2] - 2026-11-17
+
+### Changed
+
+- The night's introduction to NJT Tracker now says its numbers update daily, automatically.
+
 ## [0.5.1] - 2026-11-16
 
 ### Changed

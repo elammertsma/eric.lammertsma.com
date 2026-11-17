@@ -278,7 +278,7 @@ export const njt = {
   url: 'https://njttracker.com',
   host: 'njttracker.com',
   meta: `${count(njtFirst.value)} → ${count(njtLast.value)} monthly active users`,
-  summary: `Solo-built: product, design, data science and engineering. A free real-time app for NJ Transit riders with live tracks, gates and an ML track predictor, in English and Spanish. Built to fix my own commute. The stars above are its real monthly active users, from launch on ${njtFirst.label} to ${count(njtLast.value)} on ${njtLast.label}.`,
+  summary: `Solo-built: product, design, data science and engineering. A free real-time app for NJ Transit riders with live tracks, gates and an ML track predictor, in English and Spanish. Built to fix my own commute. The stars above are its real monthly active users, from launch on ${njtFirst.label} to ${count(njtLast.value)} on ${njtLast.label}. (These numbers update daily, automatically.)`,
   bullets: [
     {
       lead: 'Growth & SEO.',
