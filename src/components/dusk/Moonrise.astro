@@ -1,5 +1,5 @@
 ---
-/** 06 · Moonrise: something personal, the portrait graded into the palette, and the evening's closing invitation. */
+/** 06 · Moonrise: something personal, the portrait at dusk, and the evening's closing invitation. */
 import { Image } from 'astro:assets';
 import portrait from '@/assets/eric-portrait.png';
 import { identity, personal } from '@/data/profile';
@@ -11,7 +11,7 @@ import Rule from './Rule.astro';
   <Rule eyebrow="06 · Moonrise" meta={personal.meta} id="moon-h" />
   <div class="last">
     <div class="portrait">
-      <Image src={portrait} width={320} height={320} alt={identity.name} loading="eager" />
+      <Image src={portrait} width={400} height={400} alt={identity.name} loading="eager" />
     </div>
     <div>
       <p>
@@ -44,7 +44,7 @@ import Rule from './Rule.astro';
     align-items: start;
     margin-top: 22px;
   }
-  /* the portrait, graded fully into the palette (a slate-and-warm duotone) and cropped to the face */
+  /* the portrait: head and shoulders at dusk, its own sunset, mill and starlings left in, a touch dimmed for the night */
   .portrait {
     width: var(--portrait);
     height: var(--portrait);

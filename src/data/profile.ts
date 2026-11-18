@@ -98,6 +98,22 @@ function halfMonths(days: number): string {
   return halves % 2 ? `${whole || ''}½` : String(whole);
 }
 
+/**
+ * The latest resume PDF, which scripts/build-resume.mjs writes before every build with NJT
+ * Tracker's current figures and the day's date in its name. Until a first build has made it (a
+ * bare type-check, say), the link is /resume, the address that always leads to the latest.
+ */
+interface ResumeFile {
+  href: string;
+  filename: string;
+  date: string;
+}
+const resumeFile: ResumeFile = Object.values(
+  import.meta.glob<ResumeFile>('./resume.generated.json', { eager: true, import: 'default' }),
+)[0] ?? { href: '/resume', filename: 'Eric-Lammertsma.pdf', date: '' };
+/** Where the latest resume is, for /resume. */
+export const resumeHref = resumeFile.href;
+
 export interface Identity {
   name: string;
   role: string;
@@ -117,10 +133,7 @@ export const identity: Identity = {
     "I'm a product leader with 15+ years of experience, two acquired startups and run teams of up to 18. A scientist by training, I know that the key to a successful product is talking to users early and often and running product like a lab: sharp hypotheses, hard evidence, fast iteration.",
   email: 'e.lammertsma@gmail.com',
   linkedin: 'https://www.linkedin.com/in/ericlammertsma',
-  resume: {
-    href: '/files/Eric-Lammertsma-Resume-2026.pdf',
-    filename: 'Eric-Lammertsma-Resume-2026.pdf',
-  },
+  resume: { href: resumeFile.href, filename: resumeFile.filename },
   site: 'https://eric.lammertsma.com',
 };
 
@@ -327,7 +340,7 @@ export const personal = {
   meta: 'Off the clock',
   starlings: 'https://starlingsart.com',
   before:
-    "I'm a Dutch-American and lived in the Netherlands for 20 years, so windmills and starlings feel cozy and familiar. Out of nostalgia I built a simulation of the starlings I used to watch from my dorm window, a murmuration of up to 260,000 birds flapping over the windmills of Kinderdijk, at ",
+    "I'm a Dutch-American and lived in the Netherlands for 20 years, so windmills and starlings feel cozy and familiar. Out of nostalgia I built a simulation of the starlings I used to watch from my dorm window, a murmuration of up to 260,000 birds flapping over the famous Dutch Waddenzee beach and the windmills of Kinderdijk, at ",
   after:
     '. The flock on this page is a very simplified cousin of it. In my off hours: cooperative board games, fishing and creating smaller apps for myself and friends.',
 };

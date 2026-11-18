@@ -771,6 +771,49 @@ now."
   - As the last day moves on daily, a 1st or 16th less than six days before it gives way, so the
     constellation's last star never sits on top of another.
 
+## The resume, rebuilt nightly (2026-11-18)
+
+The owner's request: regenerate the resume every night, updating only NJT Tracker's numbers from
+PostHog in the slate-and-orange banner and the bullets, charts unchanged; keep the latest and
+Sunday night's of each week; name each `Eric-Lammertsma-<date>.pdf`. Also a new portrait, cropped
+less closely, and the Waddenzee beach in "off the clock".
+
+- **No source, so a template.** The resume is a Chrome print of a page that isn't in the
+  repository. `scripts/resume/make-template.py` cuts the changing text out of the PDF's own page
+  stream, leaving a named slot inside each marked-content block (tags and reading order kept), and
+  clears the two numerals' glow in the banner's glow image. `scripts/build-resume.mjs` fills the
+  slots with pdf-lib: IBM Plex text placed glyph by glyph with kerning as Chrome does, the dot
+  numerals as circles with unseen text over them, and a new glow image (dots widened by half,
+  blurred 4 px, alpha 104, fitted to the designed glow: mean error 0.6 of 255). Fed the designed
+  resume's own figures it reproduces the page: the replaced lines land within 0.06 pt, nothing
+  else differs.
+- **The dot font** in the PDF holds only 1, 2, 3, 5, 8, the period, % and ×. 0, 4, 6, 7 and 9 are
+  drawn to match on its 9 by 11 grid.
+- **Which figures, and their definitions**, each checked against what the designed resume says:
+  - Session tile: web analytics' average session and bounce rate. Sep 21 to Oct 2 gives 369.5 s
+    and 25.8%, the resume's 6m 10s and 26%. Now the last 30 days: 5m 57s, 3.4×, 27%.
+  - Visitors tile: the resume's "weekly visitors" are visits (sessions with a page view), Monday
+    to Sunday: 2,964 in the week of Sep 14 exactly. Now the best full week over the first week's
+    95: 7,233, so 76× in 19 weeks, 26% a week compounded. "Every week" became "on average": the
+    week of Sep 21 dipped. The best week, not the latest, so a holiday week doesn't shrink it.
+  - Growth & SEO bullet: users since launch as the homepage counts them (44,110, shown as 44,000)
+    and months since launch to the nearest half.
+  - Left as designed: the model tile (82%, 46%, 99.5%: the production database, not PostHog), the
+    return rates and feature actions (80 to 2,603 could not be reproduced), releases and cost.
+  - The banner's charts still show their own periods (the visitors chart ends Sep 14), as asked.
+- **The archive is the live site.** A deploy replaces every file, so a build reads
+  `/files/resumes.json` from the live site, keeps the first resume of each week (the refresh runs
+  at 4:17 on Monday morning in New York, so that is Sunday night's) and today's, and downloads the
+  kept ones. The production deploy fails rather than lose them. No commits to `main`, no branch
+  of binaries.
+- **The old address** `/files/Eric-Lammertsma-Resume-2026.pdf` forwards to `/resume`, which
+  forwards to the latest.
+- **The portrait** is the owner's new photo at dusk, with its own mill and starlings. Shown at
+  112% (was 180%, cropped to the face) and in its own colours, a touch dimmed: the old duotone
+  grade flattened the sunset that makes it belong here.
+- Not changed: the homepage's own copies of the resume's figures (the night's bullets, the
+  session chart's 6m 10s).
+
 ## Open questions
 
 Next iteration, from the final round on the built site (three fresh critics, 2026-10-16), in the

@@ -1,0 +1,24 @@
+---
+/**
+ * /resume: the address that always leads to the latest resume PDF, whose own name changes with the
+ * day it was made. Old links to the resume's former address are redirected here (firebase.json).
+ */
+import { identity, resumeHref } from '@/data/profile';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${resumeHref}`} />
+    <link rel="canonical" href={new URL(resumeHref, identity.site).href} />
+    <title>Resume · {identity.name}</title>
+  </head>
+  <body>
+    <p>
+      <a href={resumeHref}>{identity.name}'s resume (PDF)</a>
+    </p>
+  </body>
+</html>

@@ -6,10 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current version is in
 [`.VERSION`](./.VERSION). See [`CLAUDE.md`](./CLAUDE.md#versioning) for when to bump which part.
 
-## [0.5.2] - 2026-11-17
+## [0.6.0] - 2026-11-18
+
+### Added
+
+- The resume is rebuilt every night with NJT Tracker's current figures from PostHog: the banner's session and weekly-visitor tiles and the users in the Growth & SEO bullet. Its charts and everything else stay as designed.
+- Each resume carries the day it was made in its name, like `Eric-Lammertsma-2026-11-18.pdf`. The site links to the latest and keeps one per week, Sunday night's, at `/files/`.
+- `/resume` always leads to the latest resume, and the resume's old address forwards to it.
 
 ### Changed
 
+- The portrait is a new photo at dusk, shown wider and in its own colours.
+- "Off the clock" now says the starlings fly over the famous Dutch Waddenzee beach as well as the windmills of Kinderdijk.
 - The night's introduction to NJT Tracker now says its numbers update daily, automatically.
 
 ## [0.5.1] - 2026-11-16

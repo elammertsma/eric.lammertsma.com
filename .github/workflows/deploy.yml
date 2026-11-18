@@ -36,9 +36,13 @@ jobs:
       - name: Validate and build
         run: npm run validate
         env:
-          # Optional: with a PostHog personal API key the build refreshes the homepage's
-          # monthly-active-users chart (scripts/fetch-mau.mjs); without it the committed snapshot is used.
+          # Optional: with a PostHog personal API key the build refreshes NJT Tracker's figures
+          # for the homepage and the resume (scripts/fetch-mau.mjs); without it the committed
+          # snapshot is used.
           POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
+          # The live site holds the past resumes a deploy must carry over (scripts/build-resume.mjs):
+          # fail rather than deploy without them.
+          RESUME_ARCHIVE: required
 
       - name: Deploy
         uses: FirebaseExtended/action-hosting-deploy@v0

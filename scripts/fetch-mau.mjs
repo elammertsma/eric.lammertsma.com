@@ -2,6 +2,8 @@
 // (unique $pageview visitors over a rolling 30 days), one value per day from launch to yesterday,
 // and its users since launch (unique people who viewed a page: $pageview, or seo_page_viewed from
 // its SEO station and route pages, which reaches people $pageview misses; bots excluded).
+// It also refreshes the figures the resume quotes (scripts/build-resume.mjs), on their own: the
+// average session and bounce rate of the last 30 days, and the visits of the best full week.
 // The deploy runs every day (.github/workflows/refresh.yml), so the live site follows PostHog.
 //
 // Needs POSTHOG_API_KEY, a personal API key with read access to the project's insights/queries.
@@ -108,5 +110,81 @@ try {
   // a failed refresh is not a failed build: the snapshot stays
   console.warn(
     `fetch-mau: refresh failed (${err instanceof Error ? err.message : String(err)}), keeping the snapshot`,
+  );
+}
+
+// ---- the resume's figures ------------------------------------------------------------------------
+// The definitions the designed resume's own figures came from: web analytics' average session
+// (6m 10s) and bounce rate (26%) for its "3.5×" tile, and visits per week, Monday to Sunday (95 in
+// the week of the launch, 2,964 eleven weeks on), for its "31×" tile. The best full week is
+// quoted, so a quiet holiday week doesn't shrink the resume.
+
+/** `n` days before a YYYY-MM-DD date. */
+function daysBefore(date, n) {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Runs one query against the project and returns all its results. */
+async function results(query) {
+  const res = await fetch(`${host}/api/projects/${projectId}/query/`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+  return (await res.json())?.results;
+}
+
+/** The resume's first counted week, and its visits in the last week the designed resume charted. */
+const FIRST_WEEK = '2026-06-29';
+const DESIGNED_PEAK = 2964;
+
+try {
+  const [overview, weeks] = await Promise.all([
+    results({
+      kind: 'WebOverviewQuery',
+      dateRange: { date_from: daysBefore(to, 29), date_to: to },
+      filterTestAccounts: true,
+    }),
+    results({
+      kind: 'HogQLQuery',
+      query: `SELECT toString(toDate(toStartOfWeek(timestamp, 1))) AS week, uniq(properties.$session_id) AS visits
+              FROM events
+              WHERE event IN ('$pageview', '$screen')
+                AND timestamp >= '${FIRST_WEEK}' AND timestamp < toStartOfWeek(now(), 1)
+                AND {filters}
+              GROUP BY week ORDER BY week LIMIT 1000`,
+      filters: { filterTestAccounts: true },
+    }),
+  ]);
+  const metric = (name) => overview?.find?.((r) => r.key === name)?.value;
+  const seconds = metric('session duration');
+  const bouncePct = metric('bounce rate');
+  if (!(seconds > 30 && seconds < 3600)) throw new Error('unexpected session duration');
+  if (!(bouncePct > 0 && bouncePct < 100)) throw new Error('unexpected bounce rate');
+  if (!Array.isArray(weeks) || weeks.length < 11) throw new Error('unexpected weekly visits');
+  const best = weeks.reduce((a, b) => (b[1] > a[1] ? b : a));
+  const [week, visits] = best;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(week) || !(visits >= DESIGNED_PEAK)) {
+    throw new Error('unexpected best week');
+  }
+  const current = JSON.parse(await readFile(FILE, 'utf8'));
+  const next = {
+    ...current,
+    resume: {
+      ...current.resume,
+      session: { seconds: Math.round(seconds), bouncePct: Math.round(bouncePct) },
+      visits: { value: Math.round(visits), week },
+    },
+  };
+  await writeFile(FILE, JSON.stringify(next, null, 2) + '\n');
+  console.log(
+    `fetch-mau: resume figures: ${next.resume.session.seconds}s sessions, ${next.resume.session.bouncePct}% bounce, ${next.resume.visits.value} visits in the week of ${week}`,
+  );
+} catch (err) {
+  console.warn(
+    `fetch-mau: resume figures not refreshed (${err instanceof Error ? err.message : String(err)}), keeping the snapshot's`,
   );
 }
