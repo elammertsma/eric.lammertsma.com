@@ -5,6 +5,22 @@
   "from": "2026-07-01",
   "to": "2026-11-15",
   "fetched": "2026-11-16",
+  "total": {
+    "metric": "users since launch",
+    "source": "PostHog, unique people who viewed a page ($pageview or seo_page_viewed) since launch, bots excluded",
+    "value": 44110
+  },
+  "resume": {
+    "source": "PostHog: web analytics' average session and bounce rate over the last 30 days; visits (sessions with a page view) in the best full week, Monday to Sunday",
+    "session": {
+      "seconds": 357,
+      "bouncePct": 27
+    },
+    "visits": {
+      "value": 7233,
+      "week": "2026-11-09"
+    }
+  },
   "values": [
     0, 6, 29, 54, 59, 67, 76, 99, 103, 127, 150, 183, 210, 242, 265, 302, 331, 369, 400, 438, 472,
     511, 559, 598, 633, 670, 699, 732, 767, 806, 869, 936, 990, 1007, 1058, 1106, 1168, 1225, 1293,
@@ -15,10 +31,5 @@
     10587, 10761, 10886, 11144, 11384, 11588, 11643, 11738, 12026, 12347, 12727, 13010, 13345,
     13708, 14017, 14322, 14591, 14893, 15149, 15424, 15781, 15963, 16200, 16520, 16973, 17344,
     17647, 17805, 17938, 17900, 17958, 18164, 18359, 18572, 18732
-  ],
-  "total": {
-    "metric": "users since launch",
-    "source": "PostHog, unique people who viewed a page ($pageview or seo_page_viewed) since launch, bots excluded",
-    "value": 44110
-  }
+  ]
 }

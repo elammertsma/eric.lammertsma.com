@@ -10,7 +10,8 @@ export default defineConfig({
   // Emit `about.html` instead of `about/index.html`; Firebase's `cleanUrls` serves it at `/about`.
   trailingSlash: 'never',
   build: { format: 'file' },
-  integrations: [react(), sitemap()],
+  // /resume only forwards to the latest resume PDF
+  integrations: [react(), sitemap({ filter: (page) => !page.endsWith('/resume') })],
   vite: {
     plugins: [tailwindcss()],
   },

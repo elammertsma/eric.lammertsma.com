@@ -10,7 +10,9 @@ import mau from '@/data/njt-mau.json';
  * NJT Tracker's monthly active users, one value per day, as exported from PostHog (unique visitors
  * over a rolling 30 days). `from` and `to` are ISO dates; `values[i]` is the day `i` days after `from`.
  * `total` is everyone who has used it from `from` to `to`: unique people who viewed a page, the
- * app's own or one of its SEO pages (scripts/fetch-mau.mjs).
+ * app's own or one of its SEO pages (scripts/fetch-mau.mjs). `resume` holds the figures the resume
+ * quotes, refreshed with the rest: the average session and bounce rate of the last 30 days, and the
+ * visits of the best full week.
  */
 export interface MauSeries {
   metric: string;
@@ -21,6 +23,11 @@ export interface MauSeries {
   fetched: string;
   values: number[];
   total: { metric: string; source: string; value: number };
+  resume: {
+    source: string;
+    session: { seconds: number; bouncePct: number };
+    visits: { value: number; week: string };
+  };
 }
 
 const series: MauSeries = mau;
@@ -87,8 +94,11 @@ export interface SessionBar {
   /** the length as the resume writes it */
   text: string;
 }
-/** NJT Tracker's average session beside transit sites' (the resume's featured-project figures) */
-const sessOurs = 370;
+/**
+ * NJT Tracker's average session beside transit sites'. Ours is the figure the resume's session tile
+ * shows, from the same data, so the two always agree; theirs is the resume's benchmark, 1m 45s.
+ */
+const sessOurs = Math.round(series.resume.session.seconds);
 const sessTheirs = 105;
 
 /** A span of days in months, to the nearest half: 3½. */
@@ -97,6 +107,22 @@ function halfMonths(days: number): string {
   const whole = Math.floor(halves / 2);
   return halves % 2 ? `${whole || ''}½` : String(whole);
 }
+
+/**
+ * The latest resume PDF, which scripts/build-resume.mjs writes before every build with NJT
+ * Tracker's current figures and the day's date in its name. Until a first build has made it (a
+ * bare type-check, say), the link is /resume, the address that always leads to the latest.
+ */
+interface ResumeFile {
+  href: string;
+  filename: string;
+  date: string;
+}
+const resumeFile: ResumeFile = Object.values(
+  import.meta.glob<ResumeFile>('./resume.generated.json', { eager: true, import: 'default' }),
+)[0] ?? { href: '/resume', filename: 'Eric-Lammertsma.pdf', date: '' };
+/** Where the latest resume is, for /resume. */
+export const resumeHref = resumeFile.href;
 
 export interface Identity {
   name: string;
@@ -117,10 +143,7 @@ export const identity: Identity = {
     "I'm a product leader with 15+ years of experience, two acquired startups and run teams of up to 18. A scientist by training, I know that the key to a successful product is talking to users early and often and running product like a lab: sharp hypotheses, hard evidence, fast iteration.",
   email: 'e.lammertsma@gmail.com',
   linkedin: 'https://www.linkedin.com/in/ericlammertsma',
-  resume: {
-    href: '/files/Eric-Lammertsma-Resume-2026.pdf',
-    filename: 'Eric-Lammertsma-Resume-2026.pdf',
-  },
+  resume: { href: resumeFile.href, filename: resumeFile.filename },
   site: 'https://eric.lammertsma.com',
 };
 
@@ -278,7 +301,7 @@ export const njt = {
   url: 'https://njttracker.com',
   host: 'njttracker.com',
   meta: `${count(njtFirst.value)} → ${count(njtLast.value)} monthly active users`,
-  summary: `Solo-built: product, design, data science and engineering. A free real-time app for NJ Transit riders with live tracks, gates and an ML track predictor, in English and Spanish. Built to fix my own commute. The stars above are its real monthly active users, from launch on ${njtFirst.label} to ${count(njtLast.value)} on ${njtLast.label}.`,
+  summary: `Solo-built: product, design, data science and engineering. A free real-time app for NJ Transit riders with live tracks, gates and an ML track predictor, in English and Spanish. Built to fix my own commute. The stars above are its real monthly active users, from launch on ${njtFirst.label} to ${count(njtLast.value)} on ${njtLast.label}. (These numbers update daily, automatically.)`,
   bullets: [
     {
       lead: 'Growth & SEO.',
@@ -327,7 +350,7 @@ export const personal = {
   meta: 'Off the clock',
   starlings: 'https://starlingsart.com',
   before:
-    "I'm a Dutch-American and lived in the Netherlands for 20 years, so windmills and starlings feel cozy and familiar. Out of nostalgia I built a simulation of the starlings I used to watch from my dorm window, a murmuration of up to 260,000 birds flapping over the windmills of Kinderdijk, at ",
+    "I'm a Dutch-American and lived in the Netherlands for 20 years, so windmills and starlings feel cozy and familiar. Out of nostalgia I built a simulation of the starlings I used to watch from my dorm window, a murmuration of up to 260,000 birds flapping over the famous Dutch Waddenzee beach and the windmills of Kinderdijk, at ",
   after:
     '. The flock on this page is a very simplified cousin of it. In my off hours: cooperative board games, fishing and creating smaller apps for myself and friends.',
 };
