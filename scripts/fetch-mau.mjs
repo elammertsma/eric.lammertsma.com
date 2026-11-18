@@ -133,7 +133,11 @@ async function results(query) {
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ query }),
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+  if (!res.ok) {
+    // PostHog says what it didn't accept; without it a 400 can't be told from another
+    const detail = (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300);
+    throw new Error(`${query.kind}: HTTP ${res.status} ${res.statusText} ${detail}`.trim());
+  }
   return (await res.json())?.results;
 }
 
@@ -146,6 +150,7 @@ try {
     results({
       kind: 'WebOverviewQuery',
       dateRange: { date_from: daysBefore(to, 29), date_to: to },
+      properties: [],
       filterTestAccounts: true,
     }),
     results({
