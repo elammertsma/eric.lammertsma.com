@@ -16,6 +16,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current 
 
 ### Changed
 
+- The night's session chart now follows PostHog with the rest, so it always shows the same average session as the resume: 5m 57s, 3.4× transit sites', where it was fixed at 6m 10s and 3.5×.
 - The portrait is a new photo at dusk, shown wider and in its own colours.
 - "Off the clock" now says the starlings fly over the famous Dutch Waddenzee beach as well as the windmills of Kinderdijk.
 - The night's introduction to NJT Tracker now says its numbers update daily, automatically.

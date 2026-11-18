@@ -814,8 +814,11 @@ less closely, and the Waddenzee beach in "off the clock".
 - **The portrait** is the owner's new photo at dusk, with its own mill and starlings. Shown at
   112% (was 180%, cropped to the face) and in its own colours, a touch dimmed: the old duotone
   grade flattened the sunset that makes it belong here.
-- Not changed: the homepage's own copies of the resume's figures (the night's bullets, the
-  session chart's 6m 10s).
+- **The night's session chart follows the resume** (owner, 2026-11-18): its figure is the same
+  field of `src/data/njt-mau.json` the resume's session tile reads, so the nightly refresh moves
+  both together (5m 57s, 3.4×; it was fixed at the designed resume's 6m 10s, 3.5×). Its bar
+  heights already came from the two durations.
+- Not changed: the night's bullets, which still quote the designed resume (13,000 users).
 
 ## Open questions
 

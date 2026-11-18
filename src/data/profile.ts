@@ -10,7 +10,9 @@ import mau from '@/data/njt-mau.json';
  * NJT Tracker's monthly active users, one value per day, as exported from PostHog (unique visitors
  * over a rolling 30 days). `from` and `to` are ISO dates; `values[i]` is the day `i` days after `from`.
  * `total` is everyone who has used it from `from` to `to`: unique people who viewed a page, the
- * app's own or one of its SEO pages (scripts/fetch-mau.mjs).
+ * app's own or one of its SEO pages (scripts/fetch-mau.mjs). `resume` holds the figures the resume
+ * quotes, refreshed with the rest: the average session and bounce rate of the last 30 days, and the
+ * visits of the best full week.
  */
 export interface MauSeries {
   metric: string;
@@ -21,6 +23,11 @@ export interface MauSeries {
   fetched: string;
   values: number[];
   total: { metric: string; source: string; value: number };
+  resume: {
+    source: string;
+    session: { seconds: number; bouncePct: number };
+    visits: { value: number; week: string };
+  };
 }
 
 const series: MauSeries = mau;
@@ -87,8 +94,11 @@ export interface SessionBar {
   /** the length as the resume writes it */
   text: string;
 }
-/** NJT Tracker's average session beside transit sites' (the resume's featured-project figures) */
-const sessOurs = 370;
+/**
+ * NJT Tracker's average session beside transit sites'. Ours is the figure the resume's session tile
+ * shows, from the same data, so the two always agree; theirs is the resume's benchmark, 1m 45s.
+ */
+const sessOurs = Math.round(series.resume.session.seconds);
 const sessTheirs = 105;
 
 /** A span of days in months, to the nearest half: 3½. */
