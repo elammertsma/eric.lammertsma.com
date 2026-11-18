@@ -16,12 +16,13 @@ colours set around it in place, so the tagged structure and the reading order st
 What is cut, by the text it holds today:
 
 - the session tile: "NJTT 6m 10s", the numeral "3.5×", "26% bounce vs. 50–70% typical"
-- the visitors tile: the numeral "31×", "weekly visitors in 11 weeks", "37% growth per week, …"
+- the visitors tile: its chart's right-hand date "Sep 14", the numeral "31×", "weekly visitors in
+  11 weeks", "37% growth per week, …"
 - the second line of the Growth & SEO bullet ("… serving 13,000 users within 3 months …")
 - the glow under those two numerals, in the banner's glow image (its alpha is cleared there), with
   a slot after the image for the new glow
 
-The charts, the model tile ("82%") and everything else are untouched.
+The charts' dots, the model tile ("82%") and everything else are untouched.
 """
 
 import re
@@ -38,6 +39,7 @@ BLOCKS = {
     'session.label': 'NJTT 6m 10s',
     'session.numeral': '3.5×',
     'session.sub': '26% bounce vs. 50–70% typical',
+    'visits.until': 'Sep 14',
     'visits.numeral': '31×',
     'visits.label': 'weekly visitors in 11 weeks',
     'visits.sub': '37% growth per week, every week',

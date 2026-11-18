@@ -52,6 +52,12 @@ function figures(data) {
     sessionNumeral: `${(secs / BENCHMARK_SECS).toFixed(1)}×`,
     sessionSub: `${Math.round(session.bouncePct)}% bounce vs. 50–70% typical`,
     visitsNumeral: `${Math.round(times)}×`,
+    // the last day the figure below it counts: the Sunday that ends the week
+    visitsUntil: new Date(Date.parse(visits.week) + 6 * 86_400_000).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC',
+    }),
     visitsLabel: `weekly visitors in ${weeks} weeks`,
     visitsSub: `${Math.round((times ** (1 / weeks) - 1) * 100)}% growth per week on average`,
     usersLine: `all traffic, serving ${users} users within ${months} months of launch with $0 spent on marketing.`,
@@ -390,6 +396,8 @@ async function render(text) {
   // where each piece sits, in the designed resume's own positions, sizes and colours
   const TILE_1 = 53;
   const TILE_3 = 545.79688;
+  /** Where the visitors chart's right-hand date ends ("Sep 14" began at 712.1875, six 6.6 px glyphs). */
+  const CHART_RIGHT = 712.1875 + 6 * 6.6;
   const numeral = (value, x) => {
     const drawn = dots(value, x - 0.25, 536);
     if (x + drawn.width > RIGHT_EDGE) throw new Error(`"${value}" is too wide for its tile`);
@@ -431,6 +439,16 @@ async function render(text) {
       TILE_3,
       text.visitsLabel,
     ),
+    // the chart's right-hand date ends where the designed one did, flush with the chart
+    'visits.until': line(
+      mono,
+      monoKey,
+      text.visitsUntil,
+      11,
+      CHART_RIGHT - mono.widthOfTextAtSize(text.visitsUntil, 11),
+      471,
+      '#cdd3dd',
+    ).ops,
     'visits.sub': fitted(
       line(mono, monoKey, text.visitsSub, 11, TILE_3, 574, '#d4d9e1'),
       TILE_3,
@@ -556,5 +574,5 @@ await writeFile(
 );
 await writeFile(path('src/data/resume.generated.json'), JSON.stringify(latest, null, 2) + '\n');
 console.log(
-  `build-resume: ${latest.filename} (${text.sessionNumeral} sessions, ${text.visitsNumeral} ${text.visitsLabel}, ${text.usersLine.match(/serving (.*?) of launch/)?.[1]}); keeping ${resumes.map((r) => r.date).join(', ')}`,
+  `build-resume: ${latest.filename} (${text.sessionNumeral} sessions, ${text.visitsNumeral} ${text.visitsLabel} to ${text.visitsUntil}, ${text.usersLine.match(/serving (.*?) of launch/)?.[1]}); keeping ${resumes.map((r) => r.date).join(', ')}`,
 );

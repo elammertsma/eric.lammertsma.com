@@ -800,7 +800,10 @@ less closely, and the Waddenzee beach in "off the clock".
     and months since launch to the nearest half.
   - Left as designed: the model tile (82%, 46%, 99.5%: the production database, not PostHog), the
     return rates and feature actions (80 to 2,603 could not be reproduced), releases and cost.
-  - The banner's charts still show their own periods (the visitors chart ends Sep 14), as asked.
+  - The visitors chart's right-hand date follows the figure under it (owner, 2026-11-18): the
+    Sunday that ends the counted week, "Nov 15" where the designed resume had "Sep 14". Its bars
+    are a stylised approximation and stay as drawn, like the other charts.
+  - A resume's file name keeps the day it is made and served: Sunday night's is dated Monday.
 - **The archive is the live site.** A deploy replaces every file, so a build reads
   `/files/resumes.json` from the live site, keeps the first resume of each week (the refresh runs
   at 4:17 on Monday morning in New York, so that is Sunday night's) and today's, and downloads the

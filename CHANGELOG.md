@@ -10,7 +10,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current 
 
 ### Added
 
-- The resume is rebuilt every night with NJT Tracker's current figures from PostHog: the banner's session and weekly-visitor tiles and the users in the Growth & SEO bullet. Its charts and everything else stay as designed.
+- The resume is rebuilt every night with NJT Tracker's current figures from PostHog: the banner's session and weekly-visitor tiles, the date the growth chart runs to, and the users in the Growth & SEO bullet. The charts' bars and everything else stay as designed.
 - Each resume carries the day it was made in its name, like `Eric-Lammertsma-2026-11-18.pdf`. The site links to the latest and keeps one per week, Sunday night's, at `/files/`.
 - `/resume` always leads to the latest resume, and the resume's old address forwards to it.
 
