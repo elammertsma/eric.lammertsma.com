@@ -101,6 +101,16 @@ export interface SessionBar {
 const sessOurs = Math.round(series.resume.session.seconds);
 const sessTheirs = 105;
 
+/**
+ * The Growth & SEO bullet's figures, worked out as the resume's own (scripts/build-resume.mjs) so the
+ * two read the same: users since launch to the thousand below, and months since launch to the
+ * nearest half, written 4.5.
+ */
+const resumeUsers = count(Math.floor(series.total.value / 1000) * 1000);
+const resumeMonths = String(
+  Math.round((Date.parse(series.to) - Date.parse(series.from)) / 86_400_000 / (30.44 / 2)) / 2,
+);
+
 /** A span of days in months, to the nearest half: 3½. */
 function halfMonths(days: number): string {
   const halves = Math.round(days / (30.44 / 2));
@@ -305,7 +315,7 @@ export const njt = {
   bullets: [
     {
       lead: 'Growth & SEO.',
-      text: 'Built the growth engine: ~560 bilingual station, route and terminal pages that brought in two-thirds of all traffic, serving 13,000 users within 3 months of launch with $0 spent on marketing.',
+      text: `Built the growth engine: ~560 bilingual station, route and terminal pages that brought in two-thirds of all traffic, serving ${resumeUsers} users within ${resumeMonths} months of launch with $0 spent on marketing.`,
     },
     {
       lead: 'AI/ML product.',
