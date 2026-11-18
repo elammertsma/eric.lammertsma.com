@@ -26,6 +26,7 @@ JavaScript only where it earns its place.
 | `npm ci`                 | Install dependencies from the lockfile.                                   |
 | `npm run dev`            | Start the dev server at <http://localhost:4321>.                          |
 | `npm run build`          | Build the static site into `dist/`.                                       |
+| `npm run resume`         | Build today's resume PDF into `public/files/` (the build does this too).  |
 | `npm run preview`        | Serve the production build locally.                                       |
 | `npm run format`         | Format everything with Prettier.                                          |
 | `npm run lint:fix`       | Lint with ESLint and fix what it can.                                     |
@@ -151,6 +152,14 @@ directly under the introduction, above all older entries:
   file from PostHog when the `POSTHOG_API_KEY` secret (a personal API key with query access) is set
   and keeps the committed snapshot otherwise. A refreshed file is a build artefact; commit it only
   to update the snapshot.
+- The resume PDF is built too (`scripts/build-resume.mjs`, after `fetch-mau.mjs`): it fills
+  `resume/template.pdf` with NJT Tracker's current figures and writes
+  `public/files/Eric-Lammertsma-<date>.pdf`, which the site links to. Those PDFs, their list
+  (`public/files/resumes.json`) and `src/data/resume.generated.json` are build artefacts and are
+  not committed. The live site is the archive of past resumes (the latest and one per week): a
+  build downloads the ones to keep, and the production deploy fails if it can't
+  (`RESUME_ARCHIVE: required`). Edit the resume's fixed content by replacing the template with
+  `scripts/resume/make-template.py`, never by hand.
 - `.github/workflows/refresh.yml` starts the Deploy workflow on `main` once a day, so the live
   figures follow PostHog. It lives on the default branch (`dev`) because schedules only run there,
   and it never deploys `dev` itself. Without `POSTHOG_API_KEY` it skips with a warning.

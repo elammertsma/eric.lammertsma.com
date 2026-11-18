@@ -1,7 +1,8 @@
 name: Refresh NJT Tracker data
 
-# Keeps the homepage's NJT Tracker figures current: once a day, redeploy main, whose build pulls the
-# latest numbers from PostHog (scripts/fetch-mau.mjs). A schedule runs from the default branch, which
+# Keeps NJT Tracker's figures current, on the homepage and in the resume: once a day, redeploy main,
+# whose build pulls the latest numbers from PostHog (scripts/fetch-mau.mjs) and makes that day's
+# resume (scripts/build-resume.mjs). A schedule runs from the default branch, which
 # is dev, so this starts the Deploy workflow on main rather than deploying itself; what goes live is
 # always main.
 on:

@@ -99,6 +99,16 @@ PostHog personal API key with read access to queries for the NJT Tracker project
 build keeps the committed snapshot in `src/data/njt-mau.json` and the daily refresh skips with a
 warning.
 
+The build also makes the resume PDF (`scripts/build-resume.mjs`): `resume/template.pdf`, the
+designed resume with NJT Tracker's changing figures cut out, filled in with the current ones and
+saved as `/files/Eric-Lammertsma-<date>.pdf`, dated the day it is built in New York. The site links
+to the latest, `/resume` forwards to it, and `/files/resumes.json` lists what is kept: the latest
+and the first of each week, which is Sunday night's, as the daily refresh runs early on Monday. Kept
+resumes are carried over from the live site on every deploy, so a production deploy fails rather
+than lose them when the live site can't be read. To change the resume's design, replace the template:
+`python3 scripts/resume/make-template.py <new resume>.pdf resume/template.pdf` (the slots it cuts
+are listed at the top of that script).
+
 Every pull request from a branch in this repository also gets a preview deploy: CI deploys the
 build to a temporary Firebase Hosting channel that expires after 7 days and comments its URL on
 the pull request. Until the `FIREBASE_SERVICE_ACCOUNT` secret exists, this step is skipped with a

@@ -31,3 +31,8 @@ Thumbs.db
 # Design process artefacts that are regenerated (screenshots per critic round, Lighthouse reports)
 design/shots/
 design/audits/
+
+# The resume PDFs and their list, made by scripts/build-resume.mjs at build time
+public/files/Eric-Lammertsma-*.pdf
+public/files/resumes.json
+src/data/resume.generated.json
