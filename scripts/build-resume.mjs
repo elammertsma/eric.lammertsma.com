@@ -46,7 +46,8 @@ function figures(data) {
   const times = visits.value / FIRST_WEEK.visits;
   // months since launch to the nearest half, as the resume writes them: 3.5
   const months = Math.round(days(data.from, data.to) / (30.44 / 2)) / 2;
-  const users = (Math.floor(data.total.value / 1000) * 1000).toLocaleString('en-US');
+  // users since launch to the nearest thousand
+  const users = (Math.round(data.total.value / 1000) * 1000).toLocaleString('en-US');
   return {
     sessionLabel: `NJTT ${Math.floor(secs / 60)}m ${pad2(secs % 60)}s`,
     sessionNumeral: `${(secs / BENCHMARK_SECS).toFixed(1)}×`,
