@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current version is in
 [`.VERSION`](./.VERSION). See [`CLAUDE.md`](./CLAUDE.md#versioning) for when to bump which part.
 
+## [0.6.2] - 2026-11-19
+
+### Changed
+
+- The users in the Growth & SEO line, on the homepage and the resume, are rounded to the nearest thousand rather than down: 46,000 for PostHog's 45,681.
+
 ## [0.6.1] - 2026-11-18
 
 ### Changed
