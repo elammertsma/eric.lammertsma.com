@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current version is in
 [`.VERSION`](./.VERSION). See [`CLAUDE.md`](./CLAUDE.md#versioning) for when to bump which part.
 
+## [0.6.1] - 2026-11-18
+
+### Changed
+
+- The night's Growth & SEO bullet now follows the resume, so it updates nightly with it: 44,000 users within 4.5 months of launch, where it said 13,000 within 3.
+
 ## [0.6.0] - 2026-11-18
 
 ### Added
