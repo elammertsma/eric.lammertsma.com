@@ -103,10 +103,10 @@ const sessTheirs = 105;
 
 /**
  * The Growth & SEO bullet's figures, worked out as the resume's own (scripts/build-resume.mjs) so the
- * two read the same: users since launch to the thousand below, and months since launch to the
+ * two read the same: users since launch to the nearest thousand, and months since launch to the
  * nearest half, written 4.5.
  */
-const resumeUsers = count(Math.floor(series.total.value / 1000) * 1000);
+const resumeUsers = count(Math.round(series.total.value / 1000) * 1000);
 const resumeMonths = String(
   Math.round((Date.parse(series.to) - Date.parse(series.from)) / 86_400_000 / (30.44 / 2)) / 2,
 );
