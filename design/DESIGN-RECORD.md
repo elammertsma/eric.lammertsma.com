@@ -829,6 +829,15 @@ excluded (65,605). `scripts/fetch-mau.mjs` now asks for the owner's definition, 
 line (homepage and resume) and the dusk panel's numeral all follow it. Months since launch stay
 counted from Jul 1, to the nearest half.
 
+## Private references removed (2026-12-11)
+
+Before the repository could be made public, the owner had the references that should not be public
+deleted from `design/references/`: the content brief (with a phone number meant only for the
+resume), the NJT Tracker data pack (internal analytics and notes on how the resume's figures were
+chosen), and the 2026 resume as text, page images and the original PDF. Earlier sections of this
+record and the briefs still name them; they remain in the git history. The prototypes in
+`design/explorations/` now link to the live resume.
+
 ## Open questions
 
 Next iteration, from the final round on the built site (three fresh critics, 2026-10-16), in the

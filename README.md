@@ -89,15 +89,16 @@ and the changelog are in [`CLAUDE.md`](./CLAUDE.md).
 ## Deployment
 
 [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) runs on every push to `main` (and
-can be started by hand from the Actions tab). It runs all checks, builds the site, deploys `dist/`
-to the Firebase Hosting `live` channel and tags the commit with the version.
+can be started by hand from the Actions tab). It builds the site (the checks already ran on the pull
+requests), deploys `dist/` to the Firebase Hosting `live` channel and tags the commit with the
+version. Workflows restore `node_modules` and firebase-tools from a cache keyed on the lockfile
+(`.github/actions/deps`), so each run is one job of well under a minute.
 
 The build pulls NJT Tracker's figures from PostHog (`scripts/fetch-mau.mjs`), and
-[`.github/workflows/refresh.yml`](./.github/workflows/refresh.yml) starts that deploy on `main`
+[`.github/workflows/refresh.yml`](./.github/workflows/refresh.yml) runs that deploy on `main`
 once a day, so the live figures stay current. Both need the `POSTHOG_API_KEY` repository secret: a
 PostHog personal API key with read access to queries for the NJT Tracker project. Without it the
-build keeps the committed snapshot in `src/data/njt-mau.json` and the daily refresh skips with a
-warning.
+build keeps the committed snapshot in `src/data/njt-mau.json`.
 
 The build also makes the resume PDF (`scripts/build-resume.mjs`): `resume/template.pdf`, the
 designed resume with NJT Tracker's changing figures cut out, filled in with the current ones and
