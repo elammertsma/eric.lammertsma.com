@@ -140,9 +140,14 @@ directly under the introduction, above all older entries:
 
 - Deploys only happen through GitHub Actions on pushes to `main`. Do not run `firebase deploy` by
   hand unless the owner asks for it.
-- The deploy workflow validates and builds the site, deploys `dist/` to the Firebase Hosting `live`
-  channel, and then tags the commit `v<version>`.
-- Every pull request from a branch in this repository is also deployed to a temporary Firebase
+- The deploy workflow builds the site (the checks ran on the pull requests that brought the code to
+  `main`), deploys `dist/` to the Firebase Hosting `live` channel, and then tags the commit
+  `v<version>`.
+- Keep each workflow run to one job: GitHub bills each job rounded up to the minute. Dependencies and
+  firebase-tools come from `.github/actions/deps`, cached on the lockfile; pull requests into `main`
+  get no preview deploy, since `dev`'s pull requests already had one. The firebase-tools version is
+  pinned in `ci.yml`, `deploy.yml` and that action: change all three together.
+- Every pull request into `dev` from a branch in this repository is also deployed to a temporary Firebase
   Hosting preview channel that expires after 7 days. The preview URL is commented on the pull
   request; check it before merging visual changes.
 - Both need the `FIREBASE_SERVICE_ACCOUNT` repository secret and the Firebase project ID in
@@ -160,8 +165,9 @@ directly under the introduction, above all older entries:
   build downloads the ones to keep, and the production deploy fails if it can't
   (`RESUME_ARCHIVE: required`). Edit the resume's fixed content by replacing the template with
   `scripts/resume/make-template.py`, never by hand.
-- `.github/workflows/refresh.yml` starts the Deploy workflow on `main` once a day, so the live
-  figures follow PostHog. It lives on the default branch (`dev`) because schedules only run there,
-  and it never deploys `dev` itself. Without `POSTHOG_API_KEY` it skips with a warning.
+- `.github/workflows/refresh.yml` calls `main`'s Deploy workflow once a day, so the live figures
+  follow PostHog. It lives on the default branch (`dev`) because schedules only run there, and it
+  never deploys `dev` itself: the called workflow checks out `main`. It needs `deploy.yml` on `main`
+  to accept `workflow_call`, so changes to how the two connect must reach `main` together.
 - Caching and security headers live in `firebase.json`. Files in `dist/_astro/` have hashed names
   and are cached for a year; everything else is revalidated on every request.

@@ -1,0 +1,40 @@
+name: Dependencies
+description: >
+  Node from .nvmrc, the project's node_modules and firebase-tools, restored from one cache while
+  the lockfile is unchanged, so a run skips `npm ci` (about 50 s) and the firebase-tools download
+  (about 18 s).
+inputs:
+  firebase-tools:
+    description: The firebase-tools version the deploy steps run, kept ready for npx.
+    default: 15.34.0
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+
+    - name: Restore dependencies
+      id: restore
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          node_modules
+          ~/.npm/_npx
+        key: deps-${{ runner.os }}-${{ hashFiles('.nvmrc', 'package-lock.json') }}-firebase-tools-${{ inputs.firebase-tools }}
+
+    - name: Install dependencies
+      if: steps.restore.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        npm ci --no-audit --no-fund
+        npx --yes firebase-tools@${{ inputs.firebase-tools }} --version
+
+    - name: Save dependencies
+      if: steps.restore.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: |
+          node_modules
+          ~/.npm/_npx
+        key: ${{ steps.restore.outputs.cache-primary-key }}

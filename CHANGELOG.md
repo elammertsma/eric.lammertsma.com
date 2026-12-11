@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current version is in
 [`.VERSION`](./.VERSION). See [`CLAUDE.md`](./CLAUDE.md#versioning) for when to bump which part.
 
+## [0.6.4] - 2026-12-11
+
+### Changed
+
+- Deploys and checks take well under a minute, down from about two: dependencies and the Firebase command line are cached between runs, a deploy only builds (the checks already ran on the pull request), each run is a single job, and release pull requests skip the preview deploy. The daily refresh runs the deploy itself instead of starting a second workflow.
+
 ## [0.6.3] - 2026-12-11
 
 ### Changed
