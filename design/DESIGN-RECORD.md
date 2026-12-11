@@ -820,6 +820,15 @@ less closely, and the Waddenzee beach in "off the clock".
   heights already came from the two durations.
 - Not changed: the night's bullets, which still quote the designed resume (13,000 users).
 
+## Total users redefined (2026-12-11)
+
+The owner expected 71,000 users where the site said 66,000. Their figure is PostHog's "Total unique
+users": unique people who sent any event, all time, test accounts excluded (71,140 to Dec 10). The
+site counted people who viewed a page (`$pageview` or `seo_page_viewed`) since Jul 1 with bots
+excluded (65,605). `scripts/fetch-mau.mjs` now asks for the owner's definition, so the Growth & SEO
+line (homepage and resume) and the dusk panel's numeral all follow it. Months since launch stay
+counted from Jul 1, to the nearest half.
+
 ## Open questions
 
 Next iteration, from the final round on the built site (three fresh critics, 2026-10-16), in the

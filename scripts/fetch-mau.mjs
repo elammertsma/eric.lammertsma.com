@@ -1,7 +1,7 @@
 // Refreshes src/data/njt-mau.json from PostHog before a build: NJT Tracker's monthly active users
 // (unique $pageview visitors over a rolling 30 days), one value per day from launch to yesterday,
-// and its users since launch (unique people who viewed a page: $pageview, or seo_page_viewed from
-// its SEO station and route pages, which reaches people $pageview misses; bots excluded).
+// and its total users (unique people who sent any event, all time, test accounts excluded: the
+// owner's "Total unique users" in PostHog).
 // It also refreshes the figures the resume quotes (scripts/build-resume.mjs), on their own: the
 // average session and bounce rate of the last 30 days, and the visits of the best full week.
 // The deploy runs every day (.github/workflows/refresh.yml), so the live site follows PostHog.
@@ -44,23 +44,13 @@ const mauQuery = {
   interval: 'day',
   filterTestAccounts: true,
 };
-// one number: unique people over the whole range, as PostHog's bold-number view totals it
+// one number: unique people who sent any event, all time to yesterday, as PostHog's "Total unique
+// users" bold number counts them
 const totalQuery = {
   kind: 'TrendsQuery',
-  series: [
-    {
-      kind: 'GroupNode',
-      operator: 'OR',
-      math: 'dau',
-      nodes: [
-        { kind: 'EventsNode', event: '$pageview', math: 'dau' },
-        { kind: 'EventsNode', event: 'seo_page_viewed', math: 'dau' },
-      ],
-    },
-  ],
-  properties: [{ key: '$virt_traffic_type', operator: 'exact', type: 'event', value: ['Regular'] }],
-  dateRange,
-  interval: 'month',
+  series: [{ kind: 'EventsNode', event: null, math: 'dau' }],
+  dateRange: { date_from: 'all', date_to: to },
+  interval: 'year',
   filterTestAccounts: true,
   trendsFilter: { display: 'BoldNumber' },
 };
@@ -104,7 +94,7 @@ try {
   };
   await writeFile(FILE, JSON.stringify(next, null, 2) + '\n');
   console.log(
-    `fetch-mau: ${next.values.length} days from ${next.from} to ${next.to}, last value ${next.values.at(-1)}, ${next.total.value} users since launch`,
+    `fetch-mau: ${next.values.length} days from ${next.from} to ${next.to}, last value ${next.values.at(-1)}, ${next.total.value} total users`,
   );
 } catch (err) {
   // a failed refresh is not a failed build: the snapshot stays
