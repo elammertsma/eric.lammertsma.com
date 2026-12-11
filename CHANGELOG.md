@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The current version is in
 [`.VERSION`](./.VERSION). See [`CLAUDE.md`](./CLAUDE.md#versioning) for when to bump which part.
 
+## [0.6.3] - 2026-12-11
+
+### Changed
+
+- The portrait at the foot of the page is a new photo, shown whole.
+- NJT Tracker's users are now PostHog's "Total unique users": everyone who has used it, all time, test accounts excluded (71,140 last night). It was people who viewed a page since Jul 1 with bots excluded (65,605). The Growth & SEO line on the homepage and the resume now says 71,000, and the dusk panel 71K+.
+
 ## [0.6.2] - 2026-11-19
 
 ### Changed

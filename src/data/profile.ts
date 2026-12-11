@@ -9,8 +9,8 @@ import mau from '@/data/njt-mau.json';
 /**
  * NJT Tracker's monthly active users, one value per day, as exported from PostHog (unique visitors
  * over a rolling 30 days). `from` and `to` are ISO dates; `values[i]` is the day `i` days after `from`.
- * `total` is everyone who has used it from `from` to `to`: unique people who viewed a page, the
- * app's own or one of its SEO pages (scripts/fetch-mau.mjs). `resume` holds the figures the resume
+ * `total` is everyone who has used it up to `to`: unique people who sent any event, test accounts
+ * excluded, PostHog's "Total unique users" (scripts/fetch-mau.mjs). `resume` holds the figures the resume
  * quotes, refreshed with the rest: the average session and bounce rate of the last 30 days, and the
  * visits of the best full week.
  */
