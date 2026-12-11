@@ -1,10 +1,10 @@
 name: CI
 
+# One job per run: GitHub bills each job rounded up to the minute, so checks and the preview deploy
+# share a runner and its cached dependencies (.github/actions/deps).
 on:
   pull_request:
     branches: [dev, main]
-  push:
-    branches: [dev]
   workflow_dispatch:
 
 concurrency:
@@ -19,15 +19,14 @@ jobs:
     name: Validate
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      checks: write # to report the preview URL as a check
+      pull-requests: write # to comment the preview URL on the PR
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - run: npm ci
+      - uses: ./.github/actions/deps
 
       - name: Format
         run: npm run format:check
@@ -54,51 +53,18 @@ jobs:
         env:
           POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
 
-      - name: Upload build for the preview deploy
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v7
-        with:
-          name: dist
-          path: dist/
-          retention-days: 1
-
-  preview:
-    name: Preview deploy
-    needs: validate
-    # Fork PRs get no secrets, so only preview branches from this repository.
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      checks: write # to report the preview URL as a check
-      pull-requests: write # to comment the preview URL on the PR
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: dist
-          path: dist/
-
-      - name: Check for Firebase credentials
-        id: credentials
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        run: |
-          if [ -n "$FIREBASE_SERVICE_ACCOUNT" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning title=Preview deploy skipped::Add the FIREBASE_SERVICE_ACCOUNT repository secret to enable preview deploys."
-          fi
-
+      # Previews are for pull requests into dev from branches in this repository (fork PRs get no
+      # secrets). A release PR ships what dev's pull requests already previewed.
       - name: Deploy to a preview channel
-        if: steps.credentials.outputs.available == 'true'
+        if: >-
+          github.event_name == 'pull_request' && github.base_ref == 'dev' &&
+          github.event.pull_request.head.repo.full_name == github.repository
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           expires: 7d
           # 15.34.1 first checks that the Hosting API is enabled, which the deploy account may not
-          # (it lacks serviceusage.services.get). Unpin once that account has Service Usage Consumer.
+          # (it lacks serviceusage.services.get). Unpin once that account has Service Usage Consumer,
+          # here, in deploy.yml and in .github/actions/deps.
           firebaseToolsVersion: 15.34.0

@@ -1,14 +1,12 @@
 name: Deploy
 
+# Deploys main. Pushes to main start it; so does the daily refresh (refresh.yml), which calls it
+# from the default branch, dev, and has it check out main.
 on:
   push:
     branches: [main]
   workflow_dispatch:
-
-# Never run two deploys at once, and never cancel one halfway through.
-concurrency:
-  group: deploy-production
-  cancel-in-progress: false
+  workflow_call:
 
 permissions:
   contents: read
@@ -23,18 +21,22 @@ jobs:
       url: https://eric.lammertsma.com
     permissions:
       contents: write # to push the release tag
+    # Never run two deploys at once, and never cancel one halfway through.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
         with:
-          node-version-file: .nvmrc
-          cache: npm
+          # what was pushed; called from the daily refresh, main
+          ref: ${{ github.event_name == 'push' && github.sha || 'main' }}
 
-      - run: npm ci
+      - uses: ./.github/actions/deps
 
-      - name: Validate and build
-        run: npm run validate
+      # Formatting, lint, types and the version are checked on the pull requests that bring code to
+      # main, so a deploy only builds.
+      - name: Build
+        run: npm run build
         env:
           # Optional: with a PostHog personal API key the build refreshes NJT Tracker's figures
           # for the homepage and the resume (scripts/fetch-mau.mjs); without it the committed
@@ -49,8 +51,7 @@ jobs:
         with:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           channelId: live
-          # 15.34.1 first checks that the Hosting API is enabled, which the deploy account may not
-          # (it lacks serviceusage.services.get). Unpin once that account has Service Usage Consumer.
+          # pinned with ci.yml and .github/actions/deps; see ci.yml
           firebaseToolsVersion: 15.34.0
 
       - name: Tag release

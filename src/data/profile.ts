@@ -1,7 +1,7 @@
 /**
  * Everything the homepage says, in one typed place: the identity, the numbers, the experience
  * ledger, the two ways to work together, NJT Tracker and the personal note. Numbers come from the
- * 2026 resume and the NJT Tracker data pack (see design/references/content-brief.md).
+ * 2026 resume and NJT Tracker's analytics; the live figures from PostHog (scripts/fetch-mau.mjs).
  */
 
 import mau from '@/data/njt-mau.json';
